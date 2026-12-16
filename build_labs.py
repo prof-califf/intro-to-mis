@@ -228,7 +228,7 @@ time.</li>
   qs=L1),
 
 "lab2-excel-basics.html": dict(reflect="""Cascadia's leaders could not answer basic questions about their own business until someone computed these totals. In the field you plan to enter, what is one number that leadership probably cannot state off the top of their head but should be able to, and what decision would knowing it change?""",
-  labid="LAB2", n="Lab 2", title="Excel Basics: Meeting the Client", week="Week 2",
+  labid="LAB2", n="Lab 2", title="Excel Basics: Your First Day at Cascadia", week="Week 2",
   pair=('chapter1-starbucks.html','Chapter 1 · The Value of Information'),
   bridge="""<p><strong>Lab professor's intro (10 min):</strong> Introduce the client: Cascadia
   Outfitters, a member-owned outdoor co-op with eight PNW stores, whose 2025 sales data the class

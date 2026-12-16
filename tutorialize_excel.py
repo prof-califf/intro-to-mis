@@ -72,7 +72,7 @@ tail=tail[:old.start(1)]+json.dumps(QS2)+tail[old.end(1):]
 MAIN2 = f'''<main id="top">
 <header class="chaphead">
   <p class="eyebrow">Lab 2 · Week 2</p>
-  <h1>Excel Basics: Meeting the Client</h1>
+  <h1>Excel Basics: Your First Day at Cascadia</h1>
   <div class="meta-row"><span>Lab session · 80 min</span><span class="alt"><a href="chapter1-starbucks.html" style="color:inherit;text-decoration:none">Pairs with Chapter 1 · The Value of Information &#8594;</a></span></div>
 </header>
 
@@ -376,8 +376,8 @@ v=v.replace(mm.group(0), mm.group(1)+',\n                   '.join(items)+mm.gro
 open('verify_facts.py','w').write(v); print('verify_facts reordered for lab3')
 
 t=open('index.html').read()
-t=t.replace('<h4>Excel Basics: Meeting the Client</h4><p>The engagement opens. 6 checkpoints.</p>',
-            '<h4>Excel Basics: Meeting the Client</h4><p>A follow-along tutorial, then the same moves alone. 6 checkpoints.</p>')
+t=t.replace('<h4>Excel Basics: Your First Day at Cascadia</h4><p>The engagement opens. 6 checkpoints.</p>',
+            '<h4>Excel Basics: Your First Day at Cascadia</h4><p>A follow-along tutorial, then the same moves alone. 6 checkpoints.</p>')
 t=t.replace('<h4>Excel Functions: One Question, One Formula</h4><p>COUNTIF, SUMIF, and friends on the clean workbook. 7 checkpoints.</p>',
             '<h4>Excel Functions: One Question, One Formula</h4><p>Two formulas walked keystroke by keystroke, five solo. 7 checkpoints.</p>')
 open('index.html','w').write(t); print('index cards updated')

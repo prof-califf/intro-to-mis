@@ -15,7 +15,7 @@ CHAPTERS = [
 
 LABS = [
     ("lab1-genai.html",           "Lab 1 &middot; Week 1", "GenAI for Thinking"),
-    ("lab2-excel-basics.html",    "Lab 2 &middot; Week 2", "Excel Basics: Meeting the Client"),
+    ("lab2-excel-basics.html",    "Lab 2 &middot; Week 2", "Excel Basics: Your First Day at Cascadia"),
     ("lab3-excel-dataprep.html",  "Lab 3 &middot; Week 3", "Data Preparation: The RAW File"),
     ("lab4-excel-dataviz.html",   "Lab 4 &middot; Week 4", "Data Visualization: Charts That Tell the Truth"),
     ("lab5-excel-analysis.html",  "Lab 5 &middot; Week 5", "Data Analysis &amp; Mini Project"),
