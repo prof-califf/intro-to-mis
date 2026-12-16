@@ -604,26 +604,75 @@ right in the chat. You do not need to know any code.</p>
 <p>Here is why that matters to you now. Entry-level jobs are harder to get than they were a few years ago,
 and many of them ask for experience you do not have yet. Your class projects can fill part of that gap,
 but only if someone can see them. A portfolio website does that. It shows your work instead of listing it.</p>
-<p><strong>Try it now (10 minutes).</strong> Start your portfolio today, even with nothing in it yet. Give
-the AI the same three things from Part 2: who you are, what you are working with, and what you want.
-Fill in the brackets, then paste this in:</p>
+<p><strong>Try it now (10 minutes).</strong> Start your portfolio today, even with nothing in it yet.
+The trick to a site that looks good is the same as everything else in this lab: give the AI context. "Make
+me a portfolio" gets you something plain. Telling it exactly what good looks like gets you something you
+would be proud to send a recruiter.</p>
+<ol>
+<li><strong>Look at the target.</strong> Open <a href="example-portfolio.html" target="_blank" rel="noopener">this
+example portfolio</a> in a new tab and take a screenshot of the top of the page. The student is made up.</li>
+<li><strong>Copy the prompt below</strong> into a document, and replace everything in [BRACKETS] with your own
+details. Leave an optional line blank if it does not apply.</li>
+<li><strong>Paste it into Claude, ChatGPT, or Gemini, and attach your screenshot.</strong> A picture of what you
+want is the best context you can give it.</li>
+<li><strong>Change one thing by asking.</strong> A color, the layout, the line under your name. That is the
+whole skill: you describe, it builds, you judge.</li>
+</ol>
 
 <div class="callout"><strong>The builder prompt</strong>
-<p><em>"Build me a one-page portfolio website as a single HTML file and show me a preview. I'm [your name],
-a [your major] student at Western Washington University, graduating [year]. I'm interested in [the kind of
-work you want]. Include a short header about me, a skills section, and a section called MIS 320 with three
-empty project cards I'll fill in later. Put any detail you don't know in [brackets]. Don't make up any
-projects, numbers, jobs, or skills. Make it clean and modern, and make it work on a phone."</em></p></div>
+<pre id="b-prompt" style="white-space:pre-wrap;word-wrap:break-word;font-family:var(--sans);font-size:.88rem;line-height:1.5;background:#fff;border:1px solid var(--border);padding:1rem;margin:.8rem 0 .6rem">I am a business student at Western Washington University. Build me a portfolio website as a single HTML file, and show me a preview. I attached a screenshot of the look I want. Match its style, not its content.
 
-<p>When the page shows up, change one thing just by asking: a color, the layout, a line in your header.
-That is the whole skill. You describe, it builds, you judge.</p>
+About me (use exactly what I write here):
+- Name: [YOUR NAME]
+- Major: [YOUR MAJOR, AND CONCENTRATION IF YOU HAVE ONE]
+- Expected graduation: [QUARTER AND YEAR]
+- One sentence about the problems I like to solve: [YOUR SENTENCE]
+- Skills to show as tags: [3 TO 5 THINGS YOU CAN ACTUALLY DO]
+- Email: [YOUR SCHOOL OR PERSONAL EMAIL]
+- LinkedIn (optional): [LINK, OR LEAVE BLANK]
+- Accent color (optional): [A COLOR YOU LIKE, OR LEAVE BLANK]
+
+How it should look:
+- Like a well-designed modern product website, not a plain document. A recruiter should think "this person has taste."
+- One rich accent color (deep indigo unless I chose another) for buttons, tags, and links. Everything else is white, soft gray, and near-black text.
+- A hero section at the top with a soft gradient (a pale tint of my accent color fading to white), my name in large bold type, a one-line headline under it, a small rounded label that says "Open to internships," and my skills as tags.
+- Fonts from Google Fonts: Plus Jakarta Sans for my name and headings, Inter for everything else.
+- Project cards are white with large rounded corners, a soft shadow, and colored tag pills, and they lift slightly when the mouse moves over them. Two or three per row on a laptop, one per row on a phone.
+
+What to include:
+- A slim top bar with my name on the left and links to Projects, About, and Contact.
+- A Projects section with one class so far: MIS 320, Principles of Information Systems. Give it three project cards with placeholder text, so I can fill them in later in the quarter.
+- A short About section with a placeholder for me to write, and a Contact section with my email and LinkedIn.
+
+Rules:
+- Do not invent anything about me: no projects, jobs, numbers, or skills I did not give you. Use [PLACEHOLDERS] instead.
+- Plain HTML and CSS in one file, easy to read on a phone and with a screen reader.
+- After the first version, suggest two other looks I could try.</pre>
+<button type="button" id="b-copy" style="font-family:var(--sans);font-size:.9rem;font-weight:600;padding:.45rem .9rem;border:1px solid var(--text-dark);background:var(--text-dark);color:#fff;cursor:pointer">Copy the prompt</button>
+<span id="b-copied" role="status" aria-live="polite" style="font-family:var(--sans);font-size:.85rem;margin-left:.6rem"></span>
+</div>
+<script>
+(function(){
+  var b=document.getElementById('b-copy'), pre=document.getElementById('b-prompt'), msg=document.getElementById('b-copied');
+  if(!b||!pre)return;
+  b.addEventListener('click',function(){
+    var t=pre.innerText;
+    function done(ok){msg.textContent=ok?'Copied. Fill in the brackets before you paste it.':'Select the text above and copy it.';}
+    if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(function(){done(true);},function(){done(false);});}
+    else{try{var r=document.createRange();r.selectNodeContents(pre);var sel=window.getSelection();sel.removeAllRanges();sel.addRange(r);done(document.execCommand('copy'));}catch(e){done(false);}}
+  });
+})();
+</script>
+
+<p>If the first version looks plain, do not start over. Tell it what is wrong: "this looks like a Word
+document, make it look like the screenshot," or "what would a professional designer change?" It does not
+get tired of changes.</p>
 <p>Two rules carry over from the rest of this lab. First, check every word. An AI building a portfolio will
 happily invent an internship or a skill you do not have, and that is the calculator problem with your name
 on it. Second, keep it private for now. Do not share it until it has real work in it and you have read every
 line, and leave off your phone number and home address.</p>
 <p>You will come back to this site all quarter. <a href="resume.html#build-it">Turning the labs into a resume
-and portfolio</a> shows you how to fill it in and publish it for free, and <a href="example-portfolio.html">this
-example</a> shows where it is headed.</p>
+and portfolio</a> shows you how to fill it in and publish it for free, including a fuller version of this prompt for when you have real projects to add.</p>
 
 <div class="stuck"><strong>If you do not see a preview</strong>
 <ol>
