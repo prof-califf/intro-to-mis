@@ -1,0 +1,1048 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta name="robots" content="noindex"><meta charset="utf-8"/>
+<meta content="width=device-width,initial-scale=1" name="viewport"/>
+<title>Chapter 1 · What Is MIS? | MIS 320</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,400&amp;family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<style>
+:root{
+  --black:#0e0e0d; --off-black:#1a1a18;
+  --magenta:#cc146d; --magenta-onblack:#f0348e; --magenta-dark:#c0146a; --magenta-pale:#fdeaf3;
+  --white:#ffffff; --off-white:#f6f4f1;
+  --text-dark:#0e0e0d; --text-muted:#3a3a38; --text-light:#6b6b68;
+  --border:#e0ddd8;
+  --warn:#b3261e; --warn-pale:#fdeceb;
+  --good:#1f7a53; --good-pale:#e8f4ee;
+  --sans:'Space Grotesk',sans-serif; --display:'Oswald',sans-serif;
+  --wrap:1180px; --col:46rem;
+  /* legacy aliases so existing markup keeps working */
+  --navy:#0e0e0d; --navy-soft:#1a1a18; --accent:#cc146d; --accent-deep:#c0146a;
+  --accent-pale:#fdeaf3; --cream:#ffffff; --cream-deep:#f6f4f1; --paper:#ffffff;
+  --ink:#0e0e0d; --muted:#6b6b68; --rule:#e0ddd8; --serif:'Space Grotesk',sans-serif;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{animation:none!important;transition:none!important}}
+body{margin:0;background:var(--white);color:var(--text-dark);
+  font-family:var(--sans);font-size:18.5px;line-height:1.7;-webkit-font-smoothing:antialiased}
+
+/* ---------- shell ---------- */
+.shell{max-width:var(--wrap);margin:0 auto;display:grid;grid-template-columns:15rem minmax(0,1fr);gap:3.5rem;padding:0 1.5rem 6rem}
+main{margin-left:auto;margin-right:auto;max-width:var(--col);padding-top:2.5rem}
+
+/* ---------- sidebar ---------- */
+.rail{position:sticky;top:0;align-self:start;height:100vh;overflow-y:auto;padding:2.5rem 0 3rem;border-right:1px solid var(--border)}
+.rail .book{font-family:var(--display);font-size:15px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--magenta);margin:0 0 .2rem}
+.rail .course{font-size:13.5px;color:var(--text-light);margin:0 0 1.75rem}
+.rail nav a{display:block;font-size:15px;line-height:1.35;color:var(--text-muted);text-decoration:none;padding:.42rem .8rem .42rem .85rem;border-left:2px solid transparent;margin-left:-.85rem}
+.rail nav a:hover{color:var(--magenta);border-left-color:var(--magenta)}
+.rail nav a.sub{font-size:14px;color:var(--text-light);padding-left:1.7rem}
+.rail .back{display:inline-block;margin-top:2rem;font-size:14px;color:var(--text-light);text-decoration:none}
+.rail .back:hover{color:var(--magenta)}
+.railtoggle{display:none}
+
+/* ---------- chapter head ---------- */
+.chaphead{border-bottom:3px solid var(--black);padding-bottom:1.6rem;margin-bottom:2.5rem}
+.eyebrow{font-family:var(--display);font-size:13px;font-weight:600;letter-spacing:.2em;text-transform:uppercase;color:var(--magenta);margin:0 0 .7rem}
+.chaphead h1{font-family:var(--display);font-weight:600;font-size:clamp(1.9rem,4.4vw,2.7rem);line-height:1.12;text-transform:uppercase;letter-spacing:.01em;margin:0 0 .6rem;color:var(--black)}
+.chaphead .anchor{font-size:16px;color:var(--text-light);margin:0}
+.chaphead .anchor strong{color:var(--text-muted);font-weight:500}
+.meta-row{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:1.2rem}
+.meta-row span{font-size:13px;letter-spacing:.03em;background:var(--off-white);border:1px solid var(--border);padding:.32rem .65rem;color:var(--text-muted)}
+.meta-row span.alt{background:var(--magenta-pale);border-color:#f6cfe1;color:var(--magenta-dark)}
+
+/* ---------- type ---------- */
+h2{font-family:var(--display);font-weight:600;font-size:1.72rem;line-height:1.22;text-transform:uppercase;letter-spacing:.01em;color:var(--black);margin:3.2rem 0 .9rem}
+h2 .num::before{content:"Section "}
+h2 .num{font-family:var(--display);font-size:12.5px;font-weight:600;letter-spacing:.2em;color:var(--magenta);display:block;margin-bottom:.4rem;text-transform:uppercase}
+h3{font-family:var(--display);font-weight:600;font-size:1.18rem;text-transform:uppercase;letter-spacing:.03em;color:var(--off-black);margin:2rem 0 .55rem}
+p{margin:0 0 1.05rem}
+a{color:var(--magenta-dark)}
+strong{font-weight:600;color:var(--black)}
+.lede{font-size:1.24rem;line-height:1.55;color:var(--text-muted)}
+code.inline{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.86em;background:var(--off-white);padding:.1em .35em;border:1px solid var(--border)}
+ul,ol{margin:0 0 1.15rem;padding-left:1.3rem}
+li{margin-bottom:.45rem}
+
+/* ---------- pull quote ---------- */
+.pull{margin:2.2rem 0;padding:0 0 0 1.4rem;border-left:3px solid var(--magenta)}
+.pull p{font-family:var(--display);font-weight:400;font-size:1.32rem;line-height:1.3;color:var(--black);margin:0 0 .5rem}
+.pull cite{font-style:normal;font-size:12.5px;color:var(--text-light)}
+
+/* ---------- callouts ---------- */
+.callout{border:1px solid var(--border);border-left:4px solid var(--magenta);background:var(--off-white);padding:1.15rem 1.3rem;margin:1.9rem 0}
+.callout > strong:first-child{display:block;font-family:var(--display);font-size:12.5px;font-weight:600;letter-spacing:.2em;text-transform:uppercase;color:var(--magenta);margin-bottom:.5rem}
+.callout p:last-child{margin-bottom:0}
+.callout-caution{border-left-color:var(--warn);background:var(--warn-pale)}
+.callout-caution strong:first-child{color:var(--warn)}
+.callout-bridge{border-left-color:var(--black);background:var(--off-white)}
+.callout-bridge strong:first-child{color:var(--black)}
+.callout-good{border-left-color:var(--good);background:var(--good-pale)}
+.callout-good strong:first-child{color:var(--good)}
+
+/* ---------- signature: value chain rail ---------- */
+.vc{margin:2.4rem 0;border:1px solid var(--border);background:var(--white);overflow:hidden;box-shadow:0 2px 16px rgba(0,0,0,.07)}
+.vc-head{font-family:var(--display);font-size:12.5px;font-weight:600;letter-spacing:.2em;text-transform:uppercase;color:#fff;background:var(--black);padding:.7rem 1rem}
+.vc-strip{display:grid;grid-template-columns:repeat(5,1fr)}
+.vc-cell{padding:.85rem .7rem;border-right:1px solid var(--border);border-bottom:1px solid var(--border)}
+.vc-cell:last-child{border-right:none}
+.vc-stage{font-family:var(--display);font-size:12.5px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--text-light);display:block;margin-bottom:.3rem}
+.vc-cell p{font-size:15.5px;line-height:1.4;margin:0;color:var(--text-muted)}
+.vidwrap{margin:2rem auto;max-width:230px}.vidwrap .frame{position:relative;width:100%;aspect-ratio:9/16;border:1px solid var(--rule);border-radius:3px;overflow:hidden;background:#000}.vidwrap iframe{position:absolute;inset:0;width:100%;height:100%;border:0}.vidwrap figcaption{font-family:var(--sans);font-size:.95rem;color:var(--muted);margin-top:.6rem;line-height:1.5}.pullq{margin:2.2rem 0;padding:1.4rem 0 1.4rem 1.6rem;border-left:3px solid var(--magenta)}.pullq p{font-family:var(--display);font-size:1.5rem;line-height:1.35;color:var(--magenta-dark);margin:0;font-weight:500;letter-spacing:-.01em}.pullq cite{display:block;margin-top:.7rem;font-family:var(--sans);font-size:.8rem;font-style:normal;color:var(--muted);letter-spacing:.02em}@media(max-width:600px){.pullq p{font-size:1.2rem}}.vc-strip.four{grid-template-columns:repeat(4,1fr)}.vc-cell.people{grid-column:1/-1;border-right:none;border-top:1px solid var(--border);background:var(--magenta-pale);text-align:center;padding:1rem .8rem}.vc-cell.people .vc-stage{color:var(--magenta)}.vc-cell.people p{color:#8a1450;max-width:44rem;margin:0 auto}.vc-cell.broke{background:var(--magenta-pale)}
+.vc-cell.broke .vc-stage{color:var(--magenta)}
+.vc-cell.broke p{color:#8a1450}
+.vc-note{padding:.8rem 1rem;font-size:14px;color:var(--text-light);background:var(--off-white);border-top:1px solid var(--border)}
+.vc-note b{color:var(--magenta);font-weight:600}
+
+/* ---------- stat band ---------- */
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(8.5rem,1fr));gap:1px;background:var(--border);border:1px solid var(--border);margin:2rem 0}
+.stat{background:var(--white);padding:1rem .9rem}
+.stat b{display:block;font-family:var(--display);font-weight:700;font-size:1.8rem;color:var(--magenta);line-height:1.1}
+.stat span{display:block;font-size:13px;line-height:1.3;color:var(--text-light);margin-top:.3rem}
+
+/* ---------- timeline ---------- */
+.tl{list-style:none;padding:0;margin:1.8rem 0;border-left:2px solid var(--border)}
+.tl li{position:relative;padding:0 0 1.1rem 1.3rem;margin:0}
+.tl li:before{content:"";position:absolute;left:-5px;top:.55em;width:8px;height:8px;border-radius:50%;background:var(--magenta)}
+.tl li.bad:before{background:var(--warn)}
+.tl .when{font-family:var(--display);font-size:13px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--magenta);display:block}
+.tl li.bad .when{color:var(--warn)}
+
+/* ---------- vocabulary ---------- */
+.vocab{display:grid;grid-template-columns:repeat(auto-fit,minmax(13rem,1fr));gap:1px;background:var(--border);border:1px solid var(--border);margin:1.8rem 0}
+.vocab div{background:var(--white);padding:.95rem 1rem}
+.vocab dt{font-family:var(--display);font-weight:600;font-size:15px;text-transform:uppercase;letter-spacing:.03em;color:var(--black);margin-bottom:.3rem}
+.vocab dd{margin:0;font-size:16.5px;line-height:1.5;color:var(--text-muted)}
+
+/* ---------- discussion questions ---------- */
+.dq{counter-reset:dq;margin:1.6rem 0 0;padding:0;list-style:none}
+.dq li{counter-increment:dq;position:relative;padding:1rem 0 1rem 2.6rem;border-top:1px solid var(--border)}
+.dq li:last-child{border-bottom:1px solid var(--border)}
+.dq li:before{content:counter(dq,decimal-leading-zero);position:absolute;left:0;top:1.05rem;font-family:var(--display);font-size:14.5px;font-weight:600;color:var(--magenta)}
+.tag{display:inline-block;font-family:var(--display);font-size:11.5px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;padding:.2rem .5rem;margin-left:.5rem;vertical-align:.12em}
+.tag-hard{background:var(--warn);color:#fff}
+.tag-open{background:var(--black);color:#fff}
+.tag-warm{background:var(--magenta-pale);color:var(--magenta-dark)}
+
+/* ---------- sources ---------- */
+.sources{margin-top:3.5rem;padding-top:1.2rem;border-top:1px solid var(--border);font-size:14.5px;color:var(--text-light)}
+.sources h3{font-family:var(--display);font-size:12.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--text-muted);margin:0 0 .6rem}
+.sources li{margin-bottom:.35rem;line-height:1.5}
+
+/* ---------- responsive ---------- */
+@media (max-width:860px){
+  .shell{grid-template-columns:minmax(0,1fr);gap:0;padding:0 1.15rem 4rem}
+  .toc a{white-space:normal}
+  main table{display:block;overflow-x:auto;max-width:100%}
+  .rail{position:static;height:auto;border-right:none;border-bottom:1px solid var(--border);padding:1.5rem 0 1rem;margin-bottom:.5rem}
+  .rail nav{display:none}
+  .rail nav.open{display:block;margin-top:.8rem}
+  .railtoggle{display:inline-block;font-family:var(--display);font-size:12.5px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--magenta);background:none;border:1px solid var(--border);padding:.4rem .7rem;cursor:pointer}
+  main{padding-top:1.2rem}
+  .vc-strip{grid-template-columns:repeat(2,1fr)}
+}
+:focus-visible{outline:2px solid var(--magenta);outline-offset:2px}
+
+/* ---------- prominent lab link ---------- */
+.lablink{display:inline-block;margin-top:.9rem;font-family:var(--display);font-size:14.5px;font-weight:600;
+  letter-spacing:.06em;text-transform:uppercase;text-decoration:none;background:var(--magenta);color:#fff;
+  padding:.6rem 1.15rem;border:none}
+.lablink:hover{background:var(--magenta-dark);color:#fff}
+.callout .lablink{margin-top:1rem}
+
+/* ---------- global top navigation with dropdowns ---------- */
+.topnav{position:sticky;top:0;z-index:100;background:var(--black);border-bottom:1px solid rgba(255,255,255,.14)}
+.topnav-in{max-width:var(--wrap);margin:0 auto;padding:.7rem 1.5rem;display:flex;align-items:center;gap:1.4rem;flex-wrap:wrap}
+.topnav-brand{font-family:var(--display);font-size:16px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--magenta-onblack);text-decoration:none;margin-right:auto}
+.topnav-brand:hover{color:#fff}
+.dd{position:relative}
+.dd-btn{font-family:var(--display);font-size:14.5px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;
+  color:#fff;background:none;border:1px solid rgba(255,255,255,.3);padding:.42rem .85rem;cursor:pointer}
+.dd-btn:hover,.dd-btn[aria-expanded="true"]{background:var(--magenta);border-color:var(--magenta)}
+.dd-btn .caret{font-size:11px;margin-left:.35rem}
+.dd-menu{display:none;position:absolute;right:0;top:calc(100% + .4rem);min-width:20rem;background:#fff;
+  border:1px solid var(--border);box-shadow:0 8px 30px rgba(0,0,0,.22);padding:.4rem 0;max-height:75vh;overflow-y:auto}
+.dd-menu.open{display:block}
+.dd-menu a{display:block;padding:.55rem 1rem;text-decoration:none;color:var(--text-dark);font-size:14.5px;line-height:1.35}
+.dd-menu a:hover{background:var(--magenta-pale);color:var(--magenta-dark)}
+.dd-menu a .lbl{display:block;font-family:var(--display);font-size:11px;font-weight:600;letter-spacing:.14em;
+  text-transform:uppercase;color:var(--magenta);margin-bottom:.1rem}
+.dd-menu a.current{background:var(--off-white);border-left:3px solid var(--magenta)}
+.dd-menu a.soon{color:var(--text-light);pointer-events:none}
+.dd-menu a.soon .lbl{color:var(--text-light)}
+.dd-sep{margin:.35rem 0;border-top:1px solid var(--border)}
+@media (max-width:700px){
+  .topnav-in{padding:.6rem 1.15rem;gap:.6rem}
+  .topnav-brand{font-size:13.5px;width:100%;margin-right:0}
+  .dd{flex:1}
+  .dd-btn{width:100%;font-size:13px;padding:.4rem .5rem}
+  .dd-menu{right:auto;left:0;min-width:min(92vw,22rem)}
+}
+
+/* ---------- collapsible step-by-step help ---------- */
+.howto{margin:.7rem 0 1.1rem;border:1px solid var(--border);background:var(--off-white)}
+.howto>summary{cursor:pointer;padding:.6rem .9rem;font-family:var(--display);font-size:13px;font-weight:600;
+  letter-spacing:.08em;text-transform:uppercase;color:var(--magenta-dark);list-style:none}
+.howto>summary::-webkit-details-marker{display:none}
+.howto>summary:before{content:"\25B8  ";font-size:11px}
+.howto[open]>summary:before{content:"\25BE  "}
+.howto>summary:hover{background:var(--magenta-pale)}
+.howto-body{padding:.3rem 1.1rem 1rem;border-top:1px solid var(--border);background:#fff}
+.howto-body ol{margin:.7rem 0;padding-left:1.3rem}
+.howto-body li{margin-bottom:.45rem;font-size:16.5px;line-height:1.5}
+.howto-body p{font-size:16.5px;margin:.6rem 0}
+.kbd{font-family:ui-monospace,Menlo,monospace;font-size:.85em;background:var(--off-white);
+  border:1px solid var(--border);border-radius:2px;padding:.1em .35em;white-space:nowrap}
+.mac{display:inline-block;font-family:var(--display);font-size:10.5px;font-weight:600;letter-spacing:.1em;
+  text-transform:uppercase;background:var(--black);color:#fff;padding:.1rem .4rem;margin-right:.35rem}
+.stuck{border:1px solid var(--border);border-left:4px solid var(--black);background:var(--off-white);
+  padding:1rem 1.2rem;margin:2rem 0 0}
+.stuck strong:first-child{display:block;font-family:var(--display);font-size:12.5px;font-weight:600;
+  letter-spacing:.2em;text-transform:uppercase;color:var(--black);margin-bottom:.5rem}
+.stuck ol{margin:.5rem 0 0;padding-left:1.3rem}
+.stuck li{font-size:16.5px;margin-bottom:.35rem}
+
+/* ---------- AI traffic lights ---------- */
+.ailight{display:flex;gap:1rem;align-items:flex-start;border:1px solid var(--border);background:#fff;
+  padding:1rem 1.2rem;margin:1rem 0}
+.ailight .lamp{flex:0 0 auto;width:34px;background:#1c1c1a;border-radius:8px;padding:7px 0;
+  display:flex;flex-direction:column;align-items:center;gap:5px}
+.ailight .bulb{width:20px;height:20px;border-radius:50%;background:#2e2e2b;box-shadow:inset 0 2px 4px rgba(0,0,0,.6)}
+.ailight.g .bulb.b3{background:#2fae5f;box-shadow:0 0 10px rgba(47,174,95,.8),inset 0 -2px 3px rgba(0,0,0,.25)}
+.ailight.y .bulb.b2{background:#e6b93c;box-shadow:0 0 10px rgba(230,185,60,.8),inset 0 -2px 3px rgba(0,0,0,.25)}
+.ailight.r .bulb.b1{background:#d5453a;box-shadow:0 0 10px rgba(213,69,58,.8),inset 0 -2px 3px rgba(0,0,0,.25)}
+.ailight .lighttext{flex:1;min-width:0}
+.ailight .lighttext > strong:first-child{display:block;font-family:var(--display);font-size:13px;font-weight:600;
+  letter-spacing:.14em;text-transform:uppercase;margin-bottom:.3rem}
+.ailight.g .lighttext strong:first-child{color:#1e7c43}
+.ailight.y .lighttext strong:first-child{color:#a07a10}
+.ailight.r .lighttext strong:first-child{color:#a03434}
+.ailight p{margin:.2rem 0 0;font-size:16.5px;line-height:1.55}
+
+/* ---------- think-pair-share block ---------- */
+.tps{border:1px solid var(--black);background:#fff;margin:2.2rem 0}
+.tps-head{background:var(--black);color:#fff;padding:.6rem 1.1rem;font-family:var(--display);font-size:12.5px;
+  font-weight:600;letter-spacing:.2em;text-transform:uppercase;display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap}
+.tps-head .mins{color:rgba(255,255,255,.7);letter-spacing:.1em}
+.tps-body{padding:1.1rem 1.25rem}
+.tps-setup{font-size:17px;line-height:1.6;margin:0 0 1rem}
+.tps-q{border-left:4px solid var(--magenta);background:var(--magenta-pale);padding:.8rem 1rem;margin:0 0 1.1rem}
+.tps-q p{margin:0;font-size:17px;line-height:1.5;font-weight:500}
+.tps-steps{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--border);border:1px solid var(--border)}
+.tps-step{background:#fff;padding:.75rem .9rem}
+.tps-step .ph{font-family:var(--display);font-size:11.5px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;
+  color:var(--magenta);margin-bottom:.3rem;display:flex;justify-content:space-between}
+.tps-step .ph span{color:var(--text-light)}
+.tps-step p{margin:0;font-size:16px;line-height:1.45;color:var(--text-muted)}
+.tps-note{border-top:1px solid var(--border);margin-top:1.1rem;padding-top:.9rem;font-size:16px;color:var(--text-muted)}
+.tps-note strong{font-family:var(--display);font-size:11.5px;font-weight:600;letter-spacing:.14em;
+  text-transform:uppercase;color:var(--black);display:block;margin-bottom:.35rem}
+@media(max-width:700px){.tps-steps{grid-template-columns:1fr}}
+
+/* ---------- Monday session plan (instructor-facing) ---------- */
+.plan{border:1px solid var(--border);background:var(--off-white);margin:2rem 0}
+.plan-head{background:var(--off-white);border-bottom:1px solid var(--border);padding:.55rem 1.05rem;
+  font-family:var(--display);font-size:12px;font-weight:600;letter-spacing:.2em;text-transform:uppercase;color:var(--text-muted)}
+.plan table{width:100%;border-collapse:collapse;background:#fff}
+.plan td{border-bottom:1px solid var(--border);padding:.6rem .9rem;font-size:15.5px;vertical-align:top;line-height:1.45}
+.plan tr:last-child td{border-bottom:none}
+.plan td.t{width:5.5rem;font-family:var(--display);font-size:12px;font-weight:600;letter-spacing:.08em;
+  text-transform:uppercase;color:var(--magenta);white-space:nowrap}
+.plan td.w{width:8rem;font-weight:600}
+@media(max-width:640px){.plan td.w{width:auto}}
+
+/* ---------- chapter depth: stat strip, TOC, key concept, summary table ---------- */
+.statrow{display:flex;flex-wrap:wrap;gap:1px;background:var(--border);border:1px solid var(--border);margin:1.6rem 0}
+.stat{flex:1 1 8rem;background:#fff;padding:.85rem 1rem;text-align:center}
+.stat b{display:block;font-family:var(--display);font-size:22px;font-weight:600;color:var(--magenta);line-height:1.1}
+.stat span{font-size:12.5px;color:var(--text-muted);text-transform:uppercase;letter-spacing:.06em;font-family:var(--display)}
+.toc{border:1px solid var(--border);background:var(--off-white);padding:1rem 1.25rem;margin:1.6rem 0;font-family:var(--sans);font-size:14.5px;line-height:1.5}
+.toc strong{display:block;font-family:var(--display);font-size:12px;font-weight:600;letter-spacing:.2em;text-transform:uppercase;color:var(--magenta);margin-bottom:.3rem}
+.toc .tnum{display:inline-block;min-width:1.5rem;color:var(--text-light);font-variant-numeric:tabular-nums}
+.toc a{display:block;color:var(--text-dark);text-decoration:none;border-bottom:1px solid var(--border);padding:.32rem 0;white-space:normal}
+.toc a:last-of-type{border-bottom:0;padding-bottom:0}
+.toc a:hover{color:var(--magenta-dark);border-bottom-color:var(--magenta)}
+.kc{border:1px solid var(--border);border-left:4px solid var(--magenta);background:#fff;margin:1.4rem 0;padding:1rem 1.2rem}
+.kc .kc-tag{font-family:var(--display);font-size:11px;font-weight:600;letter-spacing:.22em;text-transform:uppercase;color:var(--magenta);display:block;margin-bottom:.15rem}
+.kc .kc-term{font-family:var(--display);font-size:17px;font-weight:600;display:block;margin-bottom:.45rem}
+.kc p{margin:0;font-size:17px;line-height:1.62}
+.kc ul{margin:.55rem 0 0;padding-left:1.15rem}
+.kc li{font-size:17px;line-height:1.62;margin:.35rem 0}
+.kc li::marker{color:var(--magenta)}
+.sumtable{width:100%;border-collapse:collapse;margin:1.2rem 0;font-size:15.5px}
+.sumtable th{background:var(--black);color:#fff;font-family:var(--display);font-size:12px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;padding:.55rem .8rem;text-align:left}
+.sumtable td{border:1px solid var(--border);padding:.6rem .8rem;vertical-align:top;line-height:1.5}
+.sumtable tr:nth-child(even) td{background:var(--off-white)}
+
+/* ---------- IS concepts chip strip ---------- */
+.concepts{display:flex;flex-wrap:wrap;gap:.45rem;align-items:center;margin:1.1rem 0 0}
+.concepts .clabel{font-family:var(--display);font-size:11px;font-weight:600;letter-spacing:.2em;text-transform:uppercase;color:var(--text-muted);margin-right:.3rem}
+.concepts span:not(.clabel){font-family:var(--display);font-size:12.5px;font-weight:500;letter-spacing:.04em;border:1px solid var(--border);background:var(--off-white);padding:.22rem .6rem;color:var(--text-dark)}
+
+@media (max-width:860px){.toc a{white-space:normal}main table{display:block;overflow-x:auto;max-width:100%}}
+
+.s6btns{display:flex;flex-wrap:wrap;gap:.4rem}
+.s6btns button{font-family:var(--display);font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;background:var(--off-white);border:1px solid var(--border);padding:.4rem .65rem;cursor:pointer;color:var(--text-dark)}
+.s6btns button[aria-pressed="true"]{background:var(--magenta);border-color:var(--magenta);color:#fff}
+.s6btns button:not([aria-pressed="true"]):hover{background:var(--magenta-pale);border-color:var(--magenta);color:var(--magenta-dark)}
+.s6thr{display:flex;align-items:center;gap:.7rem}
+.s6thr input{flex:1;min-width:0;accent-color:var(--magenta);height:22px;cursor:pointer}
+.s6thr output{font-family:var(--display);font-size:14px;font-weight:600;color:var(--magenta);white-space:nowrap;min-width:4.2rem}
+.s6days{display:flex;gap:6px;align-items:flex-end;margin:1.1rem 0 .2rem;border-bottom:1.4px solid var(--ink);padding:0 2px;height:78px}
+.s6day{flex:1;display:flex;flex-direction:column;justify-content:flex-end;height:100%}
+.s6day i{display:block;background:var(--off-white);border:1px solid var(--border);font-style:normal}
+.s6day.win i{background:var(--magenta-pale);border-color:var(--magenta)}
+.s6daylbl{display:flex;gap:6px;padding:0 2px;margin-bottom:.4rem}
+.s6daylbl span{flex:1;text-align:center;font-family:var(--display);font-size:10.5px;font-weight:600;letter-spacing:.04em;color:var(--text-light)}
+.s6daylbl span.win{color:var(--magenta)}
+@media (max-width:860px){.s6ctl{grid-template-columns:1fr;gap:.3rem}}
+#s6table table{display:block;overflow-x:auto;max-width:100%;border-collapse:collapse;font-size:13px;white-space:nowrap}
+#s6table th,#s6table td{border:1px solid var(--border);padding:.28rem .55rem;text-align:left}
+#s6table th{background:var(--off-white);font-family:var(--display);font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--text-muted)}
+
+.comptable{width:100%;border-collapse:collapse;background:#fff;font-size:15px}
+.comptable th{font-family:var(--display);font-size:11.5px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--magenta-dark);background:var(--off-white);text-align:left;padding:.55rem .8rem;border-bottom:2px solid var(--ink)}
+.comptable td{padding:.6rem .8rem;border-bottom:1px solid var(--border);vertical-align:top;line-height:1.5}
+.comptable td:first-child{font-family:var(--display);font-weight:600;white-space:nowrap}
+.comptable tr.people td{background:var(--magenta-pale)}
+.comptable tr.people td:first-child{color:var(--magenta-dark)}
+
+.acr{color:var(--magenta)}
+
+/* narrow screens: wide prose comparison tables stack into labelled cards. */
+@media (max-width:640px){
+  main table.stack-sm{display:block;width:100%;overflow-x:visible;border-collapse:separate;border-spacing:0}
+  table.stack-sm tr:first-child{display:none}
+  table.stack-sm tr{display:block;width:100%;border:1px solid var(--border);margin:0 0 .85rem;background:#fff}
+  table.stack-sm td{display:block;width:100%;border:none;border-bottom:1px solid var(--border);padding:.6rem .85rem;background:#fff!important}
+  table.stack-sm td:last-child{border-bottom:none}
+  table.stack-sm td::before{content:attr(data-label);display:block;font-family:var(--display);font-size:10.5px;font-weight:600;letter-spacing:.11em;text-transform:uppercase;color:var(--text-light);margin-bottom:.28rem}
+  table.stack-sm td:first-child{background:var(--black)!important;color:#fff;font-family:var(--display);letter-spacing:.06em;white-space:normal}
+  table.stack-sm td:first-child::before{content:none}
+  table.stack-sm td:first-child strong{color:#fff}
+}
+
+/* ported: figures and jump buttons */
+.diagram{margin:1.6rem 0;text-align:center}
+.diagram img{max-width:100%;height:auto;border:1px solid var(--border)}
+.diagram figcaption{text-align:left}
+
+.tryit{border:1px solid var(--border);background:var(--white);box-shadow:0 2px 12px rgba(0,0,0,.06);margin:2rem 0;padding:0 0 1rem}
+.tryit-head{font-family:var(--display);font-size:12.5px;font-weight:600;letter-spacing:.2em;text-transform:uppercase;color:#fff;background:var(--black);padding:.6rem 1rem}
+.tryit-intro{font-family:var(--sans);font-size:.97rem;color:var(--text-muted);margin:.9rem 1rem}
+.tryit-note{font-family:var(--sans);font-size:.9rem;color:var(--text-light);margin:.8rem 1rem 0;border-top:1px solid var(--border);padding-top:.7rem}
+.wrow{border-top:1px solid var(--border);padding:.75rem 1rem;display:grid;grid-template-columns:minmax(0,1fr);gap:.5rem 1rem;align-items:center}
+.wq{font-family:var(--sans);font-size:1rem;color:var(--text-dark)}
+.wbtns{display:flex;gap:.4rem;flex-wrap:wrap}
+.wbtns button{font-family:var(--display);font-size:10.5px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;background:var(--off-white);border:1px solid var(--border);padding:.35rem .55rem;cursor:pointer;color:var(--text-dark)}
+.wbtns button:hover:not(:disabled){background:var(--magenta-pale);border-color:var(--magenta);color:var(--magenta-dark)}
+.wbtns button:disabled{opacity:.4;cursor:default}
+.wbtns button.you{opacity:1}
+.wbtns button.you.right{background:var(--good-pale);border-color:var(--good);color:var(--good)}
+.wbtns button.you.wrong{background:var(--warn-pale);border-color:var(--warn);color:var(--warn)}
+.wout{grid-column:1/-1;font-family:var(--sans);font-size:.95rem;line-height:1.5;padding:.6rem .8rem;border-left:3px solid var(--good);background:var(--good-pale);color:var(--text-dark)}
+.wout.no{border-left-color:var(--warn);background:var(--warn-pale)}
+.objectives{border:1px solid var(--border);border-left:4px solid var(--black);background:var(--off-white);padding:1rem 1.3rem;margin:1.6rem 0}
+.objectives .obj-tag{font-family:var(--display);font-size:11px;font-weight:600;letter-spacing:.22em;text-transform:uppercase;color:var(--magenta);display:block;margin-bottom:.4rem}
+.objectives ol{margin:.2rem 0 0 1.2rem;padding:0}
+.objectives li{margin:.3rem 0;font-size:16.5px;line-height:1.55}
+.takeaways{border:1px solid var(--border);border-left:4px solid var(--magenta);background:#fff;padding:1rem 1.3rem;margin:1.8rem 0}
+.takeaways .obj-tag{font-family:var(--display);font-size:11px;font-weight:600;letter-spacing:.22em;text-transform:uppercase;color:var(--magenta);display:block;margin-bottom:.4rem}
+.takeaways ul{margin:.2rem 0 0 1.2rem;padding:0}
+.takeaways li{margin:.35rem 0;font-size:16.5px;line-height:1.55}
+@media (max-width:860px){main{padding-left:1.25rem;padding-right:1.25rem}}
+/* subheads with the pink bar, matching the other chapters */
+main h3{font-family:var(--display);font-weight:600;font-size:1.12rem;text-transform:none;letter-spacing:0;color:var(--off-black);margin:2.1rem 0 .55rem;padding-left:.7rem;border-left:3px solid var(--magenta)}
+
+/* ---------- collapsible sources ---------- */
+.srcbox{border:1px solid var(--border);border-radius:6px;background:#fff;margin:3.2rem 0 1.5rem;padding:0 1.25rem}
+.srcbox>summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:.9rem 0}
+.srcbox>summary::-webkit-details-marker{display:none}
+.srcbox>summary::after{content:"\25BE";color:var(--magenta);font-size:.75rem;line-height:1;flex:0 0 auto;transition:transform .15s ease}
+.srcbox[open]>summary::after{transform:rotate(180deg)}
+.srcbox>summary h2,.srcbox>summary h3{margin:0;padding:0;border:0;font-size:1.15rem;letter-spacing:.02em}
+.srcbox>summary:hover h2,.srcbox>summary:hover h3{color:var(--magenta-dark)}
+.srcbox>summary:focus-visible{outline:2px solid var(--magenta);outline-offset:3px}
+.srcbox .sources{margin-top:0;padding-top:0;border-top:0;padding-bottom:1.1rem}
+@media print{.srcbox{border:0;padding:0}.srcbox>summary::after{display:none}}
+</style>
+<link href="book.css" rel="stylesheet"/><style id="ux-mobile-nav">@media (max-width:700px){.topnav,nav.top{position:relative;z-index:200}.topnav .dd,nav.top .dd{position:static}.topnav .dd-menu,nav.top .dd-menu{left:.75rem;right:.75rem;min-width:0;top:calc(100% - .2rem);max-height:65vh;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}}@media (min-width:701px){.topnav-in{gap:.6rem}.nav-links{gap:.5rem}.topnav-brand{max-width:16rem;line-height:1.3}.topnav .dd-btn{padding-left:.7rem;padding-right:.7rem}}@media (min-width:701px) and (max-width:1100px){.topnav-brand{max-width:none;width:100%}.topnav .dd{position:static}.topnav .dd-menu{left:auto;right:1.5rem;top:calc(100% - .3rem)}}</style>
+<style id="ux-chapter">
+.pn{display:flex;gap:1rem;justify-content:space-between;margin:2.5rem 0 1rem;padding-top:1.4rem;border-top:1px solid var(--border,#ddd)}
+.pn a{flex:1;max-width:48%;display:block;padding:.8rem 1rem;border:1px solid var(--border,#ddd);background:#fff;text-decoration:none;color:inherit;line-height:1.35}
+.pn a:hover,.pn a:focus-visible{border-color:var(--magenta,#D61F69)}
+.pn .pn-k{display:block;font-family:var(--sans,system-ui);font-size:12px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--magenta,#D61F69);margin-bottom:.2rem}
+.pn .pn-t{font-family:var(--sans,system-ui);font-size:15px;font-weight:600}
+.pn .pn-next{margin-left:auto;text-align:right}
+.tocbtn{position:fixed;right:1rem;bottom:1rem;z-index:90;font-family:var(--sans,system-ui);font-size:14px;font-weight:600;background:#0e0e0d;color:#fff;border:1px solid rgba(255,255,255,.3);padding:.55rem .9rem;border-radius:999px;text-decoration:none;box-shadow:0 2px 10px rgba(0,0,0,.25)}
+.tocbtn:hover,.tocbtn:focus-visible{background:var(--magenta-dark,#B5185A)}
+.tocbtn[hidden]{display:none}
+@media print{.pn,.tocbtn{display:none!important}}
+</style>
+</head><body>
+<div style="background:#1f2430;color:#fff;font-family:Inter,system-ui,sans-serif;font-size:.9rem;padding:.6rem 1rem;text-align:center">You are reading the <strong>Fall 2026 edition</strong> of this textbook, kept as it was taught. <a href="../../index.html" style="color:#ffd84d;font-weight:600">Go to the current edition</a> &middot; <a href="../../editions.html" style="color:#ffd84d">All editions</a></div>
+<a href="#main" class="skiplink">Skip to content</a>
+<style>.skiplink{position:absolute;left:-9999px;top:0;z-index:1000;background:#0e0e0d;color:#fff;padding:.6rem 1rem;font:600 15px/1.2 system-ui,sans-serif;text-decoration:none}.skiplink:focus{left:.5rem;top:.5rem;outline:3px solid #fff}</style>
+
+<nav class="topnav">
+<div class="topnav-in">
+<a class="topnav-brand" href="index.html">MIS 320 · Principles of Management Information Systems</a>
+<a class="dd-btn" href="syllabus.html" style="text-decoration:none">Syllabus</a>
+<a class="dd-btn" href="schedule.html" style="text-decoration:none">Schedule</a>
+<a class="dd-btn" href="search.html" style="text-decoration:none">Search</a>
+<div class="dd">
+<button aria-expanded="false" aria-haspopup="true" class="dd-btn" data-dd="ddc">Chapters<span class="caret">▼</span></button>
+<div class="dd-menu" id="ddc">
+<a href="preface.html"><span class="lbl">Start here</span>About this book</a>
+<a href="glossary.html"><span class="lbl">Reference</span>Glossary, A to Z</a>
+<a class="current" href="chapter1-what-is-mis.html"><span class="lbl">Chapter 1 · Week 1</span>What Is MIS? &mdash; Spotify Wrapped</a>
+<a href="chapter2-starbucks.html"><span class="lbl">Chapter 2 · Week 2</span>The Value of Information &mdash; Starbucks</a>
+<a href="chapter3-competitive-advantage.html"><span class="lbl">Chapter 3 · Week 3</span>Technology &amp; Competitive Advantage &mdash; Zara</a>
+<a href="chapter4-dominos.html"><span class="lbl">Chapter 4 · Week 4</span>Business Processes &mdash; Domino's</a>
+<a href="chapter5-healthcaregov.html"><span class="lbl">Chapter 5 · Week 5</span>Systems Analysis &amp; the SDLC &mdash; Healthcare.gov</a>
+<a href="chapter6-moneyball.html"><span class="lbl">Chapter 6 · Week 6</span>Business Intelligence &mdash; Moneyball</a>
+<a href="chapter7-walmart.html"><span class="lbl">Chapter 7 · Week 7</span>What Data Is: Databases &mdash; Walmart</a>
+<a href="chapter8-nike-sap.html"><span class="lbl">Chapter 8 · Week 7</span>Enterprise Systems &mdash; Nike/SAP</a>
+<a href="chapter9-changehealthcare.html"><span class="lbl">Chapter 9 · Week 8</span>Cybersecurity &mdash; Change Healthcare</a>
+<a href="chapter10-equifax.html"><span class="lbl">Chapter 10 · Week 8</span>IT Governance &mdash; Equifax</a>
+<a href="chapter11-software.html"><span class="lbl">Chapter 11 · Week 9</span>Software Design &amp; Selection &mdash; Robles v. Domino's</a>
+<a href="chapter12-ai-ml.html"><span class="lbl">Chapter 12 · Week 10</span>What AI Is &mdash; Every Cure</a>
+<a href="chapter13-cloud.html"><span class="lbl">Chapter 13 · Week 10</span>The Cloud &amp; What Computing Costs &mdash; Netflix</a>
+</div>
+</div>
+<div class="dd">
+<button aria-expanded="false" aria-haspopup="true" class="dd-btn" data-dd="ddl">Labs<span class="caret">▼</span></button>
+<div class="dd-menu" id="ddl">
+<a href="lab1-genai.html"><span class="lbl">Lab 1 · Week 1</span>GenAI for Thinking</a>
+<a href="lab2-excel-basics.html"><span class="lbl">Lab 2 · Week 2</span>Excel Basics: Meeting the Client</a>
+<a href="lab3-excel-dataprep.html"><span class="lbl">Lab 3 · Week 3</span>Excel Functions: One Question, One Formula</a>
+<a href="lab4-excel-dataviz.html"><span class="lbl">Lab 4 · Week 4</span>Data Visualization: Charts That Tell the Truth</a>
+<a href="lab5-excel-analysis.html"><span class="lbl">Lab 5 · Week 5</span>Data Analysis &amp; Mini Project</a>
+<a href="lab6-tableau.html"><span class="lbl">Lab 6 · Week 6</span>Tableau: Worksheets to a Dashboard</a>
+<a href="lab7-sql.html"><span class="lbl">Lab 7 · Week 7</span>SQL Fundamentals</a>
+<a href="lab8-security.html"><span class="lbl">Lab 8 · Week 8</span>Security &amp; Data Governance: The Audit</a>
+<a href="lab9-ux.html"><span class="lbl">Lab 9 · Week 9</span>UX Design: The Heuristic Evaluation</a>
+<a href="lab10-ia.html"><span class="lbl">Lab 10 · Week 10</span>Information Architecture: Making Sense of a Mess</a>
+<a href="resume.html"><span class="lbl">After the labs</span>Turning the labs into a resume</a>
+</div>
+</div>
+<div class="dd">
+<button aria-expanded="false" aria-haspopup="true" class="dd-btn" data-dd="ddb">Bootcamps<span class="caret">▼</span></button>
+<div class="dd-menu" id="ddb">
+<a href="bootcamps.html"><span class="lbl">Start here · how they work</span>All bootcamps</a>
+<a href="excel-bootcamp.html"><span class="lbl">Optional · Extra credit · builds on Labs 2 to 5</span>Excel for Business</a>
+<a href="sql-bootcamp.html"><span class="lbl">Optional · Extra credit · builds on Lab 7</span>SQL for Business</a>
+<a href="python-bootcamp.html"><span class="lbl">Optional · Extra credit · no install</span>Python for Business</a>
+<a href="tableau-bootcamp.html"><span class="lbl">Optional · Extra credit · builds on Lab 6</span>Tableau for Business</a>
+<a href="genai-bootcamp.html"><span class="lbl">Optional · Extra credit · builds on Lab 1</span>GenAI for Business</a>
+</div>
+</div>
+<div class="dd">
+<button aria-expanded="false" aria-haspopup="true" class="dd-btn" data-dd="ddd">Data<span class="caret">▼</span></button>
+<div class="dd-menu" id="ddd">
+<a href="cascadia-sales-2025.xlsx"><span class="lbl">Workbook</span>Cascadia sales, clean (.xlsx)</a>
+<a href="cascadia-sales-2025-RAW.xlsx"><span class="lbl">Workbook</span>Cascadia sales, RAW export for Lab 7 (.xlsx)</a>
+<a href="cascadia-sales-2025.csv"><span class="lbl">Data</span>Flat CSV for Tableau</a>
+<a href="cascadia.db"><span class="lbl">Database</span>SQLite database for the SQL lab</a>
+</div>
+</div>
+</div>
+</nav>
+<main class="chapwrap" id="main">
+<header class="chaphead"><p class="eyebrow">Chapter 1</p><h1>What Is <b>M</b>anagement <b>I</b>nformation <b>S</b>ystems?</h1>
+<p class="anchor">Anchor case: <strong>Spotify Wrapped</strong></p>
+<div class="concepts"><span class="clabel">Key concepts</span><span>Management information systems</span><span>The five components</span><span>The weakest component rule</span><span>Data vs. information</span><span>Systems thinking</span><span>Translation</span></div>
+</header>
+<div class="toc" id="toc"><strong>Contents</strong>
+<a href="#intro"><span class="tnum">1.</span> Why a music app opens a business course</a>
+<a href="#defn"><span class="tnum">2.</span> So, what is MIS?</a>
+<a href="#chain"><span class="tnum">3.</span> The five components</a>
+<a href="#wrapped"><span class="tnum">4.</span> Spotify Wrapped as an information system</a>
+<a href="#course"><span class="tnum">5.</span> Overall, how MIS 320 works</a>
+<a href="#vocab"><span class="tnum">6.</span> Vocabulary</a>
+<a href="#discussion"><span class="tnum">7.</span> Discussion questions</a>
+<a href="#lab"><span class="tnum">8.</span> From lecture to lab</a>
+</div>
+<p class="printbox"><span>Wanna go analog?</span><button type="button" onclick="window.print()" aria-label="Print here: print this page or save it as a PDF">&#9113;&nbsp; Print here</button><span>or save it as a PDF; the navigation drops out</span></p>
+<p class="lede">Every December, a music app produces a slideshow about you: your top artist, your
+minutes, your “listening personality”. Within hours it is everywhere, posted voluntarily by
+hundreds of millions of people.</p>
+<div class="objectives"><span class="obj-tag">Learning objectives</span>
+<p>By the end of this chapter you should be able to:</p>
+<ol>
+<li>Name the five components of an information system and find each one inside a system you use every day.</li>
+<li>Explain why MIS is the business management of technology rather than a technology skill, and how it differs from business analytics.</li>
+<li>Apply the weakest component rule: identify which component a failure lives in before assigning blame.</li>
+<li>Read a system as a loop of dependencies rather than a pile of parts, which this book calls systems thinking.</li>
+<li>Describe what a technology ethnographer does inside an organization, and why that is the job this degree prepares you for.</li>
+</ol>
+</div>
+<h2 id="intro"><span class="num">1</span>Why a music app opens a business course</h2>
+<figure class="diagram" style="margin:1.6rem auto;max-width:280px">
+<img alt="Prof. Califf's 2025 Spotify Wrapped summary screen. Top artists, in order: Sum 41, Disney, Auli'i Cravalho,
+ Olivia Foa'i, Te Vaka. Top songs: Beyond, My Wish For You, Finding The Way, We're Back, What Could Be.
+ Minutes listened: 21,219. Top genre: Punk." src="2025-spotify-wrapped.jpg" style="width:100%;height:auto;display:block;border:1px solid var(--rule)"/>
+<figcaption style="font-family:var(--sans);font-size:.95rem;color:var(--muted);margin-top:.5rem;line-height:1.5">
+Prof. Califf’s 2025 Wrapped: a punk band, then Disney, then three singers from the Moana
+soundtrack. Spotify is confident, and wrong. It counted plays on an account as plays by a person.
+</figcaption>
+</figure>
+<p>It is tempting to treat Spotify Wrapped as marketing. The campaign is real, and it succeeds. But it only exists because of what sits underneath it: an <strong>information system</strong>, and that is the
+part worth your attention.</p>
+<p>For Wrapped to happen at all, Spotify's employees have to figure out how to:</p>
+<ul>
+  <li>capture a year of listening data, play by play;</li>
+  <li>decide how to store that data so that every listen can be retrieved and sent to each user;</li>
+  <li>reduce hundreds of millions of pieces of data down to a few facts worth telling each user;</li>
+  <li>and deliver all of this data as information to each user on the same morning without the whole system failing.</li>
+</ul>
+<p>An information system makes all of this possible. It is impossible to write 1.4 billion Wrapped stories by hand. No creative team, no agency, no amount of budget can do that. This is a technology story.</p><p>Every information system is built from the same <strong>five components</strong>: hardware, software, data, networks, and people. This chapter uses Spotify Wrapped to illuminate all five. </p>
+
+<h2 id="defn"><span class="num">2</span>So, what is MIS?</h2>
+<p>You are reading this because you signed up for a class called Principles of Management Information Systems. But, you may not be entirely sure what MIS actually is. That’s okay. Let’s start by saying what MIS is <em>not</em>.</p>
+<p><strong>MIS does not mean Excel.</strong> Over the last decade, students often come into MIS 320 thinking that MIS means Excel. Several students say something like “Oh, MIS is an Excel class.” That’s okay. Please note that MIS is much more than Excel.</p>
+<p>The Excel misconception, I believe, comes from the fact that, in a business school, MIS is the “technology major.” For years, business schools have decided that Excel is important for all business students to learn (which is true) but the “intro to MIS classes” have been where all business students go to learn Excel. Just know, for now, that MIS is much more than Excel.</p>
+<p>Yes, you will do a month of Excel in this course, and you should, because you will likely use it for the rest of your career. So will the accounting, finance, marketing, operations, and even management majors. In today’s business world, working with data is not optional anymore. And Excel is often where that occurs.</p>
+<p>So if MIS is not Excel, then what the heck is MIS? Here is the short version, and then we will spend a quarter unpacking it.</p>
+<div class="kc"><span class="kc-tag">Key concept</span><span class="kc-term">Management information system</span>
+<p>To think of MIS, think of the three words separately.</p>
+<ul>
+<li><strong>Management</strong> means to oversee something.</li>
+<li><strong>Information</strong> is processed, organized, and structured data that provides meaning, context, and value to a user (we will discuss that in Chapter 2).</li>
+<li><strong>System</strong> means a group of interacting or connected parts that work together to form a complex, unified whole.</li>
+</ul></div>
+<p>So, to <em>manage</em> an information system, you need enough technical knowledge to understand the digital systems that take in data and hand it back to a user as something meaningful, in context, and worth acting on. Management here means what it means everywhere else in business: deciding what the system should do, who does the work, whether it is working, keeping it working over time, and answering for the result. The user could be anyone. The data could be anything. Consider your text messages. Or TikToks. That is data presented in a meaningful form for you, the user. Delivering data this way in a business or organizational setting takes a lot of time and knowledge.</p>
+<p>This class is about reviewing companies who manage information systems well (and not so well).</p>
+<p>So, let’s start by thinking about what an <strong>information system</strong> is. The way we will think of an information system in this class is as five components: <strong>hardware</strong>, <strong>software</strong>, <strong>data</strong>, <strong>networks</strong>, and <strong>people</strong>. This combination of these components <em>together</em> is the information <em>system</em>. So you can define an information system as a combination of hardware, software, data, networks, and people that an organization uses to collect data and deliver the data to a user in a meaningful way.</p>
+<p>It’s important to note that <em>none</em> of the five components is a system by itself, and a failure in any one component is a failure of the whole information system. This course will encourage you to think about technology in terms of all five components working together at once to do something.</p>
+<p>Now, on to the actual management part. Somebody has to manage one or more of the five components of the information system. This is a valuable and in-demand skill (yes, even in an AI world, maybe even more so). To manage an information system, someone needs to decide what a system is for, what it is worth spending, who is accountable for it, and whether the organization is going to change how it works to accommodate it. Those are management decisions, made by people who are not writing the code, and they determine the outcome more often than the technology does.</p>
+<p>That is what MIS is: the business management of technology. That does not mean the technical skills are optional. They are what separates an MIS graduate from every other business major in the room, because you have the technology skills as well as the business knowledge, and most of your classmates do not. The management is the job; the technical skill is the reason you get it. Employers say the same thing. In the World Economic Forum's 2025 survey of more than a thousand companies, analytical thinking was the most sought-after core skill, technology skills were the fastest-growing, and the report's conclusion was that a combination of both will increasingly be required.</p>
+<p>Also, you may find it odd that <strong>people</strong> is one of the components of an information system. That is not a typo. An information system with no people in it is not an information system, it is equipment. Look at your phone for a minute. It would be a brick without people. Technology is still built for a world of humans (we can chat about the potential of this changing one day). Often the component that breaks the system is people.</p>
+<p>Four of the five components are more technology-related. Hardware, software, data, networks: you can buy them, install them, point at them, and put a number on what they cost. The people component is why this class lives in a business school rather than only in a computer science department. You need to know how to manage both the technology and the people together. Collecting data without people that know how to analyze it is pointless. Building software for no one is not a smart business decision.</p>
+<p><strong>So what does an MIS graduate often do?</strong> The <a href="https://isjobindex.com/" target="_blank" rel="noopener">IS Job Index</a>, a survey of information systems programs run out of Temple University, counts an estimated 5.1 million IS jobs in the United States and describes the people in them as experts in developing, applying, modifying, and strategizing technology to digitally transform organizations, working alongside computer scientists and engineers rather than as them. The four roles it names first are data analysts, digital transformation and AI consultants, application developers, and chief information and technology officers.</p>
+<p>Closer to home, WWU's <a href="https://oie.wwu.edu/factbook/graduate-outcomes/" target="_blank" rel="noopener">graduate outcomes data</a>, which follows WWU graduates through Washington state employment records, says where those roles actually lead. About nine in ten WWU MIS graduates found in those records are working within a year of finishing. Starting pay averages around $56,000, and five years out the median is $95,000. Most go to technology and consulting firms or to the information sector. The five-year number is the one to notice: typically MIS graduates do not just start well, they keep climbing, because the work is about deciding what gets built and measured, and that is worth more the longer you do it. You will start building that record this quarter: every lab produces work you can put on a resume, and <a href="resume.html">Turning the labs into a resume</a> shows how.</p><p>Overall, think of the computer scientist as asking whether the system works. An MIS major asks whether an information system is <em>worth building</em>, whether the organization around it will actually use it, and whether the decisions it feeds are better than the decisions it replaced.</p><p>The simple version of what MIS actually is, and the simple explanation Prof. Califf has been giving students for 10+ years is: MIS is about translating the language of technology from human to “geek” and “geek” back to human again. Most people don’t understand how technology works. An MIS person does. And most people don’t know how to translate how technology works into business value. An MIS person does. This leads to a concept called <strong>translation.</strong></p>
+<div class="kc"><span class="kc-tag">Key concept</span><span class="kc-term">Translation</span>
+<p>The work of standing between the technical side of a system and the human side of it is called translation. It may sound odd, but knowing what (and how) technology works and translating that into what it means for a specific organization, and how technology may support needs of a business and the users of the technology is a skill. It requires understanding technology as a whole (a system). Translation is the clearest one-word answer to what an MIS graduate does for a living.</p></div>
+<p>Sam Illingworth, a professor who writes on critical AI literacy, was recently asked what the key skill for the workforce will be going forward. He answers by drawing on the same Future of Jobs report cited above, which is worth noticing: a survey of employers and an academic who studies AI literacy arrive at the same place from opposite directions. His <a href="https://theslowai.substack.com/p/stop-calling-them-soft-skills-human-skills-ai" target="_blank" rel="noopener">answer was translation</a>. Not language translation, though he allows that this matters too, but the translation between the human part of a system and the machine part of it. He calls it the translation between the wetware and the hardware, which is a phrase worth keeping, because it is this chapter’s people component and hardware component standing next to each other. He argues that every AI output needs a human who can interpret it for a particular context, a particular audience, and a particular set of stakes, and that doing so draws on linguistics, ethics, data literacy, contextual reasoning, and the kind of judgment that lets you know when to trust an output and when to overrule it.</p>
+<p>Notice that none of that is a technical skill in the way people usually mean it, and none of it works without technical knowledge either. That is the job.</p>
+<p>Ok, now we know a bit more about what MIS is and what MIS majors do, so let’s get more into the five components.</p>
+<h2 id="chain"><span class="num">3</span>The five components of MIS</h2>
+<h3 id="s3-1">3.1 What each component is, and who works on it</h3>
+<p>Every information system, whether it is Spotify Wrapped, a hospital records system, or the register at your coffee shop, is built from the same five overarching components. Each component is critical, and each is associated with a specific job. Every case in this digital textbook gets mapped onto them. The table below gives a definition of each component, an everyday example, and an example of a job associated with each.</p>
+<div class="vc"><div class="vc-head">The Five Components of MIS</div>
+<table class="comptable stack-sm">
+<tr><th>Component</th><th>What it is</th><th>An everyday example</th><th>Who works on it</th></tr>
+<tr><td data-label="Component">Hardware</td><td data-label="What it is">The physical machines: phones, laptops, servers, sensors, registers.</td>
+<td data-label="An everyday example">The register at a coffee shop, the phone in your pocket, the servers that never sit in the same building as you.</td>
+<td data-label="Who works on it">IT support, infrastructure and cloud teams.</td></tr>
+<tr><td data-label="Component">Software</td><td data-label="What it is">The instructions the hardware runs, from the operating system on your phone to the programs a company runs on its servers.</td>
+<td data-label="An everyday example">The app you order from, and the program on the company's side that decides which store gets the order.</td>
+<td data-label="Who works on it">Developers, but also the analysts who write down what the software must do.</td></tr>
+<tr><td data-label="Component">Data</td><td data-label="What it is">The raw facts captured about the world: plays, sales, clicks, temperatures.</td>
+<td data-label="An everyday example">Every sale, every click, every scan of a loyalty card, each with a time and a place attached.</td>
+<td data-label="Who works on it">Data analysts, database administrators, and the manager who decides what gets recorded.</td></tr>
+<tr><td data-label="Component">Networks</td><td data-label="What it is">The connections underneath everything else, moving data between machines and between organizations. Nothing above reaches anything else without them.</td>
+<td data-label="An everyday example">The Wi-Fi in the store, the connection to the payment processor, the link between headquarters and every branch.</td>
+<td data-label="Who works on it">Network and security teams.</td></tr>
+<tr><td data-label="Component">People</td><td data-label="What it is">Everyone who builds, operates, interprets, ignores, or works around the system.</td>
+<td data-label="An everyday example">The barista, the customer, the manager reading the report, and the person who decided what the report should show.</td>
+<td data-label="Who works on it">Everyone in this table, and this is the component MIS graduates are trained to manage.</td></tr>
+</table>
+</div>
+<p>It is important to remember that while each component is important, an information system cannot function unless all five components are working. This leads to the idea of <strong>the weakest component rule</strong>.</p>
+<div class="kc"><span class="kc-tag">Key concept</span><span class="kc-term">The weakest component rule</span>
+<p>A system is only as good as its weakest component. Four can be excellent and the fifth can still ruin the whole system, quietly, while the output still looks convincing. When a system fails, check all five before assigning blame. You will do exactly that on a real failure in every chapter of this book.</p></div>
+
+<div class="tryit" id="weakest">
+  <div class="tryit-head">Try it &middot; The weakest component rule</div>
+  <p class="tryit-intro">Rate the five components of one system from 0 to 10. Then watch what it
+  actually delivers. Try making four of them perfect.</p>
+  <div id="weakbox"></div>
+  <p class="tryit-note">The average is what people quote in meetings. The minimum is what customers
+  get. Every case in this book is somebody discovering the difference.</p>
+  <noscript><p class="tryit-intro">This one needs JavaScript. The point it makes: a system scored 10,
+  10, 10, 10, 2 delivers a 2, not an 8.4.</p></noscript>
+</div>
+
+<script>
+(function(){
+  var host = document.getElementById('weakbox');
+  if(!host) return;
+  var C = [
+    {k:'hardware', label:'Hardware', weak:'The machines cannot keep up, so everything above them waits.'},
+    {k:'software', label:'Software', weak:'The programs do not do what the work actually requires.'},
+    {k:'data',     label:'Data',     weak:'The facts going in are wrong, missing, or out of date.'},
+    {k:'networks', label:'Networks', weak:'Nothing reaches anything else, so the parts cannot act as one system.'},
+    {k:'people',   label:'People',   weak:'Nobody was trained, nobody trusts it, or nobody acts on what it says.'}
+  ];
+  var v = {hardware:8, software:8, data:8, networks:8, people:8};
+  var PRESETS = [
+    {n:'Wrapped, on a good day', s:{hardware:9, software:9, data:9, networks:8, people:8}},
+    {n:'Bought great software, trained nobody', s:{hardware:8, software:10, data:8, networks:8, people:2}},
+    {n:'Everything works, the data is junk', s:{hardware:9, software:9, data:2, networks:9, people:8}},
+    {n:'No people in the loop (purely automated)', s:{hardware:10, software:10, data:10, networks:10, people:0}}
+  ];
+
+  function draw(){
+    var vals = C.map(function(c){ return v[c.k]; });
+    var min = Math.min.apply(null, vals);
+    var avg = vals.reduce(function(a,b){ return a+b; }, 0) / vals.length;
+    var weakest = C.filter(function(c){ return v[c.k] === min; });
+
+    var h = '<div style="padding:0 1rem">';
+    C.forEach(function(c){
+      h += '<label style="display:flex;align-items:center;gap:.6rem;font-family:var(--sans);font-size:.95rem;margin:.35rem 0">'
+        +  '<span style="flex:0 0 5.5rem">' + c.label + '</span>'
+        +  '<input type="range" min="0" max="10" step="1" value="' + v[c.k] + '" data-k="' + c.k + '" style="flex:1 1 auto;min-width:0">'
+        +  '<span style="flex:0 0 1.6rem;text-align:right;font-weight:600">' + v[c.k] + '</span></label>';
+    });
+
+    h += '<div style="border-top:1px solid var(--border);margin-top:.9rem;padding-top:.8rem">';
+    h += '<p style="font-family:var(--sans);font-size:.9rem;color:var(--text-light);margin:0 0 .2rem">What the average of your five scores would predict (' + vals.join(', ') + ')</p>';
+    h += '<div style="background:var(--border);height:14px;width:100%"><div style="background:var(--text-light);height:14px;width:' + (avg*10) + '%"></div></div>';
+    h += '<p style="font-family:var(--sans);font-size:.9rem;color:var(--text-light);margin:.1rem 0 .7rem">' + avg.toFixed(1) + '</p>';
+    h += '<p style="font-family:var(--sans);font-size:.9rem;color:var(--text-muted);margin:0 0 .2rem">What the system actually delivers</p>';
+    h += '<div style="background:var(--border);height:22px;width:100%"><div style="background:var(--magenta);height:22px;width:' + (min*10) + '%"></div></div>';
+    h += '<p style="font-family:var(--sans);font-size:.9rem;color:var(--text-muted);margin:.1rem 0 .6rem">' + min + '</p>';
+
+    var msg;
+    if(min === 10){
+      msg = 'Nothing is holding it back. This is rarer than any vendor will tell you, and it does not stay true for long.';
+    } else if(min === 0 && v.people === 0){
+      msg = 'People at zero delivers zero, no matter how good the other four are. '
+          + 'A system with nobody to build it, run it, read it or act on it is not an information system. It is equipment.';
+    } else if(weakest.length === 1){
+      msg = 'Weakest component: <strong>' + weakest[0].label + '</strong>. ' + weakest[0].weak
+          + ' Raising any of the other four changes the average and changes nothing else.';
+    } else {
+      msg = 'Two components are tied at the bottom: <strong>'
+          + weakest.map(function(c){ return c.label; }).join(' and ')
+          + '</strong>. Fixing one still leaves the other holding the ceiling where it is.';
+    }
+    h += '<p aria-live="polite" style="font-family:var(--sans);font-size:.95rem;margin:.2rem 0 .8rem">' + msg + '</p>';
+
+    h += '<p style="font-family:var(--sans);font-size:.9rem;color:var(--text-light);margin:0 0 .3rem">Try one of these:</p><p style="margin:0">';
+    PRESETS.forEach(function(p, i){
+      h += '<button type="button" data-p="' + i + '" style="font-family:var(--sans);font-size:.85rem;background:var(--white);border:1px solid var(--border);padding:.3rem .6rem;margin:0 .35rem .35rem 0;cursor:pointer">' + p.n + '</button>';
+    });
+    h += '</p></div></div>';
+    host.innerHTML = h;
+
+    host.querySelectorAll('input[type=range]').forEach(function(r){
+      r.addEventListener('input', function(){ v[r.getAttribute('data-k')] = +r.value; draw(); });
+    });
+    host.querySelectorAll('button[data-p]').forEach(function(b){
+      b.addEventListener('click', function(){
+        var s = PRESETS[+b.getAttribute('data-p')].s;
+        C.forEach(function(c){ v[c.k] = s[c.k]; });
+        draw();
+      });
+    });
+  }
+  draw();
+})();
+</script>
+
+<h3 id="s3-2">3.2 Systems thinking</h3>
+<p>Another important concept related to information systems is about the dependencies among all five components, and the behavior of the whole system rather than any piece in isolation. This idea to think of the system in terms of an interrelated whole is called <strong>systems thinking</strong>.</p>
+<div class="kc"><span class="kc-tag">Key concept</span><span class="kc-term">Systems thinking</span>
+<p>The ability to break a desired outcome into clear, logical steps, and to see how the components that produce it depend on one another, so that you judge the behavior of the whole system rather than any one piece in isolation.</p></div>
+
+<p>Systems thinking has been called one of the most important skills in an AI era. As work begins to shift more to managerial thinking rather than purely technical, thinking of technology in terms of interrelated components is becoming very important. For example, Netflix Chief Product and Technology Officer Elizabeth Stone <a href="https://www.lennysnewsletter.com/p/netflix-cpto-on-ai-and-the-future">told Lenny Rachitsky on July 19, 2026</a>, that systems thinking is the most important skill she now hires for. The concept of a systems architect is becoming more and more important in an AI era, and systems thinking lives at the heart of that.</p>
+
+<p>So here is what I hope you take from this section, and it is the habit the rest of the book depends on. Begin to look at technology this way: as five components that must all work together to give a user information. Not an app, not a computer, not a database, but all five, and the way they depend on each other.</p><p>Before reading the case of Spotify Wrapped as an information system, try taking the quiz about the five components.</p>
+<div class="tryit" id="comp">
+<div class="tryit-head">Try it · Which component is this?</div>
+<p class="tryit-intro">Five things you would find inside a campus coffee shop. Name the component each one belongs to before you check.</p>
+<div id="comprows"></div>
+<p class="tryit-note">When two answers seem right, ask what would break if this thing disappeared. The component is whatever the rest of the system would miss.</p>
+</div>
+<script>
+(function(){
+  var host=document.getElementById('comprows');
+  if(!host)return;
+  var F=["Hardware", "Software", "Data", "Networks", "People"];
+  var R=[{"t": "The tablet at the register that the barista taps to enter your order.", "a": "Hardware", "why": "It is the physical machine. The app running on it is software; the order it captures is data. The tablet itself is the part you could drop."}, {"t": "The rule that a rewards member gets a free drink after ten purchases.", "a": "Software", "why": "A rule the system enforces automatically lives in software. Somebody wrote it down as code, and the register applies it without anyone deciding each time."}, {"t": "The record that you bought a large oat-milk latte at 8:14 on a Tuesday.", "a": "Data", "why": "A captured fact about the world. On its own it decides nothing; it is what every other component exists to collect and use."}, {"t": "The connection that sends your order to the payment processor and gets the approval back.", "a": "Networks", "why": "Anything that moves data between machines or organizations is the network component. When it is down, the register still works and the shop still cannot sell you coffee."}, {"t": "The shift manager who notices the register is charging the wrong price and overrides it by hand.", "a": "People", "why": "Judgment the system does not have. The manager noticed something was wrong, which no other component did, and acted on it."}];
+  R.forEach(function(r){
+    var row=document.createElement('div'); row.className='wrow';
+    row.innerHTML='<div class="wq">'+r.t+'</div><div class="wbtns">'
+      +F.map(function(f){return '<button type="button" data-f="'+f+'">'+f+'</button>';}).join('')
+      +'</div><div class="wout" role="status" aria-live="polite" hidden></div>';
+    host.appendChild(row);
+    var bs=row.querySelectorAll('button'), out=row.querySelector('.wout');
+    bs.forEach(function(b){
+      b.addEventListener('click',function(){
+        if(!out.hidden)return;
+        var ok=b.getAttribute('data-f')===r.a;
+        bs.forEach(function(x){x.disabled=true;});
+        b.className='you '+(ok?'right':'wrong');
+        if(!ok) bs.forEach(function(x){ if(x.getAttribute('data-f')===r.a) x.className='you right'; });
+        out.hidden=false; out.className='wout '+(ok?'yes':'no');
+        out.innerHTML='<b>'+r.a+'.</b> '+r.why;
+      });
+    });
+  });
+})();
+</script>
+<h2 id="wrapped"><span class="num">4</span>Spotify Wrapped as an information system</h2>
+<p>Let’s further break down an information system, and how to manage one, using the case of Spotify Wrapped. Spotify Wrapped is a good first information system to take apart because you have likely seen what it produces and likely haven’t thought much about how it was produced, which is true of nearly every system you will ever meet.</p>
+<p>Before we begin, think about these three numbers that set the scale of Spotify Wrapped:</p>
+<div class="stats">
+<div class="stat"><b>~1.4B</b><span>Wrapped stories written before launch day</span></div>
+<div class="stat"><b>350M</b><span>listeners who received up to 5 stories each</span></div>
+<div class="stat"><b>165K</b><span>stories sampled and graded before any were released to users</span></div>
+</div>
+<figure class="vidwrap">
+<div class="frame">
+<iframe allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen="" loading="lazy" src="https://www.youtube-nocookie.com/embed/92LlKuxMrmw" title="Why Spotify Wrapped is a Data Engineering Masterclass"></iframe>
+</div>
+<figcaption>Jess Ramos, under two minutes on why Wrapped is not a marketing problem.</figcaption>
+</figure>
+<p>Let&#8217;s begin. The 2025 edition of Spotify Wrapped, called <strong>Wrapped Archive</strong>, gave you up to five <em>remarkable days</em> out of your listening year. In essence, Spotify wrote you a short story about each remarkable day: the single day with the highest total stream time, a day featuring an unusually high volume of new artist discovery, a day where one specific music genre dominated the listening queue, a day dedicated heavily to older track releases, and a day with habits that completely deviated from the user&#8217;s established taste profile.</p>
+<p>In March 2026, Spotify&#8217;s engineering team published <a href="https://engineering.atspotify.com/2026/3/inside-the-archive-2025-wrapped">an account of how they actually built it</a>. Here is a picture of the information system they described. Notice that it is very specific. Technical knowledge is important, but managing all of these technical components together is key.</p>
+<figure class="diagram" style="margin:1.7rem 0">
+<img alt="Spotify's high-level architecture diagram for the 2025 Wrapped Archive. A distributed data pipeline
+ writes a snapshot of each user's remarkable days to object storage. A publish pipeline reads those
+ snapshots, prepares publish payloads, and emits them to a pub/sub queue. A report generation service
+ consumes the published payloads and prompts a large language model, which returns the written report.
+ The finished report is upserted into an archive storage and serving service, backed by column-oriented
+ key-value storage, which a client archive UI service reads when a user requests their report. That
+ storage is batch-exported to an evaluation data warehouse, where evaluation and quality-assurance
+ systems run corpus-wide checks and signal the publish pipeline to republish faulty reports." src="spotify-wrapped-architecture.png" style="width:100%;max-width:560px;height:auto;display:block;margin:0 auto;border:1px solid var(--rule)"/>
+<figcaption style="font-family:var(--sans);font-size:.95rem;color:var(--muted);margin-top:.55rem;line-height:1.55">
+The system that produced 1.4 billion stories. Source: Spotify Engineering,
+<a href="https://engineering.atspotify.com/2026/3/inside-the-archive-2025-wrapped">Inside the Archive:
+The Tech Behind Your 2025 Wrapped Highlights</a>, March 2026.
+</figcaption>
+</figure>
+
+<p><strong>Read it as five components before you read it as boxes.</strong> The pipeline on the left is
+<strong>data</strong>. The queue in the middle is <strong>networks</strong>. The green services are
+<strong>software</strong>, running on machines somebody had to scale up hours before launch, which is
+<strong>hardware</strong>. Now find the LLM: one small circle at the far right, handing a paragraph back.
+The model writes the sentence. Everything else in the picture decides what the sentence is about, whether
+it is true, and whether it arrives. The dashed line running back from evaluation is
+<strong>people</strong>: somebody decided this output had to be checked before anyone saw it.</p>
+
+<p>Nothing here is only for December. This is the shape of the system that records your plays, builds your
+recommendations, and pays the artists, pointed at a different question once a year.</p><p>Now let’s take the 2025 Wrapped apart one component at a time so we can better understand the components of an information system. We’ll start with the data first.</p>
+
+<h3 id="s4-1">4.1 Data: finding five days in a year of listening</h3>
+<p>Data, data, data! That’s all we hear about today, right? But what does “data” actually mean? Well, it depends on the context. For Spotify, data means a play event (i.e., when you play a song, Spotify collects a lot of data about that song and stores it). Here is an example of data that Spotify collects when you play a song. This is from Prof. Califf’s Spotify Wrapped 2025 (note the Sum 41 and Moana data). u_4471 is an example of Prof. Califf’s user ID.</p>
+<table class="sumtable">
+<tr><th>listener</th><th>song name</th><th>artist</th><th>started at (UTC)</th><th>milliseconds played</th><th>device</th></tr>
+<tr><td data-label="listener">u_4471</td><td data-label="track">Beyond</td><td data-label="artist">Auli’i Cravalho</td><td data-label="started at (UTC)">2025-11-04 15:07:12</td><td data-label="milliseconds played">184,300</td><td data-label="device">car speaker</td></tr>
+<tr><td data-label="listener">u_4471</td><td data-label="track">Beyond</td><td data-label="artist">Auli’i Cravalho</td><td data-label="started at (UTC)">2025-11-04 15:10:19</td><td data-label="milliseconds played">184,300</td><td data-label="device">car speaker</td></tr>
+<tr><td data-label="listener">u_4471</td><td data-label="track">Beyond</td><td data-label="artist">Auli’i Cravalho</td><td data-label="started at (UTC)">2025-11-04 15:13:26</td><td data-label="milliseconds played">21,880</td><td data-label="device">car speaker</td></tr>
+<tr><td data-label="listener">u_4471</td><td data-label="track">Fat Lip</td><td data-label="artist">Sum 41</td><td data-label="started at (UTC)">2025-11-04 16:41:55</td><td data-label="milliseconds played">176,120</td><td data-label="device">phone</td></tr>
+<tr><td data-label="listener">u_4471</td><td data-label="track">In Too Deep</td><td data-label="artist">Sum 41</td><td data-label="started at (UTC)">2025-11-04 16:44:52</td><td data-label="milliseconds played">208,940</td><td data-label="device">phone</td></tr>
+</table>
+<p>That table is where two words this course keeps separating come apart:</p>
+<ul>
+<li><strong>Data</strong> is recorded facts, one row at a time, with no opinion and no context attached. Just numbers and letters. Data gets collected; humans shape what it means.</li>
+<li><strong>Information</strong> is data with context, which is what Wrapped actually shows you. It is raw data that has been processed into something worth telling a user.</li>
+</ul>
+<p>We’ll explore more about the differences between data and information in Chapter 2.</p>
+<p>Let’s revisit the table. There are three plays of the same Moana song in seven minutes on a car speaker on a Monday morning (thanks, five-year-old daughter!), then two Sum 41 tracks on a phone an hour and a half later. Any parent can tell you what happened: a school run, then the commute to work. That is context and it is really up to a human to make that meaningful.</p>
+<p>By itself, the data shows one listener, u_4471, and by December it will confidently report that Prof. Califf’s top song of the year was “Beyond” from the Moana 2 soundtrack. That is not wrong. But is this valuable information to give to a user? We can discuss that later.</p>
+<p>It is also important to note that getting to a Wrapped story like “your top artist was Sum 41” means matching billions of data events against a separate catalog of song information and translated into something fun and meaningful. That is complex and requires many people and other components of an information system working together. Collecting data is easy, especially in 2026. The problem is that a year of listening for hundreds of millions of people is far too much to hand to anything and say “find what matters.” So somebody had to decide what “remarkable” means, precisely enough that a computer could check it, and that is not a technical question. No amount of engineering skill tells you which day of someone’s year mattered to them.<br/>
+<br/>
+The data component has now done its job. Out of a year of raw rows, each listener has a handful of candidate days and the numbers that describe them. Nothing has been written yet. Next, let’s discuss software.</p>
+
+<h3 id="s4-2">4.2 Software: teaching a model to write 1.4 billion stories</h3>
+<p>The data component is essentially about collecting lots of numbers; Software is what turns that into something a person would actually want to read.</p>
+<p>Software is complex here. When most people discuss software and Spotify, they will picture the Spotify app: the green icon, the play button, the thing on your phone. Yes, that is software. But there are different types of software in an information system.</p>
+<p>The Spotify app is the user part with a screen on it. Behind that app sits code that records every play, rules that pick the remarkable days, a pipeline that assembles a packet for each one, something that talks to the AI that writes the stories, and a system that files the finished stories where they can be found again. None of that has a screen. It’s just digital code. Most software does not have a screen. It runs on a server somewhere, checking rules, making decisions, and moving data between systems, with nobody watching. The app on your phone is the small part of it that you can see.</p>
+<p>For Spotify Wrapped, the scale of actually writing stories with data is the first thing worth pausing on: there are around 350 million eligible Spotify listeners, who can get up to five stories each. That comes to roughly <strong>1.4 billion Wrapped Stories</strong>. Every one of those stories had to be written before launch day.</p>
+<p>To do this, Spotify used a <strong>large language model (LLM)</strong>: the same kind of model that is behind ChatGPT, a program trained on enormous amounts of text that can produce fluent sentences on request. Spotify did not build the LLM from scratch. Nobody does. It started with an existing LLM, then trained a smaller copy of it on its own examples until the writing sounded like Spotify, a process the engineers call fine-tuning. Doing that effectively took two kinds of knowledge at once: an understanding of what people actually want to hear about their own year, and an understanding of how the data and the technology work. Neither one alone would have produced a Wrapped story anybody wanted to share.</p>
+<p>So what Spotify did was note the limitations of the technology: LLMs are bad at math. The data analysts calculated a bunch of statistics and asked the LLM to write lovely stories about users. A team of people actually spent several months teaching the LLM what to create based on the pre-calculated data as related to various scenarios for various story types.</p>
+<p>Now, remember: Spotify Wrapped produced 1.4 billion stories for 350 million users. This could not happen without the LLM and the people supervising it. The team read enough stories, every day for three months, to know what a good one sounded like, and they wrote that general standard down as rules. A team of people can indeed write the rules for a good Wrapped story. But how can a team of people possibly review 1.4 billion stories?</p>
+
+<p>They cannot, and Spotify says so: human review at that scale is impossible. So, once the story-writing LLM was ready, the team took a sample of about 165,000 finished stories and had larger, more capable LLMs grade them. Those LLMs were used as judges, and essentially graded the stories against the rules the people had written. Stories were graded on four things: accuracy, safety, tone, and formatting.</p>
+<p>Overall, the people set the standard for the Spotify stories. A second AI checked whether the first AI met it. That is the arrangement to remember, because it is how most AI is supervised in business now: humans decide what good means, and machines do the checking at a scale humans never could. Humans are in the loop. The nature of the work is indeed changing, but humans are still there.</p>
+<p>Next, let’s discuss hardware.</p>
+
+<h3 id="s4-3">4.3 Hardware: everyone all at once</h3>
+
+<p>Spotify has 1.4 billion Wrapped stories, written, approved, and sitting in servers somewhere. Now, every one of those stories has to appear on a different person’s phone, and they all have to appear on the same morning at the same time. That is a very hard thing to ask of a set of machines.</p>
+<p>The usual answer to this problem is to get a bunch of servers in a data center and increase computing <strong>capacity</strong>, meaning more computers doing the work, as demand climbs through the day. That would have failed here, because demand for Wrapped does not climb slowly. It spikes!</p><p>The network teams at Spotify agreed to pay for far more computing capacity than they would ever normally need, <em>hours before</em> launch. They told their cloud suppliers (i.e., Google Cloud) what was coming. And they ran fake traffic through every region on purpose, timed to finish just before real listeners showed up. The fake traffic was there to warm everything up. In their words: when real traffic arrived, nothing was cold. In essence, servers were running in a data center just on the business side. When it was time for Wrapped to launch, they were already running and that alleviated potential issues.</p><p>It’s important to note the scale of the network component here. Getting 1.4 billion stories worth of data to individual users is not possible on your own servers. This is why most businesses today operate on <strong>cloud infrastructure</strong>, which is essentially renting computing space by the hour. The computing space exists in thousands of servers that sit in data centers somebody else owns, which is the only reason capacity can be turned up for one morning in December and turned back down afterwards. Nobody buys and installs servers for a single morning. There is of course a cost to cloud infrastructure, which we will discuss in Chapter 13.</p><p>Overall, in the network layer, a team of people at Spotify had to approve all of server capacity, had to work with Google Cloud to prepare, weeks or months ahead, in several meetings. You don’t just turn that much computing on with the click of a button. That work is an MIS job long before it is an engineering one.</p><p>Now, let’s discuss networks.</p>
+<h3 id="s4-4">4.4 Networks: getting it from there to here</h3>
+<p>Of the five components, networks is likely the easiest to say in a sentence. Networks essentially represent how data gets from one place to another. Bellive it or not, the world is not wireless. It is wired.</p>
+<p>Every song you played this year traveled from your phone to Spotify servers somewhere. When Wrapped launched in December, 1.4 billion finished stories traveled to a few hundred million phones, more or less at once. And in between, the computers doing the work had to talk to each other because they are not one computer and they are not in one building.</p>
+<p>You likely haven’t seen a network, but likely have set one up in your house, apartment, etc. Once it is set up, nobody really pays attention to it, unless of course it goes down.</p><p>One thing to note about the network layer is that it tends to be the one nobody makes contingency plans for. Deciding how much traffic to expect, and what should happen to the requests that fail anyway, is a decision somebody makes in advance with incomplete information. The same kind of decision as the capacity one above, made by the same kind of person.</p><p>Now, let’s discuss likely the most important part of the five components of an information system: the people.</p>
+<h3 id="s4-5">4.5 People: the ones who use it, and the ones who built it</h3>
+<p>There are two groups of people in this component, and the system does not work without either one.</p>
+<p>First, start with the people who use Wrapped. You supplied every row of the data to Spotify, one play at a time, over a year, likely without once thinking of it as data. You are also the distribution: Spotify does advertise Wrapped, but the campaign that matters is unpaid: the one run by users posting their Wrapped to social media, sharing it with their friends, and so on. That means Wrapped has to function in a human world. It is made for people. People want to see it and don’t want to think about it too much. In that sense, you are the thing the system is trying to describe, which is the hard part.</p>
+<p>Second, think about the people who built the information system that powers Wrapped. Look back at what the four components above were actually about. Somebody decided what counts as a remarkable day. Somebody weighed a better LLM against what it would cost to run 1.4 billion times. Somebody took months to negotiate how to pay for a morning’s worth of computing weeks before anyone knew it would be needed. Somebody decided the finished stories should be reviewed before they went anywhere. People matter.</p>
+<p>Note that none of the above decisions is a coding decision. Every one of them is a management decision: what data to collect, how to collect it, what to build, what to spend, what models to use, how to make the rules, what standard the output has to meet, and who signs off before it reaches 350 million people. Every one of those decisions had to be made in advance, with incomplete information, and every one could have gone the other way. That is the management half of management information systems, and it is the half that decided whether Wrapped worked.</p>
+<p>What about AI tho? It’s a good thing to be concerned about. If AI is so good, and powers a lot of what happened in the 2025 Wrapped, does the people component just go away? Spotify has been asking that question about its own work, and publishing the answers, which is more useful than guessing.</p>
+<p>On the user side, yes, AI made the product and the user experience better. You can now prompt a playlist in a sentence and have one built for you, which beats any menu of buttons, and it only works because the system already knows a great deal about what you listen to. It’s great for copy and pasting setlists and building a playlist from a live show. The AI DJ is questionable, however.</p>
+<p>On the business side, the answer Spotify gives is a bit more careful. Spotify has tested whether a language model can predict which version of a feature would win, instead of trying both on real users. For example, suppose the Wrapped team cannot decide between two versions of the button that invites you to share your results: "Share your Wrapped" or "Show your friends." The normal way to settle it is an A/B test: show version A to a few million users and version B to a few million others, and count who taps. That takes weeks and uses real people as the test. The tempting shortcut is to describe both buttons to a language model, ask it which one people would tap, and get an answer in an hour.</p>
+<p>Spotify's researchers have discussed how they tested this shortcut on a real dataset: thousands of old A/B tests of news headlines, where the human results were already known, so the LLM's guesses could be checked. The result was basically "the LLM is fine on the familiar, but useless on novelty."</p>
+<p>That is a bigger problem than it sounds, because businesses run on novelty. Nobody needs a test to confirm that last year's feature still works. The questions worth asking are about the thing nobody has tried yet, and that is exactly where the LLM has nothing to go on. For Spotify, whose whole business is guessing what you will want to hear next, a tool that only works on the familiar is not a shortcut at all.</p><p>One thing to note about AI here. The same company reached two different conclusions about the same technology. A model could write 1.4 billion stories, because that job was handing it facts and asking for good sentences. A model could not replace an A/B test, because that job was asking it what people would do.</p><p>AI is good at some things and not at others, and the two look surprisingly alike from the outside. Knowing which is which, the value AI can bring for specific tasks, before the money is spent, is a people job, and technology decisions will always require people.</p>
+<p>One more thing about the people component, since this chapter has spent a while admiring the
+system. The same record of every play that makes Wrapped possible is the record that decides what
+artists get paid, and how that calculation works is one of the most contested questions in the music
+industry. Nothing here settles it. Notice, though, that the argument is about a data model: what counts
+as a play, which plays are worth what, and who agreed to those rules. Systems questions and fairness
+questions are often the same question in different clothes.</p>
+
+<h3 id="s4-6">4.6 The five components as one loop</h3>
+<p>You have now seen all five components of Wrapped one at a time. The point of the exercise is what happens when you put them back together, because a component on its own explains nothing. Here is the whole thing as a single loop, from you pressing play to your Wrapped arriving in December.</p>
+<figure class="diagram" style="margin:1.8rem 0">
+<svg aria-labelledby="looptitle loopdesc" role="img" style="width:100%;height:auto;font-family:var(--sans)" viewbox="0 0 740 250" xmlns="http://www.w3.org/2000/svg">
+<title id="looptitle">The five components as one loop: a play becomes your Wrapped</title>
+<desc id="loopdesc">A single row of boxes joined by arrows. You listening (People) sends one play to
+your phone (Hardware); a dashed arrow carries it to Spotify’s programs (Software), which write it
+into your year of plays (Data). A return arrow along the bottom brings your card back to you in
+December. Underneath the whole row runs a band labeled Networks, noting that every arrow above runs on
+that layer. A note beneath: cut any arrow and no Wrapped arrives; the loop is only as strong as its
+weakest piece.</desc>
+<defs>
+<marker id="lar" markerheight="6" markerwidth="6" orient="auto" refx="9" refy="5" viewbox="0 0 10 10">
+<path d="M0 0 L10 5 L0 10 z" fill="var(--ink)"></path></marker>
+<marker id="larA" markerheight="6" markerwidth="6" orient="auto" refx="9" refy="5" viewbox="0 0 10 10">
+<path d="M0 0 L10 5 L0 10 z" fill="var(--accent)"></path></marker>
+</defs>
+<g stroke-width="1.6">
+<rect fill="var(--accent-pale)" height="56" stroke="var(--accent)" width="124" x="16" y="52"></rect>
+<rect fill="var(--off-white)" height="56" stroke="var(--ink)" width="132" x="196" y="52"></rect>
+<rect fill="var(--off-white)" height="56" stroke="var(--ink)" width="132" x="384" y="52"></rect>
+<rect fill="var(--off-white)" height="56" stroke="var(--ink)" width="152" x="572" y="52"></rect>
+</g>
+<g font-size="9.5" font-weight="600" letter-spacing=".1em" text-anchor="middle">
+<text fill="var(--accent-deep)" x="78" y="68">PEOPLE</text>
+<text fill="var(--muted)" x="262" y="68">HARDWARE</text>
+<text fill="var(--muted)" x="450" y="68">SOFTWARE</text>
+<text fill="var(--muted)" x="648" y="68">DATA</text>
+</g>
+<g fill="var(--ink)" font-size="12.5" font-weight="600" text-anchor="middle">
+<text x="78" y="92">You, listening</text>
+<text x="262" y="92">Your phone</text>
+<text x="450" y="92">Spotify’s programs</text>
+<text x="648" y="92">Your year of plays</text>
+</g>
+<g fill="none" stroke="var(--ink)" stroke-width="1.5">
+<path d="M140 80 H190" marker-end="url(#lar)"></path>
+<path d="M328 80 H378" marker-end="url(#lar)" stroke-dasharray="7 4"></path>
+<path d="M516 80 H566" marker-end="url(#lar)"></path>
+</g>
+<text fill="var(--muted)" font-size="10" text-anchor="middle" x="165" y="44">one play</text>
+<text fill="var(--muted)" font-size="10" text-anchor="middle" x="353" y="44">sent to Spotify</text>
+<text fill="var(--muted)" font-size="10" text-anchor="middle" x="541" y="44">written all year</text>
+<path d="M648 108 V150 H78 V114" fill="none" marker-end="url(#larA)" stroke="var(--accent)" stroke-width="1.5"></path>
+<text fill="var(--muted)" font-size="10" text-anchor="middle" x="363" y="143">December: your Wrapped comes back, one of 1.4 billion</text>
+<rect fill="var(--accent-pale)" height="26" stroke="var(--accent)" stroke-width="1.4" width="708" x="16" y="160"></rect>
+<text fill="var(--accent-deep)" font-size="10.5" font-weight="600" letter-spacing=".1em" text-anchor="middle" x="370" y="177">NETWORKS: every arrow above runs on this layer</text>
+<line stroke="var(--rule)" x1="16" x2="724" y1="214" y2="214"></line>
+<text fill="var(--ink)" font-size="10" x="16" y="236">
+  One loop, five components, each exactly once. Cut any arrow and no Wrapped arrives: the loop is only as strong as its weakest piece.
+</text>
+</svg>
+<figcaption style="font-family:var(--sans);font-size:.95rem;color:var(--muted);margin-top:.55rem;line-height:1.55">
+<strong style="color:var(--ink)">The five components in terms of Spotify Wrapped.</strong>
+Each time you play a song, data is collected and stored, and that data is eventually presented back to you as Wrapped. The arrows in the figure are the dependencies, and every one of them rides on the network layer underneath. People are vital to the system functioning as a whole. Somebody built and tuned every box in between, and the user is the end goal.
+</figcaption>
+</figure>
+<p>Trace one play around that loop and you have traced the whole chapter. Notice that the loop only closes because every component holds at the same time, and notice where you are in it: you are the first box and the last one.</p>
+
+<h3 id="s4-7">4.7 The same five components everywhere</h3>
+<p>You have just been through a case on how Spotify Wrapped is an information system. Note that Wrapped is just an example in the context of music streaming on your phone. The same five components sit in many contexts: underneath a hospital deciding which patients get seen first, a factory deciding a machine is about to fail before it fails, a bank deciding whether to approve a loan, a grocery chain deciding what goes on a shelf in Bellingham next Tuesday. They are underneath a music festival moving forty thousand people through a gate, a baseball team deciding who to draft and what to pay them, and a state deciding who qualifies for a benefit. They are underneath your university deciding which classes to offer, which ones you are allowed to register for, and whether you have met the requirements to graduate.</p>
+<p>So, here is the takeaway. An information system is not just a single piece of technology. It is five components that all have to work together, in an order, at the same time. The number of ways that can go wrong is exactly why a team of people get paid to build, monitor, and manage systems and components of systems. That is the job this field is named after: not building the technology, but managing it. And that involves deciding what it should do, whether it is worth what it costs, and who takes the blame when it goes wrong.</p>
+<p>And please be aware that people sit at the center of an information system three times over: Wrapped was <strong>built by people</strong>, it was <strong>built for people</strong>, and it works because <strong>people share it with other people</strong>. Take the people out at any of those three points and there is nothing left to manage. Only equipment.</p>
+
+<h3 id="s4-8">4.8 What a business student may take from the case</h3>
+
+<p>The engineering in this chapter is impressive, but none of it is the reason the case is here. The reason is the decisions, and four of them apply to any company you will ever work for.</p>
+
+<p><strong>Decide what data to collect and store before you need it.</strong> Wrapped only worked in 2025 because, years earlier, somebody at Spotify decided to save every song play with the time it happened. Nobody was planning to write stories with that data back then. They just kept it. A lot of a company&#8217;s most valuable data is like that: collected for one reason and useful later for another. Part of a technology manager&#8217;s job is making sure it gets kept.</p>
+
+<p><strong>AI is not good at everything, so give it only the jobs it is good at.</strong> Spotify did not hand the whole task to the AI model. The LLM got the already computed data statistics handed to it and was asked to do the one thing it does well: write. When Spotify&#8217;s researchers tried an LLM on a job it is not good at, predicting what customers would do, it fell short, and they said so. As a business student, this is a key thing to know about AI: it is a very good tool for some jobs and a bad one for others, and the two can look the same from the outside. Good design is knowing which is which and arranging the rest of the system around it.</p>
+
+<p><strong>Start with what the business needs, not with what the technology can do.</strong> Wrapped exists because Spotify wanted people to feel something about their year and post it, which keeps them subscribed and brings in new listeners for free. Every technical decision in this chapter, from what data to keep to how many stories to write, was made to serve that one business goal. The companies that get this backwards, building impressive technology and then looking for a reason, are the ones you will read about in the failure chapters.</p>
+
+<p><strong>The decisions that mattered were not made by programmers.</strong> Someone decided what a good story sounds like. Someone decided the LLM should not do math. Someone decided a sample of 165,000 was enough to trust the rest. Someone decided this was worth three months of a team&#8217;s time. Those are management decisions about technology, made by people who understood both the business and the system well enough to say what should be built. That is the work MIS graduates do, and it is why this course lives in a business school.</p>
+
+<div class="takeaways"><span class="obj-tag">Key takeaways</span>
+<ul>
+<li>An information system is hardware, software, data, networks, and people working together. Remove any one and the rest is equipment.</li>
+<li>Most of what decides whether a system works is managerial: what somebody chose to build, what they were willing to spend, and who was made responsible for checking it.</li>
+<li>A system is only as good as its weakest component, and the weakest one is rarely the one you can buy.</li>
+<li>Spotify Wrapped looks like marketing. Underneath it is a year of captured data, an LLM that had to be judged before it was trusted, hardware warmed up in advance, and people at both ends.</li>
+<li>Your job in this field is to watch how people and technology actually work together, and to decide what fits.</li>
+</ul>
+</div>
+
+<h2 id="course"><span class="num">5</span>Overall, how MIS 320 works</h2>
+<h3 id="s5-1">5.1 The road through the quarter</h3>
+<p>Thirteen chapters, one company at the center of each, in an order that is deliberate and not the one
+a conventional textbook would use. The first three chapters are about why information matters, the
+middle seven are about how systems get built and used, and the last three are about who decides. Data
+gets its own chapter in Week 7 rather than Week 2, on purpose: by then you will have spent four labs
+cleaning and joining real data, so the theory arrives after the experience. The cloud comes last because
+it is where the five components come back together. The chapter-by-chapter map, with each company and
+each chapter’s claim, is in <a href="preface.html#road">About this book</a>.</p>
+
+<p>Every chapter after this one has the same shape, so you only need to learn it once: two sections of concepts, three short cases with a question each, one main case, and a final section on the downside of the system and who pays for it. The discussion questions at the end come from the case and the downside together.</p>
+<h3 id="s5-2">5.2 Lecture: Mondays and Wednesdays</h3>
+<p><strong>Mondays</strong> introduce the concepts. <strong>Wednesdays</strong> put them to work on a
+real company at a specific moment, usually one where something went right or went badly wrong. Some
+weeks the class works through the company’s numbers or maps its process together, and some weeks
+Prof. Califf covers new material the case brings up, but the center of every Wednesday is the same
+routine, and here is how it goes.</p>
+<ol>
+<li><strong>Before class.</strong> Read the chapter and think about the five discussion questions at
+  the end of it. They are never submitted and never graded, but the session is only as good as what
+  walks in the door.</li>
+<li><strong>Think.</strong> Prof. Califf puts the discussion questions on the board. Take a few
+  minutes alone and write down your own answers before anyone else can influence them.</li>
+<li><strong>Pair.</strong> Work the questions in a small group. Argue, and settle on positions the
+  group is willing to defend out loud.</li>
+<li><strong>Share.</strong> Groups take the questions in front of the whole class, and Prof. Califf
+  presses on the claims. Expect this to get more formal as the quarter goes on, from talking from your
+  seat in the early weeks to short prepared presentations later.</li>
+<li><strong>Bridge.</strong> Every Wednesday ends by connecting the case to that week’s lab, so
+  you know why you are about to spend eighty minutes in Excel or SQL.</li>
+</ol>
+<p>This first week is the exception to the whole rhythm: the quarter starts on a Wednesday, so today is
+both sessions at once.</p>
+<h3 id="s5-3">5.3 Lab: Thursdays and Fridays</h3>
+<p>Labs are hands-on and eighty minutes long: Excel, Tableau, SQL, security, UX design, and information
+architecture. Most of them serve one fictional client, <strong>Cascadia Outfitters</strong>, a
+member-owned outdoor gear co-op with eight stores in the Pacific Northwest, whose data you will come to
+know better than they do. The labs run as a single engagement rather than as disconnected exercises, so
+what you find in one lab tends to matter in the next.</p>
+<p>Every chapter ends with discussion questions and a bridge to that week’s lab, so you always
+know why you are learning what you are learning. Exams fall in Weeks 5, 9, and 11.</p>
+<div class="callout"><strong>About AI in this course</strong>
+<p>You are allowed to use generative AI throughout, deliberately, and under a policy you learn in Lab 1 this
+week. The short version: AI as tutor is always fine; AI as ghostwriter needs disclosure; AI as substitute
+for your own thinking, or during exams, is never fine.</p></div>
+<h2 id="vocab"><span class="num">6</span>Vocabulary</h2>
+<dl class="vocab">
+<div><dt>Information system</dt><dd>Hardware, software, data, networks, and people, working together to collect data and deliver it to a user in a meaningful form.</dd></div>
+<div><dt>MIS</dt><dd>The business management of technology: deciding what an information system should do, who does the work, whether it is working, keeping it working over time, and answering for the result.</dd></div>
+<div><dt>Data vs. information</dt><dd>Data is captured facts; information is data given context so that it helps somebody decide.</dd></div>
+<div><dt>Five components of MIS</dt><dd>Hardware, software, data, networks, and people, this book’s analytical thread.</dd></div>
+<div><dt>Systems thinking</dt><dd>Seeing the whole system rather than its parts in isolation.</dd></div>
+<div><dt>Weakest component rule</dt><dd>System value is capped by the weakest of the five components, not the strongest.</dd></div>
+<div><dt>Translation</dt><dd>Standing between the technical side of a system and the human side: saying what an output means for a particular decision, and knowing when not to trust it.</dd></div>
+<div><dt>Large language model (LLM)</dt><dd>The kind of AI behind ChatGPT: a program trained on enormous amounts of text that can produce fluent sentences on request. Nobody writes its rules; it learns them from examples, which is why its behavior comes from its training data.</dd></div>
+</dl>
+
+<div class="ailight g">
+<div class="lamp"><div class="bulb b1"></div><div class="bulb b2"></div><div class="bulb b3"></div></div>
+<div class="lighttext"><strong>AI and these questions</strong>
+<p>Green: after drafting your own answer, ask an AI to argue against it and press on your weakest
+  claim, sparring partner mode, before you present. Red: submitting or reading out an AI-written answer.
+  These discussions grade your reasoning, and everyone in the room can tell the difference.</p></div>
+</div>
+<h2 id="discussion"><span class="num">7</span>Discussion questions</h2>
+<p>We will discuss these questions in class. None of them get handed in. On Wednesday you run the
+discussion and Prof. Califf steers it, which means the class is only as good as what you walk in with.
+Read the chapter, pick the question you have the strongest opinion about, and be ready to say it first.</p>
+<ol class="dq">
+<li>Compare your Wrapped with three or four people around you. Find one that is wrong about the person
+it belongs to, or at least a bit off, and work out which of the five components explains it. Somebody in
+the group will have a sibling, a roommate, or a partner in their listening.
+<span class="tag">Apply</span></li>
+<li>Invent a Wrapped for something that does not have one. Your gym, your degree, Western, the grocery
+store, your group chat. What data does that place already collect without anyone thinking about it, and
+what would it be able to tell you in December that you do not currently know?</li>
+<li>Now find the line. What is a Wrapped that nobody would want, that would take exactly the same five
+components to build? Where is the difference between a delightful one and a creepy one, and is it about
+the data, the people, or something else entirely?
+<span class="tag tag-hard">Ethics</span></li>
+<li>Pick a system you used today that has nothing to do with music: registration, a self-checkout, your
+bank app, a food delivery order, the parking meters on campus. Name all five components in it, in your
+own words. Then, if one of them quietly failed tonight, which would you notice first, and which one
+could be broken for months without you ever finding out?</li>
+</ol>
+<h2 id="lab"><span class="num">8</span>From lecture to lab</h2>
+<div class="callout callout-bridge"><strong>Week 1 · Lab 1</strong>
+<p>This week’s lab, <a href="lab1-genai.html"><strong>GenAI for Thinking</strong></a>, sets the AI ground
+rules for the quarter and gets you using AI in the green zone on this chapter’s ideas. It is also your
+first checkpoint-and-certificate lab, so you learn the mechanics before they count.</p>
+<a class="lablink" href="lab1-genai.html">Go to Lab 1 →</a>
+</div>
+<div class="callout">
+<strong>What is ahead for MIS 320</strong>
+<p>Every chapter after this one takes a real company at a real moment and asks the same question you
+  just learned to ask: which component was the weak one? Starbucks and what information is worth paying
+  for. Zara and why a two-week supply chain is hard to copy. Domino’s and a tracker on a broken
+  process. Healthcare.gov and a launch that failed in public. Nike, Walmart, the Oakland A’s,
+  Change Healthcare, Equifax, Netflix. Different industries, same five parts.</p>
+<p>The <a href="schedule.html">schedule</a> has the full week-by-week plan, including which chapter
+  goes with which lab and where the exams fall. The <a href="index.html">home page</a> lists every
+  chapter and lab in the book.</p>
+</div>
+<div class="sources">
+<details class="srcbox">
+<summary><h3 id="sources">Sources and further reading</h3></summary>
+<ul>
+<li>World Economic Forum, <a href="https://weforum.org/publications/the-future-of-jobs-report-2025/digest/" target="_blank" rel="noopener"><em>The Future of Jobs Report 2025</em></a>, January 2025, chapter 3 (skills outlook), for the employer survey cited in section 2: analytical thinking as the top core skill, technology skills as the fastest-growing, and the finding that a combination of both is increasingly required.</li>
+<li>Lenny Rachitsky, "Why Netflix is betting on systems thinkers, not specialists, in the AI era," interview with Elizabeth Stone, Chief Product and Technology Officer at Netflix, <em>Lenny's Podcast</em>, 19 July 2026. The systems-thinking remarks begin at about 13:27. Source for the claim in section 3.</li>
+<li>Spotify's 2025 Wrapped launch figures, including engaged users in the first 24 hours and share counts, come from Spotify's own newsroom and contemporary reporting, December 2025.</li>
+<li>Yoshnee Raveendran, <a href="https://engineering.atspotify.com/2026/3/inside-the-archive-2025-wrapped">"Inside the Archive: The Tech Behind Your 2025 Wrapped Highlights"</a>, Spotify Engineering, March 2026. The source for the Spotify Wrapped case section, and a readable look inside a very large system. Assigned reading is optional, but recommended.</li>
+<li>Christopher B. Califf and Tyler S. Stumpf, "Freelisting: A Research Guide for Information Systems Researchers," <em>The DATA BASE for Advances in Information Systems</em> 54(4), 2023, and "Sharpening the Ethnographer's Toolkit," <em>HICSS</em> 2018, for the ethnographic method behind the technology-ethnographer framing in section 2.</li>
+<li><a href="https://isjobindex.com/" target="_blank" rel="noopener">Information Systems Job Index</a>,
+Institute for Business and Information Technology, Temple University, with the Association for
+Information Systems, for the estimate of about 5.1 million IS jobs in the United States, the description
+of what IS professionals do, and the roles listed in section 2. The
+<a href="https://isjobindex.com/fullreport/" target="_blank" rel="noopener">full report</a> is published
+every two years; the 2026 edition was in preparation when this chapter was written, so check the
+placement and salary figures there before quoting them.</li>
+<li>Western Washington University graduate outcomes data, which follows WWU graduates through
+Washington state employment records, for the employment rate and the starting and five-year pay figures
+in section 2.</li>
+<li>David M. Kroenke and Randall J. Boyle, <em>Using MIS</em> (Pearson, multiple editions), for the five-component framework of hardware, software, data, procedures and people that this book adopts, with networks named as its own component.</li>
+<li>Spotify newsroom releases on annual Wrapped launches.</li>
+<li>Sebastian Ankargren, Joel Persson and Mårten Schultzberg, <a href="https://engineering.atspotify.com/2026/8/when-can-llms-replace-humans-in-a-b-tests">"When Can LLMs Replace Humans in A/B Tests?"</a>, Spotify Engineering, August 2026. The source for the AI discussion in the Wrapped case section. Technical in places, but the opening summary and the closing section are readable and worth it.</li>
+<li>Sam Illingworth, <a href="https://theslowai.substack.com/p/stop-calling-them-soft-skills-human-skills-ai" target="_blank" rel="noopener">"Stop Calling Them Soft Skills: Why Judgement, Empathy and Critical Thinking Are the Skills AI Cannot Replace"</a>, Slow AI, February 2026. The source for the translation idea in the Wrapped case section. His section on translation is worth reading in full.</li>
+</ul>
+</details>
+</div>
+<nav class="pn" aria-label="Chapters"><a class="pn-next" href="chapter2-starbucks.html"><span class="pn-k">Chapter 2 &rarr;</span><span class="pn-t">The Value of Information: Starbucks</span></a></nav>
+</main>
+<a href="#toc" class="tocbtn" id="tocbtn" hidden>Contents &uarr;</a>
+<script>(function(){var t=document.getElementById('toc'),b=document.getElementById('tocbtn');if(!t||!b)return;function u(){b.hidden=t.getBoundingClientRect().bottom>0;}window.addEventListener('scroll',u,{passive:true});u();})();</script>
+<!--NAVJS-->
+<script>
+(function(){
+  var btns=[].slice.call(document.querySelectorAll('.dd-btn'));
+  function closeAll(except){
+    btns.forEach(function(b){
+      var m=document.getElementById(b.getAttribute('data-dd'));
+      if(m&&m!==except){m.classList.remove('open');b.setAttribute('aria-expanded','false');}
+    });
+  }
+  btns.forEach(function(b){
+    b.addEventListener('click',function(e){
+      e.stopPropagation();
+      var m=document.getElementById(b.getAttribute('data-dd'));
+      var open=m.classList.contains('open');
+      closeAll();
+      if(!open){m.classList.add('open');b.setAttribute('aria-expanded','true');}
+    });
+  });
+  document.addEventListener('click',function(){closeAll();});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape')closeAll();});
+  document.querySelectorAll('.dd-menu').forEach(function(m){
+    m.addEventListener('click',function(e){e.stopPropagation();});
+  });
+})();
+</script>
+
+<script>
+/* a collapsed <details> does not print; open them all first */
+(function(){
+  function openAll(){ document.querySelectorAll('details').forEach(function(d){ d.open = true; }); }
+  window.addEventListener('beforeprint', openAll);
+  if (window.matchMedia) {
+    var mq = window.matchMedia('print');
+    if (mq.addEventListener) mq.addEventListener('change', function(e){ if (e.matches) openAll(); });
+  }
+})();
+</script>
+</body></html>

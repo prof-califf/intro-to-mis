@@ -1,0 +1,763 @@
+<!DOCTYPE html><html lang="en"><head>
+<meta name="robots" content="noindex"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Turning the labs into a resume and portfolio | MIS 320</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,400&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --black:#0e0e0d; --off-black:#1a1a18;
+  --magenta:#cc146d; --magenta-onblack:#f0348e; --magenta-dark:#c0146a; --magenta-pale:#fdeaf3;
+  --white:#ffffff; --off-white:#f6f4f1;
+  --text-dark:#0e0e0d; --text-muted:#3a3a38; --text-light:#6b6b68;
+  --border:#e0ddd8;
+  --warn:#b3261e; --warn-pale:#fdeceb;
+  --good:#1f7a53; --good-pale:#e8f4ee;
+  --sans:'Space Grotesk',sans-serif; --display:'Oswald',sans-serif;
+  --wrap:1180px; --col:46rem;
+  /* legacy aliases so existing markup keeps working */
+  --navy:#0e0e0d; --navy-soft:#1a1a18; --accent:#cc146d; --accent-deep:#c0146a;
+  --accent-pale:#fdeaf3; --cream:#ffffff; --cream-deep:#f6f4f1; --paper:#ffffff;
+  --ink:#0e0e0d; --muted:#6b6b68; --rule:#e0ddd8; --serif:'Space Grotesk',sans-serif;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{animation:none!important;transition:none!important}}
+body{margin:0;background:var(--white);color:var(--text-dark);
+  font-family:var(--sans);font-size:18.5px;line-height:1.7;-webkit-font-smoothing:antialiased}
+
+/* ---------- shell ---------- */
+.shell{max-width:var(--wrap);margin:0 auto;display:grid;grid-template-columns:15rem minmax(0,1fr);gap:3.5rem;padding:0 1.5rem 6rem}
+main{margin-left:auto;margin-right:auto;max-width:var(--col);padding-top:2.5rem}
+
+/* ---------- sidebar ---------- */
+.rail{position:sticky;top:0;align-self:start;height:100vh;overflow-y:auto;padding:2.5rem 0 3rem;border-right:1px solid var(--border)}
+.rail .book{font-family:var(--display);font-size:15px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--magenta);margin:0 0 .2rem}
+.rail .course{font-size:13.5px;color:var(--text-light);margin:0 0 1.75rem}
+.rail nav a{display:block;font-size:15px;line-height:1.35;color:var(--text-muted);text-decoration:none;padding:.42rem .8rem .42rem .85rem;border-left:2px solid transparent;margin-left:-.85rem}
+.rail nav a:hover{color:var(--magenta);border-left-color:var(--magenta)}
+.rail nav a.sub{font-size:14px;color:var(--text-light);padding-left:1.7rem}
+.rail .back{display:inline-block;margin-top:2rem;font-size:14px;color:var(--text-light);text-decoration:none}
+.rail .back:hover{color:var(--magenta)}
+.railtoggle{display:none}
+
+/* ---------- chapter head ---------- */
+.chaphead{border-bottom:3px solid var(--black);padding-bottom:1.6rem;margin-bottom:2.5rem}
+.eyebrow{font-family:var(--display);font-size:13px;font-weight:600;letter-spacing:.2em;text-transform:uppercase;color:var(--magenta);margin:0 0 .7rem}
+.chaphead h1{font-family:var(--display);font-weight:600;font-size:clamp(1.9rem,4.4vw,2.7rem);line-height:1.12;text-transform:uppercase;letter-spacing:.01em;margin:0 0 .6rem;color:var(--black)}
+.chaphead .anchor{font-size:16px;color:var(--text-light);margin:0}
+.chaphead .anchor strong{color:var(--text-muted);font-weight:500}
+.meta-row{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:1.2rem}
+.meta-row span{font-size:13px;letter-spacing:.03em;background:var(--off-white);border:1px solid var(--border);padding:.32rem .65rem;color:var(--text-muted)}
+.meta-row span.alt{background:var(--magenta-pale);border-color:#f6cfe1;color:var(--magenta-dark)}
+
+/* ---------- type ---------- */
+h2{font-family:var(--display);font-weight:600;font-size:1.72rem;line-height:1.22;text-transform:uppercase;letter-spacing:.01em;color:var(--black);margin:3.2rem 0 .9rem}
+h2 .num::before{content:"Section "}
+h2 .num{font-family:var(--display);font-size:12.5px;font-weight:600;letter-spacing:.2em;color:var(--magenta);display:block;margin-bottom:.4rem;text-transform:uppercase}
+h3{font-family:var(--display);font-weight:600;font-size:1.18rem;text-transform:uppercase;letter-spacing:.03em;color:var(--off-black);margin:2rem 0 .55rem}
+p{margin:0 0 1.05rem}
+a{color:var(--magenta-dark)}
+strong{font-weight:600;color:var(--black)}
+.lede{font-size:1.24rem;line-height:1.55;color:var(--text-muted)}
+code.inline{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.86em;background:var(--off-white);padding:.1em .35em;border:1px solid var(--border)}
+ul,ol{margin:0 0 1.15rem;padding-left:1.3rem}
+li{margin-bottom:.45rem}
+
+/* ---------- pull quote ---------- */
+.pull{margin:2.2rem 0;padding:0 0 0 1.4rem;border-left:3px solid var(--magenta)}
+.pull p{font-family:var(--display);font-weight:400;font-size:1.32rem;line-height:1.3;color:var(--black);margin:0 0 .5rem}
+.pull cite{font-style:normal;font-size:12.5px;color:var(--text-light)}
+
+/* ---------- callouts ---------- */
+.callout{border:1px solid var(--border);border-left:4px solid var(--magenta);background:var(--off-white);padding:1.15rem 1.3rem;margin:1.9rem 0}
+.callout > strong:first-child{display:block;font-family:var(--display);font-size:12.5px;font-weight:600;letter-spacing:.2em;text-transform:uppercase;color:var(--magenta);margin-bottom:.5rem}
+.callout p:last-child{margin-bottom:0}
+.callout-caution{border-left-color:var(--warn);background:var(--warn-pale)}
+.callout-caution strong:first-child{color:var(--warn)}
+.callout-bridge{border-left-color:var(--black);background:var(--off-white)}
+.callout-bridge strong:first-child{color:var(--black)}
+.callout-good{border-left-color:var(--good);background:var(--good-pale)}
+.callout-good strong:first-child{color:var(--good)}
+
+/* ---------- signature: value chain rail ---------- */
+.vc{margin:2.4rem 0;border:1px solid var(--border);background:var(--white);overflow:hidden;box-shadow:0 2px 16px rgba(0,0,0,.07)}
+.vc-head{font-family:var(--display);font-size:12.5px;font-weight:600;letter-spacing:.2em;text-transform:uppercase;color:#fff;background:var(--black);padding:.7rem 1rem}
+.vc-strip{display:grid;grid-template-columns:repeat(5,1fr)}
+.vc-cell{padding:.85rem .7rem;border-right:1px solid var(--border);border-bottom:1px solid var(--border)}
+.vc-cell:last-child{border-right:none}
+.vc-stage{font-family:var(--display);font-size:12.5px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--text-light);display:block;margin-bottom:.3rem}
+.vc-cell p{font-size:15.5px;line-height:1.4;margin:0;color:var(--text-muted)}
+.vidwrap{margin:2rem auto;max-width:230px}.vidwrap .frame{position:relative;width:100%;aspect-ratio:9/16;border:1px solid var(--rule);border-radius:3px;overflow:hidden;background:#000}.vidwrap iframe{position:absolute;inset:0;width:100%;height:100%;border:0}.vidwrap figcaption{font-family:var(--sans);font-size:.95rem;color:var(--muted);margin-top:.6rem;line-height:1.5}.pullq{margin:2.2rem 0;padding:1.4rem 0 1.4rem 1.6rem;border-left:3px solid var(--magenta)}.pullq p{font-family:var(--display);font-size:1.5rem;line-height:1.35;color:var(--magenta-dark);margin:0;font-weight:500;letter-spacing:-.01em}.pullq cite{display:block;margin-top:.7rem;font-family:var(--sans);font-size:.8rem;font-style:normal;color:var(--muted);letter-spacing:.02em}@media(max-width:600px){.pullq p{font-size:1.2rem}}.vc-strip.four{grid-template-columns:repeat(4,1fr)}.vc-cell.people{grid-column:1/-1;border-right:none;border-top:1px solid var(--border);background:var(--magenta-pale);text-align:center;padding:1rem .8rem}.vc-cell.people .vc-stage{color:var(--magenta)}.vc-cell.people p{color:#8a1450;max-width:44rem;margin:0 auto}.vc-cell.broke{background:var(--magenta-pale)}
+.vc-cell.broke .vc-stage{color:var(--magenta)}
+.vc-cell.broke p{color:#8a1450}
+.vc-note{padding:.8rem 1rem;font-size:14px;color:var(--text-light);background:var(--off-white);border-top:1px solid var(--border)}
+.vc-note b{color:var(--magenta);font-weight:600}
+
+/* ---------- stat band ---------- */
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(8.5rem,1fr));gap:1px;background:var(--border);border:1px solid var(--border);margin:2rem 0}
+.stat{background:var(--white);padding:1rem .9rem}
+.stat b{display:block;font-family:var(--display);font-weight:700;font-size:1.8rem;color:var(--magenta);line-height:1.1}
+.stat span{display:block;font-size:13px;line-height:1.3;color:var(--text-light);margin-top:.3rem}
+
+/* ---------- timeline ---------- */
+.tl{list-style:none;padding:0;margin:1.8rem 0;border-left:2px solid var(--border)}
+.tl li{position:relative;padding:0 0 1.1rem 1.3rem;margin:0}
+.tl li:before{content:"";position:absolute;left:-5px;top:.55em;width:8px;height:8px;border-radius:50%;background:var(--magenta)}
+.tl li.bad:before{background:var(--warn)}
+.tl .when{font-family:var(--display);font-size:13px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--magenta);display:block}
+.tl li.bad .when{color:var(--warn)}
+
+/* ---------- vocabulary ---------- */
+.vocab{display:grid;grid-template-columns:repeat(auto-fit,minmax(13rem,1fr));gap:1px;background:var(--border);border:1px solid var(--border);margin:1.8rem 0}
+.vocab div{background:var(--white);padding:.95rem 1rem}
+.vocab dt{font-family:var(--display);font-weight:600;font-size:15px;text-transform:uppercase;letter-spacing:.03em;color:var(--black);margin-bottom:.3rem}
+.vocab dd{margin:0;font-size:16.5px;line-height:1.5;color:var(--text-muted)}
+
+/* ---------- discussion questions ---------- */
+.dq{counter-reset:dq;margin:1.6rem 0 0;padding:0;list-style:none}
+.dq li{counter-increment:dq;position:relative;padding:1rem 0 1rem 2.6rem;border-top:1px solid var(--border)}
+.dq li:last-child{border-bottom:1px solid var(--border)}
+.dq li:before{content:counter(dq,decimal-leading-zero);position:absolute;left:0;top:1.05rem;font-family:var(--display);font-size:14.5px;font-weight:600;color:var(--magenta)}
+.tag{display:inline-block;font-family:var(--display);font-size:11.5px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;padding:.2rem .5rem;margin-left:.5rem;vertical-align:.12em}
+.tag-hard{background:var(--warn);color:#fff}
+.tag-open{background:var(--black);color:#fff}
+.tag-warm{background:var(--magenta-pale);color:var(--magenta-dark)}
+
+/* ---------- sources ---------- */
+.sources{margin-top:3.5rem;padding-top:1.2rem;border-top:1px solid var(--border);font-size:14.5px;color:var(--text-light)}
+.sources h3{font-family:var(--display);font-size:12.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--text-muted);margin:0 0 .6rem}
+.sources li{margin-bottom:.35rem;line-height:1.5}
+
+/* ---------- responsive ---------- */
+@media (max-width:860px){
+  .shell{grid-template-columns:minmax(0,1fr);gap:0;padding:0 1.15rem 4rem}
+  .toc a{white-space:normal}
+  main table{display:block;overflow-x:auto;max-width:100%}
+  .rail{position:static;height:auto;border-right:none;border-bottom:1px solid var(--border);padding:1.5rem 0 1rem;margin-bottom:.5rem}
+  .rail nav{display:none}
+  .rail nav.open{display:block;margin-top:.8rem}
+  .railtoggle{display:inline-block;font-family:var(--display);font-size:12.5px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--magenta);background:none;border:1px solid var(--border);padding:.4rem .7rem;cursor:pointer}
+  main{padding-top:1.2rem}
+  .vc-strip{grid-template-columns:repeat(2,1fr)}
+}
+:focus-visible{outline:2px solid var(--magenta);outline-offset:2px}
+
+/* ---------- prominent lab link ---------- */
+.lablink{display:inline-block;margin-top:.9rem;font-family:var(--display);font-size:14.5px;font-weight:600;
+  letter-spacing:.06em;text-transform:uppercase;text-decoration:none;background:var(--magenta);color:#fff;
+  padding:.6rem 1.15rem;border:none}
+.lablink:hover{background:var(--magenta-dark);color:#fff}
+.callout .lablink{margin-top:1rem}
+
+/* ---------- global top navigation with dropdowns ---------- */
+.topnav{position:sticky;top:0;z-index:100;background:var(--black);border-bottom:1px solid rgba(255,255,255,.14)}
+.topnav-in{max-width:var(--wrap);margin:0 auto;padding:.7rem 1.5rem;display:flex;align-items:center;gap:1.4rem;flex-wrap:wrap}
+.topnav-brand{font-family:var(--display);font-size:16px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--magenta-onblack);text-decoration:none;margin-right:auto}
+.topnav-brand:hover{color:#fff}
+.dd{position:relative}
+.dd-btn{font-family:var(--display);font-size:14.5px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;
+  color:#fff;background:none;border:1px solid rgba(255,255,255,.3);padding:.42rem .85rem;cursor:pointer}
+.dd-btn:hover,.dd-btn[aria-expanded="true"]{background:var(--magenta);border-color:var(--magenta)}
+.dd-btn .caret{font-size:11px;margin-left:.35rem}
+.dd-menu{display:none;position:absolute;right:0;top:calc(100% + .4rem);min-width:20rem;background:#fff;
+  border:1px solid var(--border);box-shadow:0 8px 30px rgba(0,0,0,.22);padding:.4rem 0;max-height:75vh;overflow-y:auto}
+.dd-menu.open{display:block}
+.dd-menu a{display:block;padding:.55rem 1rem;text-decoration:none;color:var(--text-dark);font-size:14.5px;line-height:1.35}
+.dd-menu a:hover{background:var(--magenta-pale);color:var(--magenta-dark)}
+.dd-menu a .lbl{display:block;font-family:var(--display);font-size:11px;font-weight:600;letter-spacing:.14em;
+  text-transform:uppercase;color:var(--magenta);margin-bottom:.1rem}
+.dd-menu a.current{background:var(--off-white);border-left:3px solid var(--magenta)}
+.dd-menu a.soon{color:var(--text-light);pointer-events:none}
+.dd-menu a.soon .lbl{color:var(--text-light)}
+.dd-sep{margin:.35rem 0;border-top:1px solid var(--border)}
+@media (max-width:700px){
+  .topnav-in{padding:.6rem 1.15rem;gap:.6rem}
+  .topnav-brand{font-size:13.5px;width:100%;margin-right:0}
+  .dd{flex:1}
+  .dd-btn{width:100%;font-size:13px;padding:.4rem .5rem}
+  .dd-menu{right:auto;left:0;min-width:min(92vw,22rem)}
+}
+
+/* ---------- collapsible step-by-step help ---------- */
+.howto{margin:.7rem 0 1.1rem;border:1px solid var(--border);background:var(--off-white)}
+.howto>summary{cursor:pointer;padding:.6rem .9rem;font-family:var(--display);font-size:13px;font-weight:600;
+  letter-spacing:.08em;text-transform:uppercase;color:var(--magenta-dark);list-style:none}
+.howto>summary::-webkit-details-marker{display:none}
+.howto>summary:before{content:"\25B8  ";font-size:11px}
+.howto[open]>summary:before{content:"\25BE  "}
+.howto>summary:hover{background:var(--magenta-pale)}
+.howto-body{padding:.3rem 1.1rem 1rem;border-top:1px solid var(--border);background:#fff}
+.howto-body ol{margin:.7rem 0;padding-left:1.3rem}
+.howto-body li{margin-bottom:.45rem;font-size:16.5px;line-height:1.5}
+.howto-body p{font-size:16.5px;margin:.6rem 0}
+.kbd{font-family:ui-monospace,Menlo,monospace;font-size:.85em;background:var(--off-white);
+  border:1px solid var(--border);border-radius:2px;padding:.1em .35em;white-space:nowrap}
+.mac{display:inline-block;font-family:var(--display);font-size:10.5px;font-weight:600;letter-spacing:.1em;
+  text-transform:uppercase;background:var(--black);color:#fff;padding:.1rem .4rem;margin-right:.35rem}
+.stuck{border:1px solid var(--border);border-left:4px solid var(--black);background:var(--off-white);
+  padding:1rem 1.2rem;margin:2rem 0 0}
+.stuck strong:first-child{display:block;font-family:var(--display);font-size:12.5px;font-weight:600;
+  letter-spacing:.2em;text-transform:uppercase;color:var(--black);margin-bottom:.5rem}
+.stuck ol{margin:.5rem 0 0;padding-left:1.3rem}
+.stuck li{font-size:16.5px;margin-bottom:.35rem}
+
+/* ---------- AI traffic lights ---------- */
+.ailight{display:flex;gap:1rem;align-items:flex-start;border:1px solid var(--border);background:#fff;
+  padding:1rem 1.2rem;margin:1rem 0}
+.ailight .lamp{flex:0 0 auto;width:34px;background:#1c1c1a;border-radius:8px;padding:7px 0;
+  display:flex;flex-direction:column;align-items:center;gap:5px}
+.ailight .bulb{width:20px;height:20px;border-radius:50%;background:#2e2e2b;box-shadow:inset 0 2px 4px rgba(0,0,0,.6)}
+.ailight.g .bulb.b3{background:#2fae5f;box-shadow:0 0 10px rgba(47,174,95,.8),inset 0 -2px 3px rgba(0,0,0,.25)}
+.ailight.y .bulb.b2{background:#e6b93c;box-shadow:0 0 10px rgba(230,185,60,.8),inset 0 -2px 3px rgba(0,0,0,.25)}
+.ailight.r .bulb.b1{background:#d5453a;box-shadow:0 0 10px rgba(213,69,58,.8),inset 0 -2px 3px rgba(0,0,0,.25)}
+.ailight .lighttext{flex:1;min-width:0}
+.ailight .lighttext > strong:first-child{display:block;font-family:var(--display);font-size:13px;font-weight:600;
+  letter-spacing:.14em;text-transform:uppercase;margin-bottom:.3rem}
+.ailight.g .lighttext strong:first-child{color:#1e7c43}
+.ailight.y .lighttext strong:first-child{color:#a07a10}
+.ailight.r .lighttext strong:first-child{color:#a03434}
+.ailight p{margin:.2rem 0 0;font-size:16.5px;line-height:1.55}
+
+/* ---------- think-pair-share block ---------- */
+.tps{border:1px solid var(--black);background:#fff;margin:2.2rem 0}
+.tps-head{background:var(--black);color:#fff;padding:.6rem 1.1rem;font-family:var(--display);font-size:12.5px;
+  font-weight:600;letter-spacing:.2em;text-transform:uppercase;display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap}
+.tps-head .mins{color:rgba(255,255,255,.7);letter-spacing:.1em}
+.tps-body{padding:1.1rem 1.25rem}
+.tps-setup{font-size:17px;line-height:1.6;margin:0 0 1rem}
+.tps-q{border-left:4px solid var(--magenta);background:var(--magenta-pale);padding:.8rem 1rem;margin:0 0 1.1rem}
+.tps-q p{margin:0;font-size:17px;line-height:1.5;font-weight:500}
+.tps-steps{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--border);border:1px solid var(--border)}
+.tps-step{background:#fff;padding:.75rem .9rem}
+.tps-step .ph{font-family:var(--display);font-size:11.5px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;
+  color:var(--magenta);margin-bottom:.3rem;display:flex;justify-content:space-between}
+.tps-step .ph span{color:var(--text-light)}
+.tps-step p{margin:0;font-size:16px;line-height:1.45;color:var(--text-muted)}
+.tps-note{border-top:1px solid var(--border);margin-top:1.1rem;padding-top:.9rem;font-size:16px;color:var(--text-muted)}
+.tps-note strong{font-family:var(--display);font-size:11.5px;font-weight:600;letter-spacing:.14em;
+  text-transform:uppercase;color:var(--black);display:block;margin-bottom:.35rem}
+@media(max-width:700px){.tps-steps{grid-template-columns:1fr}}
+
+/* ---------- Monday session plan (instructor-facing) ---------- */
+.plan{border:1px solid var(--border);background:var(--off-white);margin:2rem 0}
+.plan-head{background:var(--off-white);border-bottom:1px solid var(--border);padding:.55rem 1.05rem;
+  font-family:var(--display);font-size:12px;font-weight:600;letter-spacing:.2em;text-transform:uppercase;color:var(--text-muted)}
+.plan table{width:100%;border-collapse:collapse;background:#fff}
+.plan td{border-bottom:1px solid var(--border);padding:.6rem .9rem;font-size:15.5px;vertical-align:top;line-height:1.45}
+.plan tr:last-child td{border-bottom:none}
+.plan td.t{width:5.5rem;font-family:var(--display);font-size:12px;font-weight:600;letter-spacing:.08em;
+  text-transform:uppercase;color:var(--magenta);white-space:nowrap}
+.plan td.w{width:8rem;font-weight:600}
+@media(max-width:640px){.plan td.w{width:auto}}
+
+/* ---------- chapter depth: stat strip, TOC, key concept, summary table ---------- */
+.statrow{display:flex;flex-wrap:wrap;gap:1px;background:var(--border);border:1px solid var(--border);margin:1.6rem 0}
+.stat{flex:1 1 8rem;background:#fff;padding:.85rem 1rem;text-align:center}
+.stat b{display:block;font-family:var(--display);font-size:22px;font-weight:600;color:var(--magenta);line-height:1.1}
+.stat span{font-size:12.5px;color:var(--text-muted);text-transform:uppercase;letter-spacing:.06em;font-family:var(--display)}
+.toc{border:1px solid var(--border);background:var(--off-white);padding:1rem 1.25rem;margin:1.6rem 0;font-family:var(--sans);font-size:14.5px;line-height:2}
+.toc strong{display:block;font-family:var(--display);font-size:12px;font-weight:600;letter-spacing:.2em;text-transform:uppercase;color:var(--magenta);margin-bottom:.3rem}
+.toc a{color:var(--text-dark);text-decoration:none;border-bottom:1px solid var(--border);margin-right:1rem;white-space:nowrap}
+.toc a:hover{color:var(--magenta-dark);border-bottom-color:var(--magenta)}
+.kc{border:1px solid var(--border);border-left:4px solid var(--magenta);background:#fff;margin:1.4rem 0;padding:1rem 1.2rem}
+.kc .kc-tag{font-family:var(--display);font-size:11px;font-weight:600;letter-spacing:.22em;text-transform:uppercase;color:var(--magenta);display:block;margin-bottom:.15rem}
+.kc .kc-term{font-family:var(--display);font-size:17px;font-weight:600;display:block;margin-bottom:.45rem}
+.kc p{margin:0;font-size:17px;line-height:1.62}
+.sumtable{width:100%;border-collapse:collapse;margin:1.2rem 0;font-size:15.5px}
+.sumtable th{background:var(--black);color:#fff;font-family:var(--display);font-size:12px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;padding:.55rem .8rem;text-align:left}
+.sumtable td{border:1px solid var(--border);padding:.6rem .8rem;vertical-align:top;line-height:1.5}
+.sumtable tr:nth-child(even) td{background:var(--off-white)}
+
+/* ---------- IS concepts chip strip ---------- */
+.concepts{display:flex;flex-wrap:wrap;gap:.45rem;align-items:center;margin:1.1rem 0 0}
+.concepts .clabel{font-family:var(--display);font-size:11px;font-weight:600;letter-spacing:.2em;text-transform:uppercase;color:var(--text-muted);margin-right:.3rem}
+.concepts span:not(.clabel){font-family:var(--display);font-size:12.5px;font-weight:500;letter-spacing:.04em;border:1px solid var(--border);background:var(--off-white);padding:.22rem .6rem;color:var(--text-dark)}
+
+
+@media (max-width:860px){.toc a{white-space:normal}main table{display:block;overflow-x:auto;max-width:100%}}
+
+.s6btns{display:flex;flex-wrap:wrap;gap:.4rem}
+.s6btns button{font-family:var(--display);font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;background:var(--off-white);border:1px solid var(--border);padding:.4rem .65rem;cursor:pointer;color:var(--text-dark)}
+.s6btns button[aria-pressed="true"]{background:var(--magenta);border-color:var(--magenta);color:#fff}
+.s6btns button:not([aria-pressed="true"]):hover{background:var(--magenta-pale);border-color:var(--magenta);color:var(--magenta-dark)}
+.s6thr{display:flex;align-items:center;gap:.7rem}
+.s6thr input{flex:1;min-width:0;accent-color:var(--magenta);height:22px;cursor:pointer}
+.s6thr output{font-family:var(--display);font-size:14px;font-weight:600;color:var(--magenta);white-space:nowrap;min-width:4.2rem}
+.s6days{display:flex;gap:6px;align-items:flex-end;margin:1.1rem 0 .2rem;border-bottom:1.4px solid var(--ink);padding:0 2px;height:78px}
+.s6day{flex:1;display:flex;flex-direction:column;justify-content:flex-end;height:100%}
+.s6day i{display:block;background:var(--off-white);border:1px solid var(--border);font-style:normal}
+.s6day.win i{background:var(--magenta-pale);border-color:var(--magenta)}
+.s6daylbl{display:flex;gap:6px;padding:0 2px;margin-bottom:.4rem}
+.s6daylbl span{flex:1;text-align:center;font-family:var(--display);font-size:10.5px;font-weight:600;letter-spacing:.04em;color:var(--text-light)}
+.s6daylbl span.win{color:var(--magenta)}
+@media (max-width:860px){.s6ctl{grid-template-columns:1fr;gap:.3rem}}
+#s6table table{display:block;overflow-x:auto;max-width:100%;border-collapse:collapse;font-size:13px;white-space:nowrap}
+#s6table th,#s6table td{border:1px solid var(--border);padding:.28rem .55rem;text-align:left}
+#s6table th{background:var(--off-white);font-family:var(--display);font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--text-muted)}
+
+.comptable{width:100%;border-collapse:collapse;background:#fff;font-size:15px}
+.comptable th{font-family:var(--display);font-size:11.5px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--magenta-dark);background:var(--off-white);text-align:left;padding:.55rem .8rem;border-bottom:2px solid var(--ink)}
+.comptable td{padding:.6rem .8rem;border-bottom:1px solid var(--border);vertical-align:top;line-height:1.5}
+.comptable td:first-child{font-family:var(--display);font-weight:600;white-space:nowrap}
+.comptable tr.people td{background:var(--magenta-pale)}
+.comptable tr.people td:first-child{color:var(--magenta-dark)}
+
+.acr{color:var(--magenta)}
+
+/* narrow screens: wide prose comparison tables stack into labelled cards. */
+@media (max-width:640px){
+  main table.stack-sm{display:block;width:100%;overflow-x:visible;border-collapse:separate;border-spacing:0}
+  table.stack-sm tr:first-child{display:none}
+  table.stack-sm tr{display:block;width:100%;border:1px solid var(--border);margin:0 0 .85rem;background:#fff}
+  table.stack-sm td{display:block;width:100%;border:none;border-bottom:1px solid var(--border);padding:.6rem .85rem;background:#fff!important}
+  table.stack-sm td:last-child{border-bottom:none}
+  table.stack-sm td::before{content:attr(data-label);display:block;font-family:var(--display);font-size:10.5px;font-weight:600;letter-spacing:.11em;text-transform:uppercase;color:var(--text-light);margin-bottom:.28rem}
+  table.stack-sm td:first-child{background:var(--black)!important;color:#fff;font-family:var(--display);letter-spacing:.06em;white-space:normal}
+  table.stack-sm td:first-child::before{content:none}
+  table.stack-sm td:first-child strong{color:#fff}
+}
+
+/* ported: figures and jump buttons */
+.diagram{margin:1.6rem 0;text-align:center}
+.diagram img{max-width:100%;height:auto;border:1px solid var(--border)}
+.diagram figcaption{text-align:left}
+
+.tryit{border:1px solid var(--border);background:var(--white);box-shadow:0 2px 12px rgba(0,0,0,.06);margin:2rem 0;padding:0 0 1rem}
+.tryit-head{font-family:var(--display);font-size:12.5px;font-weight:600;letter-spacing:.2em;text-transform:uppercase;color:#fff;background:var(--black);padding:.6rem 1rem}
+.tryit-intro{font-family:var(--sans);font-size:.97rem;color:var(--text-muted);margin:.9rem 1rem}
+.tryit-note{font-family:var(--sans);font-size:.9rem;color:var(--text-light);margin:.8rem 1rem 0;border-top:1px solid var(--border);padding-top:.7rem}
+.wrow{border-top:1px solid var(--border);padding:.75rem 1rem;display:grid;grid-template-columns:minmax(0,1fr);gap:.5rem 1rem;align-items:center}
+.wq{font-family:var(--sans);font-size:1rem;color:var(--text-dark)}
+.wbtns{display:flex;gap:.4rem;flex-wrap:wrap}
+.wbtns button{font-family:var(--display);font-size:10.5px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;background:var(--off-white);border:1px solid var(--border);padding:.35rem .55rem;cursor:pointer;color:var(--text-dark)}
+.wbtns button:hover:not(:disabled){background:var(--magenta-pale);border-color:var(--magenta);color:var(--magenta-dark)}
+.wbtns button:disabled{opacity:.4;cursor:default}
+.wbtns button.you{opacity:1}
+.wbtns button.you.right{background:var(--good-pale);border-color:var(--good);color:var(--good)}
+.wbtns button.you.wrong{background:var(--warn-pale);border-color:var(--warn);color:var(--warn)}
+.wout{grid-column:1/-1;font-family:var(--sans);font-size:.95rem;line-height:1.5;padding:.6rem .8rem;border-left:3px solid var(--good);background:var(--good-pale);color:var(--text-dark)}
+.wout.no{border-left-color:var(--warn);background:var(--warn-pale)}
+.objectives{border:1px solid var(--border);border-left:4px solid var(--black);background:var(--off-white);padding:1rem 1.3rem;margin:1.6rem 0}
+.objectives .obj-tag{font-family:var(--display);font-size:11px;font-weight:600;letter-spacing:.22em;text-transform:uppercase;color:var(--magenta);display:block;margin-bottom:.4rem}
+.objectives ol{margin:.2rem 0 0 1.2rem;padding:0}
+.objectives li{margin:.3rem 0;font-size:16.5px;line-height:1.55}
+.takeaways{border:1px solid var(--border);border-left:4px solid var(--magenta);background:#fff;padding:1rem 1.3rem;margin:1.8rem 0}
+.takeaways .obj-tag{font-family:var(--display);font-size:11px;font-weight:600;letter-spacing:.22em;text-transform:uppercase;color:var(--magenta);display:block;margin-bottom:.4rem}
+.takeaways ul{margin:.2rem 0 0 1.2rem;padding:0}
+.takeaways li{margin:.35rem 0;font-size:16.5px;line-height:1.55}
+@media (max-width:860px){main{padding-left:1.25rem;padding-right:1.25rem}}
+</style>
+<link rel="stylesheet" href="book.css"><style id="ux-mobile-nav">@media (max-width:700px){.topnav,nav.top{position:relative;z-index:200}.topnav .dd,nav.top .dd{position:static}.topnav .dd-menu,nav.top .dd-menu{left:.75rem;right:.75rem;min-width:0;top:calc(100% - .2rem);max-height:65vh;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}}@media (min-width:701px){.topnav-in{gap:.6rem}.nav-links{gap:.5rem}.topnav-brand{max-width:16rem;line-height:1.3}.topnav .dd-btn{padding-left:.7rem;padding-right:.7rem}}@media (min-width:701px) and (max-width:1100px){.topnav-brand{max-width:none;width:100%}.topnav .dd{position:static}.topnav .dd-menu{left:auto;right:1.5rem;top:calc(100% - .3rem)}}</style>
+</head><body>
+<div style="background:#1f2430;color:#fff;font-family:Inter,system-ui,sans-serif;font-size:.9rem;padding:.6rem 1rem;text-align:center">You are reading the <strong>Fall 2026 edition</strong> of this textbook, kept as it was taught. <a href="../../index.html" style="color:#ffd84d;font-weight:600">Go to the current edition</a> &middot; <a href="../../editions.html" style="color:#ffd84d">All editions</a></div>
+<a href="#main" class="skiplink">Skip to content</a>
+<style>.skiplink{position:absolute;left:-9999px;top:0;z-index:1000;background:#0e0e0d;color:#fff;padding:.6rem 1rem;font:600 15px/1.2 system-ui,sans-serif;text-decoration:none}.skiplink:focus{left:.5rem;top:.5rem;outline:3px solid #fff}</style>
+
+<nav class="topnav">
+  <div class="topnav-in">
+    <a class="topnav-brand" href="index.html">MIS 320 &middot; Principles of Management Information Systems</a>
+    <a class="dd-btn" href="syllabus.html" style="text-decoration:none">Syllabus</a>
+    <a class="dd-btn" href="schedule.html" style="text-decoration:none">Schedule</a>
+<a class="dd-btn" href="search.html" style="text-decoration:none">Search</a>
+    <div class="dd">
+      <button class="dd-btn" aria-expanded="false" aria-haspopup="true" data-dd="ddc">Chapters<span class="caret">&#9660;</span></button>
+      <div class="dd-menu" id="ddc">
+      <a class="current" href="preface.html"><span class="lbl">Start here</span>About this book</a>
+      <a href="glossary.html"><span class="lbl">Reference</span>Glossary, A to Z</a>
+      <a href="chapter1-what-is-mis.html"><span class="lbl">Chapter 1 &middot; Week 1</span>What Is MIS? &mdash; Spotify Wrapped</a>
+      <a href="chapter2-starbucks.html"><span class="lbl">Chapter 2 &middot; Week 2</span>The Value of Information &mdash; Starbucks</a>
+      <a href="chapter3-competitive-advantage.html"><span class="lbl">Chapter 3 &middot; Week 3</span>Technology &amp; Competitive Advantage &mdash; Zara</a>
+      <a href="chapter4-dominos.html"><span class="lbl">Chapter 4 &middot; Week 4</span>Business Processes &mdash; Domino's</a>
+      <a href="chapter5-healthcaregov.html"><span class="lbl">Chapter 5 &middot; Week 5</span>Systems Analysis &amp; the SDLC &mdash; Healthcare.gov</a>
+      <a href="chapter6-moneyball.html"><span class="lbl">Chapter 6 &middot; Week 6</span>Business Intelligence &mdash; Moneyball</a>
+      <a href="chapter7-walmart.html"><span class="lbl">Chapter 7 &middot; Week 7</span>What Data Is: Databases &mdash; Walmart</a>
+      <a href="chapter8-nike-sap.html"><span class="lbl">Chapter 8 &middot; Week 7</span>Enterprise Systems &mdash; Nike/SAP</a>
+      <a href="chapter9-changehealthcare.html"><span class="lbl">Chapter 9 &middot; Week 8</span>Cybersecurity &mdash; Change Healthcare</a>
+      <a href="chapter10-equifax.html"><span class="lbl">Chapter 10 &middot; Week 8</span>IT Governance &mdash; Equifax</a>
+      <a href="chapter11-software.html"><span class="lbl">Chapter 11 &middot; Week 9</span>Software Design &amp; Selection &mdash; Robles v. Domino's</a>
+      <a href="chapter12-ai-ml.html"><span class="lbl">Chapter 12 &middot; Week 10</span>What AI Is &mdash; Every Cure</a>
+      <a href="chapter13-cloud.html"><span class="lbl">Chapter 13 &middot; Week 10</span>The Cloud &amp; What Computing Costs &mdash; Netflix</a>
+      </div>
+    </div>
+    <div class="dd">
+      <button class="dd-btn" aria-expanded="false" aria-haspopup="true" data-dd="ddl">Labs<span class="caret">&#9660;</span></button>
+      <div class="dd-menu" id="ddl">
+      <a href="lab1-genai.html"><span class="lbl">Lab 1 &middot; Week 1</span>GenAI for Thinking</a>
+      <a href="lab2-excel-basics.html"><span class="lbl">Lab 2 &middot; Week 2</span>Excel Basics: Meeting the Client</a>
+      <a href="lab3-excel-dataprep.html"><span class="lbl">Lab 3 &middot; Week 3</span>Excel Functions: One Question, One Formula</a>
+      <a href="lab4-excel-dataviz.html"><span class="lbl">Lab 4 &middot; Week 4</span>Data Visualization: Charts That Tell the Truth</a>
+      <a href="lab5-excel-analysis.html"><span class="lbl">Lab 5 &middot; Week 5</span>Data Analysis &amp; Mini Project</a>
+      <a href="lab6-tableau.html"><span class="lbl">Lab 6 &middot; Week 6</span>Tableau: Worksheets to a Dashboard</a>
+      <a href="lab7-sql.html"><span class="lbl">Lab 7 &middot; Week 7</span>SQL Fundamentals</a>
+      <a href="lab8-security.html"><span class="lbl">Lab 8 &middot; Week 8</span>Security &amp; Data Governance: The Audit</a>
+      <a href="lab9-ux.html"><span class="lbl">Lab 9 &middot; Week 9</span>UX Design: The Heuristic Evaluation</a>
+      <a href="lab10-ia.html"><span class="lbl">Lab 10 &middot; Week 10</span>Information Architecture: Making Sense of a Mess</a>
+      <a href="resume.html"><span class="lbl">After the labs</span>Turning the labs into a resume and portfolio</a>
+      </div>
+    </div>
+    <div class="dd">
+<button aria-expanded="false" aria-haspopup="true" class="dd-btn" data-dd="ddb">Bootcamps<span class="caret">&#9660;</span></button>
+<div class="dd-menu" id="ddb">
+<a href="bootcamps.html"><span class="lbl">Start here · how they work</span>All bootcamps</a>
+<a href="excel-bootcamp.html"><span class="lbl">Optional · Extra credit · builds on Labs 2 to 5</span>Excel for Business</a>
+<a href="sql-bootcamp.html"><span class="lbl">Optional · Extra credit · builds on Lab 7</span>SQL for Business</a>
+<a href="python-bootcamp.html"><span class="lbl">Optional · Extra credit · no install</span>Python for Business</a>
+<a href="tableau-bootcamp.html"><span class="lbl">Optional · Extra credit · builds on Lab 6</span>Tableau for Business</a>
+<a href="genai-bootcamp.html"><span class="lbl">Optional · Extra credit · builds on Lab 1</span>GenAI for Business</a>
+</div>
+</div>
+<div class="dd">
+      <button class="dd-btn" aria-expanded="false" aria-haspopup="true" data-dd="ddd">Data<span class="caret">&#9660;</span></button>
+      <div class="dd-menu" id="ddd">
+      <a href="cascadia-sales-2025.xlsx"><span class="lbl">Workbook</span>Cascadia sales, clean (.xlsx)</a>
+      <a href="cascadia-sales-2025-RAW.xlsx"><span class="lbl">Workbook</span>Cascadia sales, RAW export for Lab 7 (.xlsx)</a>
+      <a href="cascadia-sales-2025.csv"><span class="lbl">Data</span>Flat CSV for Tableau</a>
+      <a href="cascadia.db"><span class="lbl">Database</span>SQLite database for the SQL lab</a>
+      </div>
+    </div>
+  </div>
+</nav>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<main class="chapwrap" id="main">
+<header class="chaphead"><p class="eyebrow">Resources</p><h1>Turning the labs into a <b>resume</b> and a <b>portfolio</b></h1>
+<p class="anchor">Every lab in this course produces something a hiring manager would recognize as work. Most students never write it down that way, and fewer still show it to anyone. This page shows you how to do both.</p></header>
+<p class="printbox"><span>Wanna go analog?</span><button type="button" onclick="window.print()" aria-label="Print here: print this page or save it as a PDF">&#9113;&nbsp; Print here</button><span>or save it as a PDF; the navigation drops out</span></p>
+
+<h2 id="formula">The formula</h2>
+<p>The data analyst <a href="https://karina-datascientist.beehiiv.com">Karina Samsonova</a>, who writes a newsletter on data careers and has reviewed hundreds of CVs for hiring, gives one piece of advice to students with no job experience yet: you have done things, you just have not written them down properly. A class project is experience. A spreadsheet you built to answer a question is experience. The mistake is burying it in one line that says "group project for MIS class." Her formula for writing up any project is four parts:</p>
+<p style="font-family:var(--display);font-size:1.15rem;font-weight:600;text-align:center;margin:1.2rem 0">What you did &rarr; how much data &rarr; what you found &rarr; what it means for the business</p>
+<p>"Used Excel to analyze sales data" is true and weak. "Analyzed 12 months of retail sales (about 2,900 transactions) in Excel to find why member revenue was flat; found that two of eight stores accounted for most of the decline and recommended a targeted re-enrollment campaign" is the same work, written so that somebody would want to ask you about it. The whole guide is in <a href="https://www.youtube.com/watch?v=HtH4KqKxZ0E">her video for fresh graduates</a>.</p>
+<p>Three more of her rules that apply to you now, before you have a job title:</p>
+<ul>
+  <li>Do not call yourself an "aspiring" anything. You are a junior analyst who is still in school.</li>
+  <li>Take "teamwork" and "time management" out of your skills section. Everybody claims them. Use the space for what you can actually do: the questions you can answer with data, the language you can write (SQL), and what you have built with the tools you know.</li>
+  <li>Put the work somewhere a stranger can see it. A GitHub page, a personal site, or a folder of PDFs you can link to. The lab certificates and the files you submitted are that work.</li>
+</ul>
+
+<h2 id="bullets">Step back from the tool</h2>
+<p>Before you write a single bullet, here is the advice Prof. Califf gives every quarter. Do not lead with the tool. Excel and Tableau are what you happened to use; in five years some of them will be replaced, and a recruiter already assumes you can learn a tool. (SQL is the exception, and the Lab 7 bullet says why.) What lasts is what you did with the data: the question you were asked, the way you decided which numbers would answer it, the pattern you noticed that nobody had pointed at, and what you told somebody to do because of it. That is analysis, and analysis is the thing that gets you hired and keeps you hired after the tools change.</p>
+<p>So the formula stays the same, but the emphasis moves. Lead with the business question and what you found. Name the tool last, in passing, the way you would mention which car you drove to get somewhere.</p>
+<p>Below is each lab written that way, using what the lab actually asked and the data you actually worked with. Cascadia Outfitters is a fictional company, so say so: "a simulated regional retail co-op" is honest and nobody will hold it against you. Use these as a starting point, not as text to paste. Rewrite each one in your own words, replace the findings with your own numbers, and cut anything you did not actually do. Recruiters see hundreds of resumes from the same programs, and a bullet copied from a course page reads like one; a bullet in your own words with your real result reads like you.</p>
+
+<div class="callout"><strong>Lab 1 &middot; GenAI orientation</strong>
+<p>Worked for a full quarter under a written AI-use policy, deciding assignment by assignment where AI would help my thinking and where it would replace it, and documented every use. <em>Why it is worth a line:</em> employers are asking how you use AI, and most applicants have no answer that involves judgment.</p></div>
+
+<div class="callout"><strong>Lab 2 &middot; First questions from a client</strong>
+<p>Answered a general manager's first questions about a year of sales at a simulated retail co-op (about 2,900 transactions): how much, how often, and what share of purchases came from loyalty members. Learned to read a question from a real person and decide which number actually answers it. (Excel.)</p></div>
+
+<div class="callout"><strong>Lab 3 &middot; Sharper questions</strong>
+<p>Broke a year of sales down by store, by product category, and by member status to answer targeted questions from the client, and caught a case where a misspelled criterion returned a confident zero, which taught me to check every number against what I expected before sending it. (Excel.)</p></div>
+
+<div class="callout"><strong>Lab 4 &middot; Choosing the right picture</strong>
+<p>Decided, for four different questions about the same sales data, which kind of chart would answer each one honestly (a comparison, a trend, a distribution, a share), built them, and wrote a one-line finding for each. Learned that the wrong chart can invent a finding that is not there. (Excel.)</p></div>
+
+<div class="callout"><strong>Lab 5 &middot; The board's question</strong>
+<p>Investigated why a retail co-op's member revenue was flat when every headline chart said the business was healthy. Produced the six numbers the board asked for from 12 months of transactions, found [your finding, for example: the member-attach rate had fallen in two of eight stores], and wrote a one-page memo recommending [your recommendation]. (Excel pivot tables.)</p></div>
+
+<div class="callout"><strong>Lab 6 &middot; A dashboard people can ask questions of</strong>
+<p>Designed an interactive dashboard so that a manager could click a region or a store and see every chart update, choosing which questions the dashboard should answer and which it should leave out. Used AI as a coach for tool questions and made every design decision myself. (Tableau.)</p></div>
+
+<div class="callout"><strong>Lab 7 &middot; Going to where the data lives</strong>
+<p>Wrote SQL queries against a database of eight related tables (sales, members, products, stores, suppliers) to answer questions the exported spreadsheets could not, including joining sales to the members who made them to find [your finding]. Learned to think about how facts are related before asking for them. <em>Note the difference from the other bullets:</em> SQL is not a tool that will be replaced next year. It is the language every database has spoken for forty years, and being able to write it as a beginner is worth saying plainly.</p></div>
+
+<div class="callout"><strong>Lab 8 &middot; Deciding what to trust</strong>
+<p>Evaluated seven inbound messages to a company, some of them attacks, by checking each one's claims against company records instead of judging by tone, classified what each attack was after, and recommended the first security control a board with no budget should put in place. (No tools; judgment.)</p></div>
+
+<div class="callout"><strong>Lab 9 &middot; Seeing what an interface does to people</strong>
+<p>Evaluated a real app against the ten standard usability heuristics, documented where it helped and where it trapped its users, and wrote a short evaluation report of the kind a UX designer produces on the first day of a project. (Nielsen's heuristics.)</p></div>
+
+<div class="callout"><strong>Lab 10 &middot; Deciding what belongs where</strong>
+<p>Ran a card-sorting exercise to find out how people actually group a set of items, compared that with how the organization had grouped them, and built a category model that fit the users rather than the org chart. (Information architecture.)</p></div>
+
+<h2 id="skills">The skills section</h2>
+<p>This is the one place on the resume where you do name the tools, plainly and by their exact names, because most resumes are read by software before a person sees them, and that software is looking for words. A bullet that says "summarized a year of transactions" is better for the person; a skills line that says "Excel" is what gets the resume in front of the person. You need both.</p>
+<p>So the skills section has three parts. First, the analysis skills, because those are the ones that last: turning a question from a manager into the numbers that answer it; checking a number against what you expected before trusting it; choosing a chart that tells the truth; finding the pattern a headline hides; writing a recommendation somebody can act on. Second, SQL on its own line, because it is a language rather than a product: "SQL (beginner: SELECT, WHERE, GROUP BY, JOIN)" is an honest, specific claim. Third, the tools by name, each with one clause about what you did: "Excel (pivot tables, SUMIF family, charts); Tableau (beginner: built one interactive dashboard with linked filters)." The scanner finds the names. The person reads the clause.</p>
+
+<p><strong>Be honest about your level.</strong> One Tableau lab does not make you a Tableau expert, and one SQL lab does not make you a database developer. Say "beginner," or say exactly what you built, the way the examples above do. An interviewer will ask you to explain anything on your resume, and "I built one dashboard and here is what I learned" is a much better answer than getting caught overselling. If you want to claim more, go earn it: build a second dashboard on a dataset you care about and add it to your portfolio.</p>
+
+<div class="callout"><strong>A sample resume you can use</strong>
+<p>Here is all of this on one page: a made-up student with one campus job, at the library, and four MIS 320 projects. Download the Word file, open it in Word or Google Docs, and replace every line with your own. Keep the layout if you like it. Bracketed lines are where your own results go.</p>
+<p><a href="sample-resume.docx" download>Download the sample resume (Word)</a> · <a href="sample-resume.pdf" target="_blank" rel="noopener">View it as a PDF</a></p>
+</div>
+
+<h2 id="portfolio">Build a portfolio, not just a resume</h2>
+<p>A resume tells someone what you did. A portfolio shows them. When a recruiter can open your dashboard,
+read your memo, and see the question you started from, a bullet on a page becomes work they can judge for
+themselves. The interview then starts from what you made instead of from what you claim. Most business
+students apply with a resume alone, which is the best reason to build one. It is the easiest way to stand
+out from a stack of applicants with the same major and the same courses.</p>
+
+<h3 id="labs-overview">What each lab gave you</h3>
+<p>Here is every lab in one place: the skill it taught, and what it can become in a portfolio. You do not
+need all ten. Three or four strong pieces beat ten weak ones, and the strongest are marked.</p>
+
+<table class="sumtable stack-sm">
+<tr><th>Lab</th><th>The key point</th><th>Portfolio piece</th></tr>
+<tr><td data-label="Lab"><strong>Lab 1</strong><br>GenAI orientation</td><td data-label="The key point">Using AI with judgment: deciding when it helps your thinking and when it replaces it</td><td data-label="Portfolio piece">Your AI-use log, with one example of each kind of decision</td></tr>
+<tr><td data-label="Lab"><strong>Lab 2</strong><br>First questions from a client</td><td data-label="The key point">Turning a manager&rsquo;s question into the one number that answers it</td><td data-label="Portfolio piece">Short answers, each with how you got it</td></tr>
+<tr><td data-label="Lab"><strong>Lab 3</strong><br>Sharper questions</td><td data-label="The key point">Breaking data down by store, category, and member, and checking every number before you trust it</td><td data-label="Portfolio piece">A before-and-after of the data you cleaned</td></tr>
+<tr><td data-label="Lab"><strong>Lab 4</strong><br>Choosing the right picture</td><td data-label="The key point">Picking the chart that tells the truth about each question</td><td data-label="Portfolio piece">Four charts, each with a one-line finding</td></tr>
+<tr><td data-label="Lab"><strong>Lab 5</strong><br>The board&rsquo;s question</td><td data-label="The key point">Finding the problem a healthy-looking headline hides, and recommending what to do</td><td data-label="Portfolio piece">Your one-page memo to the board <strong>(a strong piece)</strong></td></tr>
+<tr><td data-label="Lab"><strong>Lab 6</strong><br>A dashboard people can ask questions of</td><td data-label="The key point">Designing a dashboard around the questions a manager will actually ask</td><td data-label="Portfolio piece">Your dashboard on Tableau Public <strong>(a strong piece)</strong></td></tr>
+<tr><td data-label="Lab"><strong>Lab 7</strong><br>Going to where the data lives</td><td data-label="The key point">Writing SQL that joins related tables to answer questions a spreadsheet cannot</td><td data-label="Portfolio piece">Your queries on GitHub, each with its business question <strong>(a strong piece)</strong></td></tr>
+<tr><td data-label="Lab"><strong>Lab 8</strong><br>Deciding what to trust</td><td data-label="The key point">Judging messages by evidence, not tone, and choosing the first security control</td><td data-label="Portfolio piece">A short write-up of your recommendation</td></tr>
+<tr><td data-label="Lab"><strong>Lab 9</strong><br>Seeing what an interface does to people</td><td data-label="The key point">Evaluating a real app against ten usability heuristics</td><td data-label="Portfolio piece">Your evaluation report with screenshots <strong>(a strong piece)</strong></td></tr>
+<tr><td data-label="Lab"><strong>Lab 10</strong><br>Deciding what belongs where</td><td data-label="The key point">Finding how people really group things, and designing categories that fit them</td><td data-label="Portfolio piece">Your category model as a diagram <strong>(a strong piece)</strong></td></tr>
+</table>
+
+<h3 id="one-site">One site for all of college, starting with MIS 320</h3>
+<p>Build the portfolio once and keep adding to it. The site has a short header about you and your skills,
+then a section for each class that produced work worth showing, with a card for each project. MIS 320 is
+the first section. Next quarter, when another class gives you a project you are proud of, you add its
+section. By graduation the site shows four years of work, and the way it got better.</p>
+
+<figure class="diagram" style="margin:1.8rem auto;max-width:640px">
+<a href="example-portfolio.html"><img src="portfolio-example.jpg" width="960" height="862" loading="lazy" style="width:100%;height:auto;border:1px solid var(--border);border-radius:8px"
+ alt="The top of an example student portfolio website. A slim white top bar has the name Jane Doe and links to Projects, About, and Contact. Below, a hero section with a soft lavender gradient, a small label reading Open to internships, the name in large bold type, a one-line headline about turning messy data into decisions, two buttons reading View my resume and Contact me, a row of skill tags, and three highlight numbers: 2,900 transactions analyzed, 8 database tables queried, and 10 usability heuristics applied. Below that, a section titled MIS 320, Principles of Information Systems, with white project cards that each show a title, colored skill tags, and a bold result line."></a>
+<figcaption style="font-family:var(--sans);font-size:.95rem;color:var(--text-light);margin-top:.55rem;line-height:1.55"><strong style="color:var(--text-dark)">What the prompt is aiming for.</strong> A modern hero, a strip of highlight numbers, and project cards that lead with the result, because a recruiter decides in seconds whether to keep reading. MIS 320 is the first class section; each class that gives you work worth showing adds another. <a href="example-portfolio.html">Open the full example</a> to scroll through it. The student is made up, and the bracketed lines are where your own findings go.</figcaption>
+</figure>
+
+<p>Write every project card as a short case study, in the same order as the formula at the top of this
+page: the question somebody asked, the data you had, what you did, and what you found. Then add one thing a
+resume has no room for: what you would do next if the project kept going. That last line shows judgment,
+which is what an interviewer is trying to see.</p>
+
+<div class="callout"><strong>The example is a starting point, not a rule</strong>
+<p>Your site should look like you. You do not need to know any design or code to change it: just talk to
+the AI the way you would talk to a designer. Tell it what you want, or ask it questions:</p>
+<ul>
+<li>"Make it feel warmer and more creative." "Use a dark background." "Change the accent color to forest green."</li>
+<li>"Show me three different looks and let me pick one."</li>
+<li>"What would a professional designer change about this page?"</li>
+<li>"I want it to look like the websites of companies I would love to work for. What would that take?"</li>
+</ul>
+<p>Ask as many times as you like. It does not get tired of changes, and you can always ask it to go back to an
+earlier version.</p>
+</div>
+
+<h3 id="build-it">Build it with AI, in an afternoon</h3>
+<p>You do not need to know how to write a website to build one, and you do not need to pay for anything. The
+free version of Claude can do all of it. This is a good place to use AI the way Lab
+1 taught you to: as a coach that does the parts you have not learned yet, while every claim on the page
+stays yours.</p>
+<ol>
+<li><strong>Gather your work.</strong> Put the files from the labs you chose in one folder: the memo as a
+PDF, the link to your dashboard on Tableau Public, your SQL queries, your reports, and screenshots. Write two
+or three sentences of notes for each: the question, what you found, and what you would do next.</li>
+<li><strong>Look at <a href="example-portfolio.html">the example</a>.</strong> Scroll through it so you know what you are aiming for.</li>
+<li><strong>Fill in the prompt below, then paste it into Claude or ChatGPT.</strong> Replace every bracketed
+part with your own details: your name, email, LinkedIn link, and the rest of the "About me" list at the
+top, and the labs you chose and your notes at the bottom. Leave an optional line blank if it does not
+apply. The AI will build the page and ask you for anything it needs.</li>
+<li><strong>Make it yours by talking it through.</strong> The first version is a starting point, not the
+finished site. Keep the conversation going and tell the AI what you want the site to look and feel like:
+"make it feel more professional," "the cards look crowded on my phone," "I want it to feel like a design
+portfolio, not a spreadsheet," "add a small photo of me in the header." When you are stuck, ask for ideas:
+"what would make this stand out to a recruiter in finance?" or "give me three different color schemes to
+choose from." It is good at recommendations, so let it suggest, then decide for yourself.</li>
+<li><strong>Check every word.</strong> Read the page as a recruiter would. Change anything that is not in your
+own voice, and delete anything you did not actually do.</li>
+<li><strong>Look at it on your laptop.</strong> Save the file as <code>index.html</code> and open it in your
+browser. Ask the AI to fix anything that looks wrong, on a laptop or a phone.</li>
+<li><strong>Publish it.</strong> Put it on GitHub Pages, which is free. The AI will walk you through it,
+or use the step-by-step guide below the prompt. You will get a web address you can share.</li>
+<li><strong>Link it everywhere.</strong> Put the address at the top of your resume and in the Featured section
+of your LinkedIn profile.</li>
+<li><strong>Add a card every quarter.</strong> When a class gives you work worth showing, ask the AI to add a
+new class section, and paste in your notes the same way.</li>
+</ol>
+
+<div class="callout"><strong>The prompt</strong>
+<p>Copy this into a document first, replace everything in [BRACKETS] with your own details, then paste the whole thing into Claude or ChatGPT.</p>
+<pre id="pf-prompt" style="white-space:pre-wrap;word-wrap:break-word;font-family:var(--sans);font-size:.9rem;line-height:1.5;background:#fff;border:1px solid var(--border);padding:1rem;margin:.8rem 0 .6rem">I am a business student at Western Washington University. Help me build a portfolio website of the projects I have done in college, as a single HTML file that I can host for free on GitHub Pages.
+
+About me (use exactly what I write here):
+- Name: [YOUR NAME]
+- Major and concentration: [FOR EXAMPLE: BUSINESS ADMINISTRATION, MIS CONCENTRATION]
+- Expected graduation: [QUARTER AND YEAR]
+- One sentence about the problems I like to solve: [YOUR SENTENCE]
+- Skills to show as tags: [FOR EXAMPLE: DATA ANALYSIS, EXCEL, TABLEAU, SQL, UX EVALUATION]
+- A few sentences about me for the About section: [3 OR 4 SENTENCES IN YOUR OWN WORDS]
+- Email: [YOUR EMAIL]
+- LinkedIn: [YOUR LINKEDIN PROFILE LINK]
+- Resume PDF: [LINK TO YOUR RESUME, OR WRITE "LATER"]
+- GitHub or Tableau Public (optional): [LINKS, OR LEAVE BLANK]
+- Three highlight numbers from my projects (optional): [FOR EXAMPLE: "2,900 TRANSACTIONS ANALYZED," "8 DATABASE TABLES QUERIED," "10 USABILITY RULES APPLIED"]
+- Accent color (optional): [A COLOR YOU LIKE, OR LEAVE BLANK]
+
+How it should look:
+- It should feel like a well-designed modern product website: polished, confident, and a little bit memorable, not a plain document. A recruiter at a tech company or consulting firm should think "this person has taste."
+- Use one rich accent color, deep indigo unless I chose another. Use it for buttons, tags, links, section labels, and hover effects, plus a very light tint of it for backgrounds. Everything else is white, soft gray, and near-black text.
+- A hero section at the top with a soft gradient background (a pale tint of my accent color fading to white), my name in large, bold type, a one-line headline under it, and a small rounded label that says "Open to internships."
+- Fonts from Google Fonts: Plus Jakarta Sans for my name and headings, bold and large, and Inter for everything else.
+- Right under the hero, a strip of three highlight numbers from my projects, each a big number with a short label. Use only numbers I give you.
+- Project cards are white with large rounded corners, a soft shadow, colored tag pills, and a smooth lift and stronger shadow when the mouse moves over them. Two or three per row on a laptop, one per row on a phone.
+- Each class gets a heading with the course name and a short line about it, and the class sections alternate between white and a very light tint of my accent color, so the page has rhythm.
+- Small, tasteful motion: cards and sections fade in gently as I scroll, and buttons respond on hover. Nothing that bounces or distracts, and turn motion off for people who set their device to reduce motion.
+- Finishing touches: my initials as the icon in the browser tab, smooth scrolling when a menu link is clicked, a simple footer with my name and the year, and a layout that prints cleanly.
+
+How it should be organized:
+- A slim top bar with my name on the left and three links on the right: Projects, About, and Contact.
+- The hero section with my name, a one-line headline built from my major and my one sentence, my expected graduation, and two buttons: "View my resume" and "Contact me." Leave out any link I left blank.
+- A row of skill tags in the hero, using the skills I listed, then the strip of highlight numbers. If I gave no numbers, leave the strip out.
+- A Projects section, grouped by class, starting with MIS 320, Principles of Information Systems. I will add other classes later, so make adding a class easy, and show me exactly which block of HTML to copy when I do.
+- Each project card leads with the project title, then two to four skill tags, then one bold line with the result. Under that, one sentence each for the business question, the data I used, what I did, and what I would do next. End each card with a link to the work itself (a PDF, a Tableau Public dashboard, or a GitHub repository).
+- A short About section using my sentences above, and a Contact section with my email and LinkedIn.
+
+Rules:
+- Do not invent anything about me or my work. Use clear placeholders like [YOUR FINDING] wherever you need information, then ask me for it, one project at a time.
+- The company in my MIS 320 labs, Cascadia Outfitters, is fictional. Describe it as "a simulated retail co-op."
+- Keep it simple: plain HTML and CSS in one file, no frameworks. It must be easy to read on a phone and work with a screen reader: headings in order, alt text on every image, and strong color contrast.
+- After you show me the first version, suggest two or three different looks I could try, and change the design with me as I tell you what I like and do not like. Ask me questions if you are not sure what I mean.
+- When the page is finished, walk me step by step through publishing it free on GitHub Pages, assuming I have never used GitHub.
+
+The MIS 320 projects I want to include are: [LIST THE LABS YOU CHOSE, AND PASTE YOUR NOTES OR FINDINGS FOR EACH ONE].</pre>
+<button type="button" id="pf-copy" style="font-family:var(--sans);font-size:.9rem;font-weight:600;padding:.45rem .9rem;border:1px solid var(--text-dark);background:var(--text-dark);color:#fff;cursor:pointer">Copy the prompt</button>
+<span id="pf-copied" role="status" aria-live="polite" style="font-family:var(--sans);font-size:.85rem;margin-left:.6rem"></span>
+</div>
+
+<details class="ghguide" style="border:1px solid var(--border);background:var(--off-white);margin:1.6rem 0;padding:0 1.2rem">
+<summary style="cursor:pointer;font-family:var(--sans);font-weight:600;padding:.9rem 0">Optional: step-by-step guide to publishing on GitHub Pages (about 15 minutes, no coding)</summary>
+<p>GitHub is a free website where people store files, and GitHub Pages turns those files into a public
+website. You only need a web browser. Nothing here involves code.</p>
+<ol>
+<li><strong>Make a free account.</strong> Go to <a href="https://github.com">github.com</a> and sign up. Pick
+your username carefully, because it becomes part of your web address. Something close to your real name,
+like <em>janedoe</em>, looks best to a recruiter.</li>
+<li><strong>Make a new repository.</strong> A repository is just a folder for your website. Click the
+<strong>+</strong> in the top right corner, then <strong>New repository</strong>.</li>
+<li><strong>Name it exactly right.</strong> In the name box, type your username followed by
+<code>.github.io</code>. If your username is janedoe, type <code>janedoe.github.io</code>. Set it to
+<strong>Public</strong>, then click <strong>Create repository</strong>.</li>
+<li><strong>Upload your files.</strong> On the next page, click <strong>uploading an existing file</strong>,
+or <strong>Add file</strong>, then <strong>Upload files</strong>. Drag in your <code>index.html</code> and any
+PDFs and images it links to. The website file must be named <code>index.html</code>. Then click the green
+<strong>Commit changes</strong> button, which just means save.</li>
+<li><strong>Turn on the website.</strong> Click <strong>Settings</strong> near the top of the page, then
+<strong>Pages</strong> in the menu on the left. Under <strong>Source</strong>, choose <strong>Deploy from a
+branch</strong>. Under <strong>Branch</strong>, choose <strong>main</strong>, leave the folder as
+<strong>/ (root)</strong>, and click <strong>Save</strong>. If it is already set this way, you do not need to
+change anything.</li>
+<li><strong>Wait a few minutes, then visit your site.</strong> Go to <code>https://janedoe.github.io</code>,
+using your own username. It can take up to ten minutes to appear the first time.</li>
+<li><strong>To update it later,</strong> go back to the repository, click <strong>Add file</strong>, then
+<strong>Upload files</strong>, and drag in the new version of <code>index.html</code>. It replaces the old one,
+and your site updates within a few minutes.</li>
+</ol>
+<p><strong>If something looks different or goes wrong:</strong> GitHub moves its buttons around from time to
+time. Take a screenshot, paste it into your AI conversation, and ask, "Where do I find this now?" It is
+very good at this. If your site shows a 404 page, the two usual causes are a repository name that does not
+match your username exactly, or a website file that is not named <code>index.html</code>.</p>
+</details>
+
+<p><strong>Then add one project that is only yours.</strong> The labs show that you can work from a brief.
+One project you chose yourself shows that you can find a question. Pick a public dataset about something
+you care about, from sports statistics to <a href="https://data.gov">data.gov</a>. Then take it through the
+same steps the labs taught: a clear question, data you cleaned and checked, a chart that tells the truth,
+and a recommendation somebody could act on. Give it its own card.</p>
+
+<div class="callout"><strong>Four rules for anything you post</strong>
+<p><strong>Your own words.</strong> The descriptions on the site are yours, for the same reason the
+resume bullets are. <strong>Say what was simulated.</strong> Cascadia Outfitters is a fictional company,
+so label it that way. <strong>Show your work, not an answer key.</strong> Post your memo, your dashboard,
+your queries, and your findings, but not a step-by-step solution to the lab instructions, so the next
+class still has to do its own thinking. <strong>Nothing private.</strong> Never post real personal data,
+or anything from an employer, without permission.</p>
+</div>
+
+<p>Keep the completion certificate from every lab, along with the files themselves. Even before the site
+exists, a single folder of your best work is a portfolio, and a working link at the top of a resume,
+pointing at real work, is worth more than any line on it.</p>
+
+<script>
+(function(){
+  var b=document.getElementById('pf-copy'), pre=document.getElementById('pf-prompt'), msg=document.getElementById('pf-copied');
+  if(!b||!pre)return;
+  b.addEventListener('click',function(){
+    var t=pre.innerText;
+    function done(ok){msg.textContent=ok?'Copied. Now paste it into Claude or ChatGPT.':'Select the text above and copy it.';}
+    if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(function(){done(true);},function(){done(false);});}
+    else{try{var r=document.createRange();r.selectNodeContents(pre);var sel=window.getSelection();sel.removeAllRanges();sel.addRange(r);done(document.execCommand('copy'));}catch(e){done(false);}}
+  });
+})();
+</script>
+
+<p style="font-family:var(--sans);font-size:.88rem;color:var(--text-muted)">The formula and the three rules are from Karina Samsonova, "The Data CV Guide," <em>Karina Datascientist's Newsletter</em>, 11 September 2026, and her YouTube channel; the lab bullets and the portfolio advice are this book's, written from the lab assignments.</p>
+</main><!--NAVJS-->
+<script>window.addEventListener("beforeprint",function(){document.querySelectorAll("details").forEach(function(d){d.open=true;});});</script>
+<script>
+(function(){
+  var btns=[].slice.call(document.querySelectorAll('.dd-btn'));
+  function closeAll(except){
+    btns.forEach(function(b){
+      var m=document.getElementById(b.getAttribute('data-dd'));
+      if(m&&m!==except){m.classList.remove('open');b.setAttribute('aria-expanded','false');}
+    });
+  }
+  btns.forEach(function(b){
+    b.addEventListener('click',function(e){
+      e.stopPropagation();
+      var m=document.getElementById(b.getAttribute('data-dd'));
+      var open=m.classList.contains('open');
+      closeAll();
+      if(!open){m.classList.add('open');b.setAttribute('aria-expanded','true');}
+    });
+  });
+  document.addEventListener('click',function(){closeAll();});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape')closeAll();});
+  document.querySelectorAll('.dd-menu').forEach(function(m){
+    m.addEventListener('click',function(e){e.stopPropagation();});
+  });
+})();
+</script>
+
+
+</body></html>
