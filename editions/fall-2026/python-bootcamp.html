@@ -1,0 +1,867 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta name="robots" content="noindex">
+<meta name="robots" content="noindex, nofollow"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Python for Business Bootcamp (Optional) | MIS 320</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,400&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --black:#0e0e0d; --off-black:#1a1a18;
+  --magenta:#cc146d; --magenta-onblack:#f0348e; --magenta-dark:#c0146a; --magenta-pale:#fdeaf3;
+  --white:#ffffff; --off-white:#f6f4f1;
+  --text-dark:#0e0e0d; --text-muted:#3a3a38; --text-light:#6b6b68;
+  --border:#e0ddd8;
+  --warn:#b3261e; --warn-pale:#fdeceb;
+  --good:#1f7a53; --good-pale:#e8f4ee;
+  --sans:'Space Grotesk',sans-serif; --display:'Oswald',sans-serif;
+  --wrap:1180px; --col:46rem;
+  /* legacy aliases so existing markup keeps working */
+  --navy:#0e0e0d; --navy-soft:#1a1a18; --accent:#cc146d; --accent-deep:#c0146a;
+  --accent-pale:#fdeaf3; --cream:#ffffff; --cream-deep:#f6f4f1; --paper:#ffffff;
+  --ink:#0e0e0d; --muted:#6b6b68; --rule:#e0ddd8; --serif:'Space Grotesk',sans-serif;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{animation:none!important;transition:none!important}}
+body{margin:0;background:var(--white);color:var(--text-dark);
+  font-family:var(--sans);font-size:18.5px;line-height:1.7;-webkit-font-smoothing:antialiased}
+
+/* ---------- shell ---------- */
+.shell{max-width:var(--wrap);margin:0 auto;display:grid;grid-template-columns:15rem minmax(0,1fr);gap:3.5rem;padding:0 1.5rem 6rem}
+main{margin-left:auto;margin-right:auto;max-width:var(--col);min-width:0;padding-top:2.5rem}
+
+/* ---------- sidebar ---------- */
+.rail{position:sticky;top:0;align-self:start;height:100vh;overflow-y:auto;padding:2.5rem 0 3rem;border-right:1px solid var(--border)}
+.rail .book{font-family:var(--display);font-size:15px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--magenta);margin:0 0 .2rem}
+.rail .course{font-size:13.5px;color:var(--text-light);margin:0 0 1.75rem}
+.rail nav a{display:block;font-size:15px;line-height:1.35;color:var(--text-muted);text-decoration:none;padding:.42rem .8rem .42rem .85rem;border-left:2px solid transparent;margin-left:-.85rem}
+.rail nav a:hover{color:var(--magenta);border-left-color:var(--magenta)}
+.rail nav a.sub{font-size:14px;color:var(--text-light);padding-left:1.7rem}
+.rail .back{display:inline-block;margin-top:2rem;font-size:14px;color:var(--text-light);text-decoration:none}
+.rail .back:hover{color:var(--magenta)}
+.railtoggle{display:none}
+
+/* ---------- chapter head ---------- */
+.chaphead{border-bottom:3px solid var(--black);padding-bottom:1.6rem;margin-bottom:2.5rem}
+.eyebrow{font-family:var(--display);font-size:13px;font-weight:600;letter-spacing:.2em;text-transform:uppercase;color:var(--magenta);margin:0 0 .7rem}
+.chaphead h1{font-family:var(--display);font-weight:600;font-size:clamp(1.9rem,4.4vw,2.7rem);line-height:1.12;text-transform:uppercase;letter-spacing:.01em;margin:0 0 .6rem;color:var(--black)}
+.chaphead .anchor{font-size:16px;color:var(--text-light);margin:0}
+.chaphead .anchor strong{color:var(--text-muted);font-weight:500}
+.meta-row{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:1.2rem}
+.meta-row span{font-size:13px;letter-spacing:.03em;background:var(--off-white);border:1px solid var(--border);padding:.32rem .65rem;color:var(--text-muted)}
+.meta-row span.alt{background:var(--magenta-pale);border-color:#f6cfe1;color:var(--magenta-dark)}
+
+/* ---------- type ---------- */
+h2{font-family:var(--display);font-weight:600;font-size:1.72rem;line-height:1.22;text-transform:uppercase;letter-spacing:.01em;color:var(--black);margin:3.2rem 0 .9rem}
+h2 .num{font-family:var(--display);font-size:12.5px;font-weight:600;letter-spacing:.2em;color:var(--magenta);display:block;margin-bottom:.4rem;text-transform:uppercase}
+h3{font-family:var(--display);font-weight:600;font-size:1.18rem;text-transform:uppercase;letter-spacing:.03em;color:var(--off-black);margin:2rem 0 .55rem}
+p{margin:0 0 1.05rem}
+a{color:var(--magenta-dark)}
+strong{font-weight:600;color:var(--black)}
+.lede{font-size:1.24rem;line-height:1.55;color:var(--text-muted)}
+code.inline{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.86em;background:var(--off-white);padding:.1em .35em;border:1px solid var(--border)}
+ul,ol{margin:0 0 1.15rem;padding-left:1.3rem}
+li{margin-bottom:.45rem}
+
+/* ---------- numbered step headings ---------- */
+.sh{margin:3rem 0 .7rem;padding-top:.9rem;border-top:2px solid var(--black)}
+.sh .badge{display:inline-block;background:var(--magenta);color:#fff;font-family:var(--display);
+  font-size:12.5px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;
+  padding:.24rem .62rem;margin-right:.55rem;vertical-align:.17em;white-space:nowrap}
+.sh .ttl{display:inline;font-family:var(--display);font-weight:600;font-size:1.18rem;
+  text-transform:uppercase;letter-spacing:.03em;color:var(--off-black);line-height:1.35}
+.sh .cpx{display:block;clear:both;font-family:var(--sans);font-size:13.5px;line-height:1.4;
+  color:var(--text-light);margin-top:.12rem}
+.sh .cpx b{font-weight:600;color:var(--magenta-dark)}
+@media (max-width:520px){
+  .sh .badge{font-size:11.5px;padding:.2rem .5rem;margin-right:.45rem;vertical-align:.14em}
+  .sh .ttl{font-size:1.05rem}
+}
+
+/* ---------- inline checkpoint slots ---------- */
+.cpslot{margin:1.1rem 0 0}
+.cpslot .cp{margin:0}
+.cp .cphead{display:block;font-family:var(--display);font-size:11px;font-weight:600;letter-spacing:.2em;
+  text-transform:uppercase;color:var(--magenta);margin-bottom:.4rem}
+.cp.done .cphead{color:var(--good)}
+.cp.locked .cphead{color:var(--text-light)}
+.progress{border:none}
+.lockmsg{font-family:var(--sans);font-size:.82rem;color:var(--text-light);margin:.4rem 0 0}
+.cp .q,.cp .hint,.cp .msg{overflow-wrap:anywhere}
+
+/* ---------- pull quote ---------- */
+.pull{margin:2.2rem 0;padding:0 0 0 1.4rem;border-left:3px solid var(--magenta)}
+.pull p{font-family:var(--display);font-weight:400;font-size:1.32rem;line-height:1.3;color:var(--black);margin:0 0 .5rem}
+.pull cite{font-style:normal;font-size:12.5px;color:var(--text-light)}
+
+/* ---------- callouts ---------- */
+.callout{border:1px solid var(--border);border-left:4px solid var(--magenta);background:var(--off-white);padding:1.15rem 1.3rem;margin:1.9rem 0}
+.callout > strong:first-child{display:block;font-family:var(--display);font-size:12.5px;font-weight:600;letter-spacing:.2em;text-transform:uppercase;color:var(--magenta);margin-bottom:.5rem}
+.callout p:last-child{margin-bottom:0}
+.callout-caution{border-left-color:var(--warn);background:var(--warn-pale)}
+.callout-caution strong:first-child{color:var(--warn)}
+.callout-bridge{border-left-color:var(--black);background:var(--off-white)}
+.callout-bridge strong:first-child{color:var(--black)}
+.callout-good{border-left-color:var(--good);background:var(--good-pale)}
+.callout-good strong:first-child{color:var(--good)}
+
+/* ---------- signature: value chain rail ---------- */
+.vc{margin:2.4rem 0;border:1px solid var(--border);background:var(--white);overflow:hidden;box-shadow:0 2px 16px rgba(0,0,0,.07)}
+.vc-head{font-family:var(--display);font-size:12.5px;font-weight:600;letter-spacing:.2em;text-transform:uppercase;color:#fff;background:var(--black);padding:.7rem 1rem}
+.vc-strip{display:grid;grid-template-columns:repeat(5,1fr)}
+.vc-cell{padding:.85rem .7rem;border-right:1px solid var(--border);border-bottom:1px solid var(--border)}
+.vc-cell:last-child{border-right:none}
+.vc-stage{font-family:var(--display);font-size:12.5px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--text-light);display:block;margin-bottom:.3rem}
+.vc-cell p{font-size:15.5px;line-height:1.4;margin:0;color:var(--text-muted)}
+.vc-cell.broke{background:var(--magenta-pale)}
+.vc-cell.broke .vc-stage{color:var(--magenta)}
+.vc-cell.broke p{color:#8a1450}
+.vc-note{padding:.8rem 1rem;font-size:14px;color:var(--text-light);background:var(--off-white);border-top:1px solid var(--border)}
+.vc-note b{color:var(--magenta);font-weight:600}
+
+/* ---------- stat band ---------- */
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(8.5rem,1fr));gap:1px;background:var(--border);border:1px solid var(--border);margin:2rem 0}
+.stat{background:var(--white);padding:1rem .9rem}
+.stat b{display:block;font-family:var(--display);font-weight:700;font-size:1.8rem;color:var(--magenta);line-height:1.1}
+.stat span{display:block;font-size:13px;line-height:1.3;color:var(--text-light);margin-top:.3rem}
+
+/* ---------- timeline ---------- */
+.tl{list-style:none;padding:0;margin:1.8rem 0;border-left:2px solid var(--border)}
+.tl li{position:relative;padding:0 0 1.1rem 1.3rem;margin:0}
+.tl li:before{content:"";position:absolute;left:-5px;top:.55em;width:8px;height:8px;border-radius:50%;background:var(--magenta)}
+.tl li.bad:before{background:var(--warn)}
+.tl .when{font-family:var(--display);font-size:13px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--magenta);display:block}
+.tl li.bad .when{color:var(--warn)}
+
+/* ---------- vocabulary ---------- */
+.vocab{display:grid;grid-template-columns:repeat(auto-fit,minmax(13rem,1fr));gap:1px;background:var(--border);border:1px solid var(--border);margin:1.8rem 0}
+.vocab div{background:var(--white);padding:.95rem 1rem}
+.vocab dt{font-family:var(--display);font-weight:600;font-size:15px;text-transform:uppercase;letter-spacing:.03em;color:var(--black);margin-bottom:.3rem}
+.vocab dd{margin:0;font-size:16.5px;line-height:1.5;color:var(--text-muted)}
+
+/* ---------- discussion questions ---------- */
+.dq{counter-reset:dq;margin:1.6rem 0 0;padding:0;list-style:none}
+.dq li{counter-increment:dq;position:relative;padding:1rem 0 1rem 2.6rem;border-top:1px solid var(--border)}
+.dq li:last-child{border-bottom:1px solid var(--border)}
+.dq li:before{content:counter(dq,decimal-leading-zero);position:absolute;left:0;top:1.05rem;font-family:var(--display);font-size:14.5px;font-weight:600;color:var(--magenta)}
+.tag{display:inline-block;font-family:var(--display);font-size:11.5px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;padding:.2rem .5rem;margin-left:.5rem;vertical-align:.12em}
+.tag-hard{background:var(--warn);color:#fff}
+.tag-open{background:var(--black);color:#fff}
+.tag-warm{background:var(--magenta-pale);color:var(--magenta-dark)}
+
+/* ---------- sources ---------- */
+.sources{margin-top:3.5rem;padding-top:1.2rem;border-top:1px solid var(--border);font-size:14.5px;color:var(--text-light)}
+.sources h3{font-family:var(--display);font-size:12.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--text-muted);margin:0 0 .6rem}
+.sources li{margin-bottom:.35rem;line-height:1.5}
+
+/* ---------- responsive ---------- */
+@media (max-width:860px){
+  .shell{grid-template-columns:minmax(0,1fr);gap:0;padding:0 1.15rem 4rem}
+  .rail{position:static;height:auto;border-right:none;border-bottom:1px solid var(--border);padding:1.5rem 0 1rem;margin-bottom:.5rem}
+  .rail nav{display:none}
+  .rail nav.open{display:block;margin-top:.8rem}
+  .railtoggle{display:inline-block;font-family:var(--display);font-size:12.5px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--magenta);background:none;border:1px solid var(--border);padding:.4rem .7rem;cursor:pointer}
+  main{padding-top:1.2rem}
+  .vc-strip{grid-template-columns:repeat(2,1fr)}
+}
+:focus-visible{outline:2px solid var(--magenta);outline-offset:2px}
+
+/* ---------- prominent lab link ---------- */
+.lablink{display:inline-block;margin-top:.9rem;font-family:var(--display);font-size:14.5px;font-weight:600;
+  letter-spacing:.06em;text-transform:uppercase;text-decoration:none;background:var(--magenta);color:#fff;
+  padding:.6rem 1.15rem;border:none}
+.lablink:hover{background:var(--magenta-dark);color:#fff}
+.callout .lablink{margin-top:1rem}
+
+/* ---------- global top navigation with dropdowns ---------- */
+.topnav{position:sticky;top:0;z-index:100;background:var(--black);border-bottom:1px solid rgba(255,255,255,.14)}
+.topnav-in{max-width:var(--wrap);margin:0 auto;padding:.7rem 1.5rem;display:flex;align-items:center;gap:1.4rem;flex-wrap:wrap}
+.topnav-brand{font-family:var(--display);font-size:16px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--magenta-onblack);text-decoration:none;margin-right:auto}
+.topnav-brand:hover{color:#fff}
+.dd{position:relative}
+.dd-btn{font-family:var(--display);font-size:14.5px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;
+  color:#fff;background:none;border:1px solid rgba(255,255,255,.3);padding:.42rem .85rem;cursor:pointer}
+.dd-btn:hover,.dd-btn[aria-expanded="true"]{background:var(--magenta);border-color:var(--magenta)}
+.dd-btn .caret{font-size:11px;margin-left:.35rem}
+.dd-menu{display:none;position:absolute;right:0;top:calc(100% + .4rem);min-width:20rem;background:#fff;
+  border:1px solid var(--border);box-shadow:0 8px 30px rgba(0,0,0,.22);padding:.4rem 0;max-height:75vh;overflow-y:auto}
+.dd-menu.open{display:block}
+.dd-menu a{display:block;padding:.55rem 1rem;text-decoration:none;color:var(--text-dark);font-size:14.5px;line-height:1.35}
+.dd-menu a:hover{background:var(--magenta-pale);color:var(--magenta-dark)}
+.dd-menu a .lbl{display:block;font-family:var(--display);font-size:11px;font-weight:600;letter-spacing:.14em;
+  text-transform:uppercase;color:var(--magenta);margin-bottom:.1rem}
+.dd-menu a.current{background:var(--off-white);border-left:3px solid var(--magenta)}
+.dd-menu a.soon{color:var(--text-light);pointer-events:none}
+.dd-menu a.soon .lbl{color:var(--text-light)}
+.dd-sep{margin:.35rem 0;border-top:1px solid var(--border)}
+@media (max-width:700px){
+  .topnav-in{padding:.6rem 1.15rem;gap:.6rem}
+  .topnav-brand{font-size:13.5px;width:100%;margin-right:0}
+  .dd{flex:1}
+  .dd-btn{width:100%;font-size:13px;padding:.4rem .5rem}
+  .dd-menu{right:auto;left:0;min-width:min(92vw,22rem)}
+}
+
+/* ---------- collapsible step-by-step help ---------- */
+.howto{margin:.7rem 0 1.1rem;border:1px solid var(--border);background:var(--off-white)}
+.howto>summary{cursor:pointer;padding:.6rem .9rem;font-family:var(--display);font-size:13px;font-weight:600;
+  letter-spacing:.08em;text-transform:uppercase;color:var(--magenta-dark);list-style:none}
+.howto>summary::-webkit-details-marker{display:none}
+.howto>summary:before{content:"\25B8  ";font-size:11px}
+.howto[open]>summary:before{content:"\25BE  "}
+.howto>summary:hover{background:var(--magenta-pale)}
+.howto-body{padding:.3rem 1.1rem 1rem;border-top:1px solid var(--border);background:#fff}
+.howto-body ol{margin:.7rem 0;padding-left:1.3rem}
+.howto-body li{margin-bottom:.45rem;font-size:16.5px;line-height:1.5}
+.howto-body p{font-size:16.5px;margin:.6rem 0}
+.kbd{font-family:ui-monospace,Menlo,monospace;font-size:.85em;background:var(--off-white);
+  border:1px solid var(--border);border-radius:2px;padding:.1em .35em;white-space:nowrap}
+.mac{display:inline-block;font-family:var(--display);font-size:10.5px;font-weight:600;letter-spacing:.1em;
+  text-transform:uppercase;background:var(--black);color:#fff;padding:.1rem .4rem;margin-right:.35rem}
+.stuck{border:1px solid var(--border);border-left:4px solid var(--black);background:var(--off-white);
+  padding:1rem 1.2rem;margin:2rem 0 0}
+.stuck strong:first-child{display:block;font-family:var(--display);font-size:12.5px;font-weight:600;
+  letter-spacing:.2em;text-transform:uppercase;color:var(--black);margin-bottom:.5rem}
+.stuck ol{margin:.5rem 0 0;padding-left:1.3rem}
+.stuck li{font-size:16.5px;margin-bottom:.35rem}
+
+/* ---------- AI traffic lights ---------- */
+.ailight{display:flex;gap:1rem;align-items:flex-start;border:1px solid var(--border);background:#fff;
+  padding:1rem 1.2rem;margin:1rem 0}
+.ailight .lamp{flex:0 0 auto;width:34px;background:#1c1c1a;border-radius:8px;padding:7px 0;
+  display:flex;flex-direction:column;align-items:center;gap:5px}
+.ailight .bulb{width:20px;height:20px;border-radius:50%;background:#2e2e2b;box-shadow:inset 0 2px 4px rgba(0,0,0,.6)}
+.ailight.g .bulb.b3{background:#2fae5f;box-shadow:0 0 10px rgba(47,174,95,.8),inset 0 -2px 3px rgba(0,0,0,.25)}
+.ailight.y .bulb.b2{background:#e6b93c;box-shadow:0 0 10px rgba(230,185,60,.8),inset 0 -2px 3px rgba(0,0,0,.25)}
+.ailight.r .bulb.b1{background:#d5453a;box-shadow:0 0 10px rgba(213,69,58,.8),inset 0 -2px 3px rgba(0,0,0,.25)}
+.ailight .lighttext{flex:1;min-width:0}
+.ailight .lighttext > strong:first-child{display:block;font-family:var(--display);font-size:13px;font-weight:600;
+  letter-spacing:.14em;text-transform:uppercase;margin-bottom:.3rem}
+.ailight.g .lighttext strong:first-child{color:#1e7c43}
+.ailight.y .lighttext strong:first-child{color:#a07a10}
+.ailight.r .lighttext strong:first-child{color:#a03434}
+.ailight p{margin:.2rem 0 0;font-size:16.5px;line-height:1.55}
+
+/* ---------- think-pair-share block ---------- */
+.tps{border:1px solid var(--black);background:#fff;margin:2.2rem 0}
+.tps-head{background:var(--black);color:#fff;padding:.6rem 1.1rem;font-family:var(--display);font-size:12.5px;
+  font-weight:600;letter-spacing:.2em;text-transform:uppercase;display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap}
+.tps-head .mins{color:rgba(255,255,255,.7);letter-spacing:.1em}
+.tps-body{padding:1.1rem 1.25rem}
+.tps-setup{font-size:17px;line-height:1.6;margin:0 0 1rem}
+.tps-q{border-left:4px solid var(--magenta);background:var(--magenta-pale);padding:.8rem 1rem;margin:0 0 1.1rem}
+.tps-q p{margin:0;font-size:17px;line-height:1.5;font-weight:500}
+.tps-steps{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--border);border:1px solid var(--border)}
+.tps-step{background:#fff;padding:.75rem .9rem}
+.tps-step .ph{font-family:var(--display);font-size:11.5px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;
+  color:var(--magenta);margin-bottom:.3rem;display:flex;justify-content:space-between}
+.tps-step .ph span{color:var(--text-light)}
+.tps-step p{margin:0;font-size:16px;line-height:1.45;color:var(--text-muted)}
+.tps-note{border-top:1px solid var(--border);margin-top:1.1rem;padding-top:.9rem;font-size:16px;color:var(--text-muted)}
+.tps-note strong{font-family:var(--display);font-size:11.5px;font-weight:600;letter-spacing:.14em;
+  text-transform:uppercase;color:var(--black);display:block;margin-bottom:.35rem}
+@media(max-width:700px){.tps-steps{grid-template-columns:1fr}}
+
+/* ---------- Monday session plan (instructor-facing) ---------- */
+.plan{border:1px solid var(--border);background:var(--off-white);margin:2rem 0}
+.plan-head{background:var(--off-white);border-bottom:1px solid var(--border);padding:.55rem 1.05rem;
+  font-family:var(--display);font-size:12px;font-weight:600;letter-spacing:.2em;text-transform:uppercase;color:var(--text-muted)}
+.plan table{width:100%;border-collapse:collapse;background:#fff}
+.plan td{border-bottom:1px solid var(--border);padding:.6rem .9rem;font-size:15.5px;vertical-align:top;line-height:1.45}
+.plan tr:last-child td{border-bottom:none}
+.plan td.t{width:5.5rem;font-family:var(--display);font-size:12px;font-weight:600;letter-spacing:.08em;
+  text-transform:uppercase;color:var(--magenta);white-space:nowrap}
+.plan td.w{width:8rem;font-weight:600}
+@media(max-width:640px){.plan td.w{width:auto}}
+
+/* ---------- chapter depth: stat strip, TOC, key concept, summary table ---------- */
+.statrow{display:flex;flex-wrap:wrap;gap:1px;background:var(--border);border:1px solid var(--border);margin:1.6rem 0}
+.stat{flex:1 1 8rem;background:#fff;padding:.85rem 1rem;text-align:center}
+.stat b{display:block;font-family:var(--display);font-size:22px;font-weight:600;color:var(--magenta);line-height:1.1}
+.stat span{font-size:12.5px;color:var(--text-muted);text-transform:uppercase;letter-spacing:.06em;font-family:var(--display)}
+.toc{border:1px solid var(--border);background:var(--off-white);padding:1rem 1.25rem;margin:1.6rem 0;font-family:var(--sans);font-size:14.5px;line-height:2}
+.toc strong{display:block;font-family:var(--display);font-size:12px;font-weight:600;letter-spacing:.2em;text-transform:uppercase;color:var(--text-muted);margin-bottom:.3rem}
+.toc a{color:var(--text-dark);text-decoration:none;border-bottom:1px solid var(--border);margin-right:1rem;white-space:normal}
+.toc a:hover{color:var(--magenta-dark);border-bottom-color:var(--magenta)}
+.kc{border:1px solid var(--border);border-left:4px solid var(--magenta);background:#fff;margin:1.4rem 0;padding:1rem 1.2rem}
+.kc .kc-tag{font-family:var(--display);font-size:11px;font-weight:600;letter-spacing:.22em;text-transform:uppercase;color:var(--magenta);display:block;margin-bottom:.15rem}
+.kc .kc-term{font-family:var(--display);font-size:17px;font-weight:600;display:block;margin-bottom:.45rem}
+.kc p{margin:0;font-size:17px;line-height:1.62}
+.sumtable{width:100%;border-collapse:collapse;margin:1.2rem 0;font-size:15.5px}
+.sumtable th{background:var(--black);color:#fff;font-family:var(--display);font-size:12px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;padding:.55rem .8rem;text-align:left}
+.sumtable td{border:1px solid var(--border);padding:.6rem .8rem;vertical-align:top;line-height:1.5}
+.sumtable tr:nth-child(even) td{background:var(--off-white)}
+
+/* ---------- IS concepts chip strip ---------- */
+.concepts{display:flex;flex-wrap:wrap;gap:.45rem;align-items:center;margin:1.1rem 0 0}
+.concepts .clabel{font-family:var(--display);font-size:11px;font-weight:600;letter-spacing:.2em;text-transform:uppercase;color:var(--text-muted);margin-right:.3rem}
+.concepts span:not(.clabel){font-family:var(--display);font-size:12.5px;font-weight:500;letter-spacing:.04em;border:1px solid var(--border);background:var(--off-white);padding:.22rem .6rem;color:var(--text-dark)}
+.cp{border:1px solid var(--rule);background:var(--paper);border-radius:2px;margin:1rem 0;padding:1rem 1.15rem}.cp.locked{pointer-events:none;background:var(--off-white)}
+.locked .q,.locked p{color:var(--text-muted)}
+.locked button{background:var(--off-white)!important;color:var(--text-light)!important;border:1px solid var(--rule)!important;cursor:default}
+.locked input{background:var(--off-white)}
+input::placeholder{color:#6b6b68;opacity:1}.cp.done{border-left:4px solid var(--good);background:var(--good-pale)}.cp .q{font-family:var(--sans);font-size:.92rem;color:var(--navy);margin:0 0.6rem;font-weight:500}.cp input[type=text]{font-family:var(--sans);font-size:.9rem;padding:.45rem.6rem;border:1px solid var(--rule);border-radius:2px;width:14rem;max-width:100%}.cp button{font-family:var(--sans);font-size:.8rem;font-weight:600;letter-spacing:.04em;background:var(--accent-deep);color:#fff;border:none;border-radius:2px;padding:.5rem.9rem;cursor:pointer;margin-left:.4rem}.cp button.hintb{background:none;color:var(--accent-deep);border:1px solid var(--rule)}.cp .msg{font-family:var(--sans);font-size:.8rem;margin:.5rem 0 0}.cp .hint{font-family:var(--sans);font-size:.8rem;color:var(--muted);margin:.5rem 0 0;display:none;border-top:1px dashed var(--rule);padding-top:.5rem}.progress{position:sticky;top:0;z-index:5;background:var(--black);color:#fff;font-family:var(--display);font-size:12px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;padding:.6rem 1rem;margin:1.5rem 0}.certbox{border:2px solid var(--black);background:var(--paper);padding:1.2rem 1.3rem;margin:1.5rem 0;display:none}.certbox.show{display:block}.certbox h3{margin-top:0}.codebox code{font-family:ui-monospace,Menlo,monospace;background:var(--cream-deep);padding:.15em.45em;border-radius:2px}
+</style>
+<link rel="stylesheet" href="book.css">
+<link rel="stylesheet" href="lab.css"><style id="ux-mobile-nav">@media (max-width:700px){.topnav,nav.top{position:relative;z-index:200}.topnav .dd,nav.top .dd{position:static}.topnav .dd-menu,nav.top .dd-menu{left:.75rem;right:.75rem;min-width:0;top:calc(100% - .2rem);max-height:65vh;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}}@media (min-width:701px){.topnav-in{gap:.6rem}.nav-links{gap:.5rem}.topnav-brand{max-width:16rem;line-height:1.3}.topnav .dd-btn{padding-left:.7rem;padding-right:.7rem}}@media (min-width:701px) and (max-width:1100px){.topnav-brand{max-width:none;width:100%}.topnav .dd{position:static}.topnav .dd-menu{left:auto;right:1.5rem;top:calc(100% - .3rem)}}</style>
+<style id="bc-css">pre.bc{background:var(--off-white);border:1px solid var(--border);border-left:4px solid var(--magenta);padding:.75rem .95rem;overflow-x:auto;font-family:ui-monospace,Menlo,monospace;font-size:.86rem;line-height:1.55;margin:.5rem 0 1rem;white-space:pre}</style>
+</head><body>
+<div style="background:#1f2430;color:#fff;font-family:Inter,system-ui,sans-serif;font-size:.9rem;padding:.6rem 1rem;text-align:center">You are reading the <strong>Fall 2026 edition</strong> of this textbook, kept as it was taught. <a href="../../index.html" style="color:#ffd84d;font-weight:600">Go to the current edition</a> &middot; <a href="../../editions.html" style="color:#ffd84d">All editions</a></div>
+<a href="#top" class="skiplink">Skip to content</a>
+<style>.skiplink{position:absolute;left:-9999px;top:0;z-index:1000;background:#0e0e0d;color:#fff;padding:.6rem 1rem;font:600 15px/1.2 system-ui,sans-serif;text-decoration:none}.skiplink:focus{left:.5rem;top:.5rem;outline:3px solid #fff}</style>
+<div id="srlive" role="status" aria-live="polite" style="position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden"></div>
+
+<nav class="topnav">
+  <div class="topnav-in">
+    <a class="topnav-brand" href="index.html">MIS 320 &middot; Principles of Management Information Systems</a>
+    <a class="dd-btn" href="syllabus.html" style="text-decoration:none">Syllabus</a>
+    <a class="dd-btn" href="schedule.html" style="text-decoration:none">Schedule</a>
+<a class="dd-btn" href="search.html" style="text-decoration:none">Search</a>
+    <div class="dd">
+      <button class="dd-btn" aria-expanded="false" aria-haspopup="true" data-dd="ddc">Chapters<span class="caret">&#9660;</span></button>
+      <div class="dd-menu" id="ddc">
+      <a href="preface.html"><span class="lbl">Start here</span>About this book</a>
+      <a href="glossary.html"><span class="lbl">Reference</span>Glossary, A to Z</a>
+      <a href="chapter1-what-is-mis.html"><span class="lbl">Chapter 1 &middot; Week 1</span>What Is MIS? &mdash; Spotify Wrapped</a>
+      <a href="chapter2-starbucks.html"><span class="lbl">Chapter 2 &middot; Week 2</span>The Value of Information &mdash; Starbucks</a>
+      <a href="chapter3-competitive-advantage.html"><span class="lbl">Chapter 3 &middot; Week 3</span>Technology &amp; Competitive Advantage &mdash; Zara</a>
+      <a href="chapter4-dominos.html"><span class="lbl">Chapter 4 &middot; Week 4</span>Business Processes &mdash; Domino's</a>
+      <a href="chapter5-healthcaregov.html"><span class="lbl">Chapter 5 &middot; Week 5</span>Systems Analysis &amp; the SDLC &mdash; Healthcare.gov</a>
+      <a href="chapter6-moneyball.html"><span class="lbl">Chapter 6 &middot; Week 6</span>Business Intelligence &mdash; Moneyball</a>
+      <a href="chapter7-walmart.html"><span class="lbl">Chapter 7 &middot; Week 7</span>What Data Is: Databases &mdash; Walmart</a>
+      <a href="chapter8-nike-sap.html"><span class="lbl">Chapter 8 &middot; Week 7</span>Enterprise Systems &mdash; Nike/SAP</a>
+      <a href="chapter9-changehealthcare.html"><span class="lbl">Chapter 9 &middot; Week 8</span>Cybersecurity &mdash; Change Healthcare</a>
+      <a href="chapter10-equifax.html"><span class="lbl">Chapter 10 &middot; Week 8</span>IT Governance &mdash; Equifax</a>
+      <a href="chapter11-software.html"><span class="lbl">Chapter 11 &middot; Week 9</span>Software Design &amp; Selection &mdash; Robles v. Domino's</a>
+      <a href="chapter12-ai-ml.html"><span class="lbl">Chapter 12 &middot; Week 10</span>What AI Is &mdash; Every Cure</a>
+      <a href="chapter13-cloud.html"><span class="lbl">Chapter 13 &middot; Week 10</span>The Cloud &amp; What Computing Costs &mdash; Netflix</a>
+      </div>
+    </div>
+    <div class="dd">
+      <button class="dd-btn" aria-expanded="false" aria-haspopup="true" data-dd="ddl">Labs<span class="caret">&#9660;</span></button>
+      <div class="dd-menu" id="ddl">
+      <a href="lab1-genai.html"><span class="lbl">Lab 1 &middot; Week 1</span>GenAI for Thinking</a>
+      <a href="lab2-excel-basics.html"><span class="lbl">Lab 2 &middot; Week 2</span>Excel Basics: Meeting the Client</a>
+      <a href="lab3-excel-dataprep.html"><span class="lbl">Lab 3 &middot; Week 3</span>Excel Functions: One Question, One Formula</a>
+      <a href="lab4-excel-dataviz.html"><span class="lbl">Lab 4 &middot; Week 4</span>Data Visualization: Charts That Tell the Truth</a>
+      <a href="lab5-excel-analysis.html"><span class="lbl">Lab 5 &middot; Week 5</span>Data Analysis &amp; Mini Project</a>
+      <a href="lab6-tableau.html"><span class="lbl">Lab 6 &middot; Week 6</span>Tableau: Worksheets to a Dashboard</a>
+      <a href="lab7-sql.html"><span class="lbl">Lab 7 &middot; Week 7</span>SQL Fundamentals</a>
+      <a href="lab8-security.html"><span class="lbl">Lab 8 &middot; Week 8</span>Security &amp; Data Governance: The Audit</a>
+      <a href="lab9-ux.html"><span class="lbl">Lab 9 &middot; Week 9</span>UX Design: The Heuristic Evaluation</a>
+      <a href="lab10-ia.html"><span class="lbl">Lab 10 &middot; Week 10</span>Information Architecture: Making Sense of a Mess</a>
+      <a href="resume.html"><span class="lbl">After the labs</span>Turning the labs into a resume</a>
+      </div>
+    </div>
+    <div class="dd">
+<button aria-expanded="false" aria-haspopup="true" class="dd-btn" data-dd="ddb">Bootcamps<span class="caret">&#9660;</span></button>
+<div class="dd-menu" id="ddb">
+<a href="bootcamps.html"><span class="lbl">Start here · how they work</span>All bootcamps</a>
+<a href="excel-bootcamp.html"><span class="lbl">Optional · Extra credit · builds on Labs 2 to 5</span>Excel for Business</a>
+<a href="sql-bootcamp.html"><span class="lbl">Optional · Extra credit · builds on Lab 7</span>SQL for Business</a>
+<a class="current" href="python-bootcamp.html"><span class="lbl">Optional · Extra credit · no install</span>Python for Business</a>
+<a href="tableau-bootcamp.html"><span class="lbl">Optional · Extra credit · builds on Lab 6</span>Tableau for Business</a>
+<a href="genai-bootcamp.html"><span class="lbl">Optional · Extra credit · builds on Lab 1</span>GenAI for Business</a>
+</div>
+</div>
+<div class="dd">
+      <button class="dd-btn" aria-expanded="false" aria-haspopup="true" data-dd="ddd">Data<span class="caret">&#9660;</span></button>
+      <div class="dd-menu" id="ddd">
+      <a href="cascadia-sales-2025.xlsx" download><span class="lbl">Workbook</span>Cascadia sales, clean (.xlsx)</a>
+      <a href="cascadia-sales-2025-RAW.xlsx" download><span class="lbl">Workbook</span>Cascadia sales, RAW export for Lab 7 (.xlsx)</a>
+      <a href="cascadia-excel-bootcamp.xlsx" download><span class="lbl">Workbook</span>Excel for Business workbook (.xlsx)</a>
+      <a href="cascadia-sales-2025.csv" download><span class="lbl">Data</span>Flat CSV for Tableau</a>
+      <a href="cascadia.db"><span class="lbl">Database</span>SQLite database for the SQL lab</a>
+      </div>
+    </div>
+  </div>
+</nav>
+
+
+<main id="top" class="chapwrap">
+<header class="chaphead">
+  <p class="eyebrow">Optional · Extra credit</p>
+  <h1><b>Python</b> for Business: Analysis with pandas</h1>
+  <div class="meta-row"><span>About 3 to 5 hours, at your own pace</span><span class="alt"><a href="lab5-excel-analysis.html" style="color:inherit;text-decoration:none">Redo your Excel work in code &#8594;</a></span></div>
+</header>
+<p class="lede">All quarter you have analyzed Cascadia's sales in Excel, Tableau, and SQL. Python is the
+  fourth tool, and the one analysts reach for when a question needs many steps, a lot of data, or the
+  same work done again next month. This bootcamp teaches enough Python to be useful and then the
+  library that does the real work, <strong>pandas</strong>. Everything runs in your browser. There is
+  nothing to install.</p>
+
+<h2 id="why"><span class="num">Why</span>Why Python, if you already have Excel</h2>
+<p>Excel is the right tool until the work gets big, repetitive, or long. <strong>Big:</strong> a
+worksheet stops at 1,048,576 rows, and a year of website visits or card swipes passes that quickly.
+<strong>Repetitive:</strong> the same clean-up of the same export every Monday is an hour you spend
+again and again. In Python you write the steps once and rerun them on next month's file in seconds.
+<strong>Long:</strong> when an analysis takes twenty steps, a spreadsheet full of hand edits cannot tell
+anyone what you did. Code is a written record of every step, so a coworker, or you in six months, can
+check it and run it again.</p>
+<p>Python is also where most data science and AI work happens. The tools for statistics, machine
+learning, and the language models in Chapter 12 are mostly used from Python. You will not build a model
+in this bootcamp, but you will be able to read the code the analysts and engineers around you write,
+and ask better questions about it.</p>
+<div class="callout"><strong>Where you would use it</strong>
+<p style="font-family:var(--sans);font-size:.92rem"><strong>Finance:</strong> rebuild the monthly report
+from the raw export with one click. <strong>Marketing:</strong> combine exports from three tools that
+never line up. <strong>Operations:</strong> check every store's numbers for anything unusual, every week,
+automatically. <strong>MIS:</strong> move data between two systems that do not talk to each other. <strong>Business analytics:</strong> a model that flags customers likely to leave, rerun every month. <strong>Any role:</strong> clean a messy file the same way every time.</p></div>
+
+
+<div class="toc"><strong>Contents</strong> <a href="#why">Why</a> &nbsp;·&nbsp; <a href="#sandbox">Sandbox</a> &nbsp;·&nbsp; <a href="#l1">1 · Python basics</a> &nbsp;·&nbsp; <a href="#l2">2 · Loading data</a> &nbsp;·&nbsp; <a href="#l3">3 · Filtering</a> &nbsp;·&nbsp; <a href="#l4">4 · Grouping</a> &nbsp;·&nbsp; <a href="#l5">5 · Dates and new columns</a> &nbsp;·&nbsp; <a href="#l6">6 · Pivots and joins</a> &nbsp;·&nbsp; <a href="#l7">7 · Charts</a> &nbsp;·&nbsp; <a href="#l8">Capstone</a> &nbsp;·&nbsp; <a href="#finish">Certificate</a></div>
+<p class="printbox"><span>Wanna go analog?</span><button type="button" onclick="window.print()" aria-label="Print here: print this page or save it as a PDF">&#9113;&nbsp; Print here</button><span>or save it as a PDF; the navigation drops out</span></p>
+
+<div class="callout"><strong>Who this is for, and what you get</strong>
+<p style="font-family:var(--sans);font-size:.95rem">It is optional, and no programming background is
+assumed. If you have written an Excel formula, you can do this. You learn in 42 short steps, one idea
+at a time, and you write every line of code yourself. Pass every step, write a short memo, and email your certificate to Professor Califf (califfc@wwu.edu). Each bootcamp you finish adds <strong>2 points to the exam of your choice</strong>; say which exam in your email. Do it in several sittings;
+your progress saves in this browser.</p>
+<p style="font-family:var(--sans);font-size:.95rem">For a resume: <em>Completed a 42-step Python
+bootcamp: data cleaning, filtering, grouping, pivots, joins, and charts in pandas on a 2,899-row retail
+dataset.</em> The <a href="resume.html">resume page</a> shows where it goes.</p></div>
+
+<div class="ailight g">
+  <div class="lamp"><div class="bulb b1"></div><div class="bulb b2"></div><div class="bulb b3"></div></div>
+  <div class="lighttext"><strong>Green &middot; AI as coach</strong>
+  <p>Python error messages are long. Paste one into an AI and ask what it means; that is a good use. Then fix the code yourself. Do not ask it to write the code for a step. Writing code yourself is the skill, and the certificate says you have it.</p></div>
+</div>
+
+<div class="callout callout-good"><strong>Python runs in your browser</strong>
+<p style="font-family:var(--sans);font-size:.95rem">Every code box is live Python, and they all share one
+session, so a name you make in one step is there in the next. If you come back later, the steps you
+already passed are set up again for you when you run the next one.</p>
+<p style="font-family:var(--sans);font-size:.95rem">The <strong>first</strong> run starts Python and
+loads pandas, which takes 10 to 30 seconds on a laptop and longer on a phone. After that it is quick.
+A laptop is easier than a phone for this bootcamp.</p></div>
+
+<h2 id="sandbox"><span class="num">Tool</span>The sandbox: your scratch space</h2>
+<p>The dark box below is not a step, and nothing in it is graded. It is a place to try things:
+check a column name, test a filter before you trust it, or try an idea before you put it in a step. It shares the same Python session as every cell on the page, so once you
+have run the cell that loads <code class="inline">df</code>, the sandbox can use it too. Press
+<strong>Dock</strong> and it follows you down the page.</p>
+<div class="pycell pysbx" id="pysbx">
+<div class="pysbx-head"><p>Sandbox &middot; tool, not a step</p><span><button type="button" id="pysbx-hide" aria-expanded="true">Hide</button><button type="button" id="pysbx-dock" aria-pressed="false">Dock</button></span></div>
+<textarea aria-label="Python sandbox code">df.head()</textarea></div>
+<p class="pysbx-spot" hidden>The sandbox is docked at the bottom of the screen. Press <strong>Undock</strong> on it to put it back here.</p>
+
+<div id="steps">
+<div class="callout callout-bridge"><strong>How the steps work</strong>
+<p style="font-family:var(--sans);font-size:.95rem">Each step teaches one small idea, then gives you a task. Write the code in the box and press <strong>Run and check</strong>. If it is right, the next step opens. If not, you get a note on what to fix. Every step has a hint, and after two tries you can see a solution. There is no penalty for wrong tries.</p>
+<p style="font-family:var(--sans);font-size:.95rem">Your progress and your code save in this browser, so you can stop and come back. In the code box, Tab adds an indent; press Esc and then Tab to move on. To start over, use the <button type="button" class="hintb" onclick="resetLab()">Reset this bootcamp</button> button.</p>
+<p class="progress" id="prog" style="margin-bottom:0">Progress: 0 / 42 steps</p>
+<div class="pbar" aria-hidden="true"><span id="pbarfill"></span></div>
+<ul class="lmap" id="lmap"></ul></div>
+<section class="lesson" id="l1" aria-labelledby="l1h"><h2 id="l1h"><span class="num">1</span>Python basics</h2><div class="ask"><p class="ask-h">The ask &middot; from the Merchandising Lead</p><p class="ask-q">&ldquo;We are running 20% off jackets this weekend. Show me the sale-price math in a form we can reuse, and check a week of sales for the days over $100.&rdquo;</p><p class="ask-d"><strong>The decision it feeds:</strong> What goes on the sale signs, and whether the math can be rerun next time without a calculator.</p></div><div class="lsteps"></div><div class="lwrap" hidden><strong>Before you move on</strong><p>Write the one or two sentences you would send back to the Merchandising Lead: the answer, the numbers that prove it, and the decision they point to. Keep it in a note. Your memo at the end is the same habit, done once more.</p></div><p class="lockmsg2" hidden></p></section>
+<section class="lesson" id="l2" aria-labelledby="l2h"><h2 id="l2h"><span class="num">2</span>Loading data</h2><div class="ask"><p class="ask-h">The ask &middot; from the General Manager</p><p class="ask-q">&ldquo;Before we start: how big was 2025? How many sales, how many products, how much revenue?&rdquo;</p><p class="ask-d"><strong>The decision it feeds:</strong> This is the baseline. Every other number this year gets compared to it.</p></div><div class="lsteps"></div><div class="lwrap" hidden><strong>Before you move on</strong><p>Write the one or two sentences you would send back to the General Manager: the answer, the numbers that prove it, and the decision they point to. Keep it in a note. Your memo at the end is the same habit, done once more.</p></div><p class="lockmsg2" hidden></p></section>
+<section class="lesson" id="l3" aria-labelledby="l3h"><h2 id="l3h"><span class="num">3</span>Filtering</h2><div class="ask"><p class="ask-h">The ask &middot; from the Store Operations Manager</p><p class="ask-q">&ldquo;Tacoma says it is short-staffed. How many sales did it handle, and how many were big orders that take longer at the register?&rdquo;</p><p class="ask-d"><strong>The decision it feeds:</strong> Whether Tacoma gets another shift.</p></div><div class="lsteps"></div><div class="lwrap" hidden><strong>Before you move on</strong><p>Write the one or two sentences you would send back to the Store Operations Manager: the answer, the numbers that prove it, and the decision they point to. Keep it in a note. Your memo at the end is the same habit, done once more.</p></div><p class="lockmsg2" hidden></p></section>
+<section class="lesson" id="l4" aria-labelledby="l4h"><h2 id="l4h"><span class="num">4</span>Grouping</h2><div class="ask"><p class="ask-h">The ask &middot; from the General Manager</p><p class="ask-q">&ldquo;Which stores bring in the most money? And is that because they make more sales, or bigger ones?&rdquo;</p><p class="ask-d"><strong>The decision it feeds:</strong> Where next year's marketing money goes, and whether to train staff to sell more per visit.</p></div><div class="lsteps"></div><div class="lwrap" hidden><strong>Before you move on</strong><p>Write the one or two sentences you would send back to the General Manager: the answer, the numbers that prove it, and the decision they point to. Keep it in a note. Your memo at the end is the same habit, done once more.</p></div><p class="lockmsg2" hidden></p></section>
+<section class="lesson" id="l5" aria-labelledby="l5h"><h2 id="l5h"><span class="num">5</span>Dates and new columns</h2><div class="ask"><p class="ask-h">The ask &middot; from the Store Operations Manager</p><p class="ask-q">&ldquo;Which days need the most staff? And are some sales so discounted that we barely make money on them?&rdquo;</p><p class="ask-d"><strong>The decision it feeds:</strong> Weekend schedules, and the rules for how deep a store manager can discount.</p></div><div class="lsteps"></div><div class="lwrap" hidden><strong>Before you move on</strong><p>Write the one or two sentences you would send back to the Store Operations Manager: the answer, the numbers that prove it, and the decision they point to. Keep it in a note. Your memo at the end is the same habit, done once more.</p></div><p class="lockmsg2" hidden></p></section>
+<section class="lesson" id="l6" aria-labelledby="l6h"><h2 id="l6h"><span class="num">6</span>Pivots and joins</h2><div class="ask"><p class="ask-h">The ask &middot; from the Membership Manager</p><p class="ask-q">&ldquo;Lifetime membership costs more up front. Do Lifetime members actually spend more in a year than Standard members?&rdquo;</p><p class="ask-d"><strong>The decision it feeds:</strong> Which membership the registers should push.</p></div><div class="lsteps"></div><div class="lwrap" hidden><strong>Before you move on</strong><p>Write the one or two sentences you would send back to the Membership Manager: the answer, the numbers that prove it, and the decision they point to. Keep it in a note. Your memo at the end is the same habit, done once more.</p></div><p class="lockmsg2" hidden></p></section>
+<section class="lesson" id="l7" aria-labelledby="l7h"><h2 id="l7h"><span class="num">7</span>Charts</h2><div class="ask"><p class="ask-h">The ask &middot; from the General Manager</p><p class="ask-q">&ldquo;The board meets Thursday. Give me two charts I can show, the year by month and the stores side by side, and tell me which month is the slow one.&rdquo;</p><p class="ask-d"><strong>The decision it feeds:</strong> When to run next year's promotion, and what the board sees.</p></div><div class="lsteps"></div><div class="lwrap" hidden><strong>Before you move on</strong><p>Write the one or two sentences you would send back to the General Manager: the answer, the numbers that prove it, and the decision they point to. Keep it in a note. Your memo at the end is the same habit, done once more.</p></div><p class="lockmsg2" hidden></p></section>
+<section class="lesson" id="l8" aria-labelledby="l8h"><h2 id="l8h"><span class="num">Capstone</span>Capstone</h2><p class="ldesc">The General Manager asks which store has momentum. No worked code.</p><div class="lsteps"></div><p class="lockmsg2" hidden></p></section>
+</div>
+
+<h2 id="finish"><span class="num">Finish</span>Your memo &amp; certificate</h2>
+
+<div class="ailight r">
+  <div class="lamp"><div class="bulb b1"></div><div class="bulb b2"></div><div class="bulb b3"></div></div>
+  <div class="lighttext"><strong>Red &middot; Your memo, your words</strong>
+  <p>Write the memo yourself. Do not ask an AI tool to write it, rewrite it, or clean it up.</p></div>
+</div>
+
+<div class="certbox" id="reflectbox">
+  <h3 id="syour-reply-to-the-general-manager">Your reply to the General Manager</h3>
+  <p style="font-family:var(--sans);font-size:.88rem">Tell the GM which store grew the most, by how much, and how you got the number. Then name one reason the number could mislead the board, and one more thing you would check in the data before anyone calls it momentum.</p>
+  <p style="font-family:var(--sans);font-size:.88rem;color:var(--muted)">Fifty words is the minimum. This prints as page 2 of your certificate.</p>
+  <textarea id="refl" rows="7" style="width:100%;font-family:var(--sans);font-size:.9rem;padding:.6rem;border:1px solid var(--rule);border-radius:2px" aria-label="Your memo to the General Manager"></textarea>
+  <p class="msg" id="reflcount" style="font-family:var(--sans);font-size:.95rem;color:var(--muted)">0 words</p>
+</div>
+<div class="certbox" id="certbox">
+  <h3 id="sall-steps-passed">All steps passed</h3>
+  <p style="font-family:var(--sans);font-size:.95rem">Put your name in exactly as it appears in Canvas,
+  then download your certificate. The code on it is generated from your name, so it is yours and nobody
+  else's.</p>
+  <input type="text" id="nm" placeholder="Last, First" aria-label="Your name as in Canvas">
+  <button onclick="cert()">Download certificate (PDF)</button>
+  <p class="codebox" id="codeout" style="font-family:var(--sans);font-size:.85rem"></p>
+</div>
+
+<h2 id="submit"><span class="num">Email</span>How to get your points</h2>
+<p style="font-family:var(--sans);font-size:.92rem">Email your certificate PDF to Professor Califf at <a href="mailto:califfc@wwu.edu">califfc@wwu.edu</a>. Put the bootcamp&rsquo;s name in the subject line and say which exam you want the 2 points on. Your memo prints on page 2, so the certificate is the only file you need to send.</p>
+<p style="font-family:var(--sans);font-size:.92rem"><strong>This quarter&rsquo;s deadline:</strong> December 6, 2026, at 11:59 pm. After that, the bootcamp stays up for free, so you can still do it for the skills.</p>
+</main>
+
+<style id="step-css">
+.ask{background:#fff;border:1px solid var(--border);border-left:4px solid var(--accent-deep);padding:.75rem 1rem;margin:.2rem 0 1rem}
+.ask p{margin:.2rem 0}
+.ask-h{font-family:var(--display);font-size:11px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--accent-deep)}
+.ask-q{font-size:1.02rem;font-style:italic}
+.ask-d{font-family:var(--sans);font-size:.9rem}
+.lwrap{background:#eef7f1;border-left:4px solid #1e7a4a;padding:.6rem 1rem;margin:.8rem 0;font-family:var(--sans);font-size:.92rem}
+.lwrap strong{color:#1e7a4a}.lwrap p{margin:.2rem 0 0}
+
+.lesson{margin:2.2rem 0 1rem}
+.lesson.locked h2{color:var(--text-light)}
+.ldesc{font-family:var(--sans);font-size:.95rem;color:var(--text-light);margin:-.3rem 0 .8rem}
+.lockmsg2{font-family:var(--sans);font-size:.88rem;color:var(--text-light);border:1px dashed var(--border);padding:.55rem .9rem;margin:.6rem 0}
+.st{border:1px solid var(--border);background:#fff;margin:.7rem 0}
+.st[hidden]{display:none}
+.sthead{display:flex;flex-wrap:wrap;align-items:baseline;gap:.2rem .8rem;width:100%;text-align:left;background:none;border:0;padding:.75rem 1rem;cursor:pointer;font:inherit;color:inherit}
+.sthead:focus-visible{outline:2px solid var(--magenta);outline-offset:-2px}
+.stn{font-family:var(--display);font-size:11px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--magenta-dark)}
+.stt{font-family:var(--display);font-weight:700;font-size:1.05rem;flex:1 1 12rem}
+.stok{display:none;font-family:var(--sans);font-size:.8rem;font-weight:700;color:var(--good,#1e7a4a)}
+.st.done .stok{display:inline}
+.st.done{border-left:4px solid var(--good,#1e7a4a)}
+.st.cur{border-left:4px solid var(--magenta);box-shadow:0 2px 12px rgba(0,0,0,.06)}
+.stbody{padding:0 1rem 1rem}
+.st.closed .stbody{display:none}
+.learn p{margin:.3rem 0 .7rem}
+.task{background:#fdf2f7;border-left:4px solid var(--magenta);padding:.6rem .9rem;margin:.6rem 0;font-family:var(--sans);font-size:.95rem}
+.task strong{display:block;font-family:var(--display);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--accent-deep);margin-bottom:.2rem}
+.task p{margin:0}
+.st-ed{margin:.6rem 0 .5rem}
+.st-ed{border:1px solid var(--border);border-left:4px solid var(--magenta);background:var(--off-white)}
+.st-ed textarea{display:block;width:100%;box-sizing:border-box;border:0;background:transparent;font-family:ui-monospace,Menlo,monospace;font-size:.86rem;line-height:1.55;padding:.7rem .9rem;resize:vertical;color:#111;white-space:pre;overflow-x:auto;tab-size:4}
+.st-ed textarea:focus{outline:2px solid var(--magenta);outline-offset:-2px}
+.st-ed .pybar{display:flex;flex-wrap:wrap;align-items:center;gap:.7rem;padding:.4rem .9rem;border-top:1px solid var(--border);background:#fff}
+.st-ed .pybar button{font-family:var(--display);font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;background:var(--magenta);color:#fff;border:0;padding:.4rem .9rem;cursor:pointer}
+.st-ed .pybar button:disabled{opacity:.6;cursor:wait}
+.st-ed .pybar span.stat{font-family:var(--sans);font-size:.8rem;color:#5f5f5f;padding:0;margin:0;border:0;background:none;display:inline}
+.st-ed .pybar span.stat:empty{display:none}
+.st-ed .pyout{margin:0;padding:.6rem .9rem;background:#0e0e0d;color:#f2f2ee;font-family:ui-monospace,Menlo,monospace;font-size:.8rem;line-height:1.45;white-space:pre;overflow-x:auto;max-height:420px;overflow-y:auto}
+.st-ed .pyout:empty{display:none}
+.st-ed .pyout .err{color:#ff9db8}
+.st-ed .pyout img{display:block;max-width:100%;height:auto;background:#fff;margin:.4rem 0}
+#steps.sql .st-ed .pyout{background:#f6f4f1;color:#0e0e0d;white-space:normal;font-family:var(--sans);font-size:.85rem;border-top:1px solid var(--border)}
+#steps.sql .st-ed .pyout .err{color:#a03434}
+
+.st-ed .pybar button+button{background:#fff;color:var(--magenta-dark);border:1px solid var(--magenta)}
+.fb{font-family:var(--sans);font-size:.95rem;margin:.4rem 0;min-height:1.2em}
+.fb.ok{color:var(--good,#1e7a4a);font-weight:600}
+.fb.no{color:#a03434}
+.st .hint{display:none;font-family:var(--sans);font-size:.9rem;background:var(--off-white);border:1px solid var(--border);padding:.55rem .85rem;margin:.4rem 0}
+.st .hint.show{display:block}
+.solbox{border:1px solid var(--border);padding:.5rem .85rem;margin:.4rem 0;font-family:var(--sans);font-size:.88rem}
+.solbox button,.nextb{font-family:var(--display);font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;cursor:pointer;padding:.45rem 1rem}
+.solbox button{background:#fff;color:var(--magenta-dark);border:1px solid var(--magenta)}
+.nextb{background:var(--good,#1e7a4a);color:#fff;border:0;margin-top:.3rem}
+.pbar{height:10px;background:var(--off-white);border:1px solid var(--border);margin:.5rem 0 .2rem}
+.pbar span{display:block;height:100%;background:var(--magenta);width:0;transition:width .3s}
+.lmap{display:flex;flex-wrap:wrap;gap:.4rem;margin:.6rem 0 0;padding:0;list-style:none;font-family:var(--sans);font-size:.85rem}
+.lmap a{display:inline-block;padding:.25rem .6rem;border:1px solid var(--border);text-decoration:none;color:#1a1a1a;background:#fff}
+.lmap a.full{border-color:#1e7a4a;color:#1e7a4a}
+.lmap a.off{color:#5f5f5f}
+@media (max-width:700px){.st-ed textarea{font-size:16px}.stbody{padding:0 .7rem .9rem}.sthead{padding:.7rem}}
+@media print{.st[hidden]{display:block}.st.closed .stbody{display:block}.pybar,.nextb,.solbox button{display:none}}
+</style>
+<style id="py-css">
+.pycell.pysbx{background:#0e0e0d;border-left:6px solid var(--magenta);border-top:0;border-right:0;border-bottom:0}
+.pysbx-head{display:flex;justify-content:space-between;align-items:center;padding:.6rem .9rem .2rem}
+.pysbx-head p{margin:0;font-family:var(--display);font-size:11px;font-weight:600;letter-spacing:.2em;text-transform:uppercase;color:#ff8fbd}
+.pysbx-head button{font-family:var(--sans);font-size:12px;font-weight:600;background:transparent;color:#f2f2ee;border:1px solid rgba(255,255,255,.45);padding:.25rem .6rem;margin-left:.4rem;cursor:pointer}
+.pysbx-head button:hover,.pysbx-head button:focus-visible{border-color:#ff8fbd;color:#ff8fbd}
+.pycell.pysbx textarea{color:#f2f2ee;background:#1b1b1a;min-height:5.5em}
+.pycell.pysbx .pybar{background:#0e0e0d;border-top:1px solid rgba(255,255,255,.15)}
+.pycell.pysbx .pybar span{color:#c9c6c0}
+.pysbx.collapsed textarea,.pysbx.collapsed .pybar,.pysbx.collapsed .pyout{display:none}
+.pysbx.docked{position:fixed;left:auto;right:1rem;bottom:1rem;width:min(680px,calc(100vw - 2rem));max-height:60vh;overflow-y:auto;z-index:150;box-shadow:0 8px 30px rgba(0,0,0,.35);margin:0}
+.pysbx-spot{font-family:var(--sans);font-size:.88rem;color:var(--text-light);border:1px dashed var(--border);padding:.6rem .9rem}
+@media print{.pysbx{display:none}}
+
+.walk{margin:-.4rem 0 1.2rem;border:1px solid var(--border);background:#fff;font-family:var(--sans);font-size:.9rem}
+.walk summary{cursor:pointer;padding:.45rem .9rem;font-weight:600;font-size:.8rem;letter-spacing:.08em;text-transform:uppercase;color:var(--magenta-dark)}
+.walk ul{margin:0;padding:.2rem 1rem .7rem 2rem}
+.walk li{margin:.35rem 0;line-height:1.5}
+
+.pycell{margin:.6rem 0 1.1rem;border:1px solid var(--border);border-left:4px solid var(--magenta);background:var(--off-white)}
+.pycell textarea{display:block;width:100%;box-sizing:border-box;border:0;background:transparent;font-family:ui-monospace,Menlo,monospace;font-size:.86rem;line-height:1.55;padding:.7rem .9rem;resize:vertical;color:var(--text-dark,#111);white-space:pre;overflow-x:auto;tab-size:4}
+.pycell textarea:focus{outline:2px solid var(--magenta);outline-offset:-2px}
+.pybar{display:flex;align-items:center;gap:.7rem;padding:.4rem .9rem;border-top:1px solid var(--border);background:#fff}
+.pybar button{font-family:var(--display);font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;background:var(--magenta);color:#fff;border:0;padding:.4rem .9rem;cursor:pointer}
+.pybar button:disabled{opacity:.6;cursor:wait}
+.pybar span{font-family:var(--sans);font-size:.8rem;color:var(--text-light)}
+.pyout{margin:0;padding:.6rem .9rem;background:#0e0e0d;color:#f2f2ee;font-family:ui-monospace,Menlo,monospace;font-size:.8rem;line-height:1.45;white-space:pre;overflow-x:auto;max-height:420px;overflow-y:auto}
+.pyout:empty{display:none}
+.pyout .err{color:#ff9db8}
+.pyout img{display:block;max-width:100%;height:auto;background:#fff;margin:.4rem 0}
+@media print{.pybar{display:none}}
+</style>
+<script>
+(function(){
+var BASE='https://cdn.jsdelivr.net/pyodide/v0.26.4/full/';
+var py=null,booting=null;
+function boot(say){
+  if(booting)return booting;
+  booting=new Promise(function(res,rej){
+    say('Starting Python. The first run takes 10 to 30 seconds…');
+    var s=document.createElement('script');s.src=BASE+'pyodide.js';
+    s.onload=function(){
+      loadPyodide({indexURL:BASE}).then(function(p){
+        py=p;say('Loading pandas…');
+        return p.loadPackage(['pandas']);
+      }).then(function(){
+        return Promise.all([fetch('cascadia-sales-2025.csv').then(function(r){return r.arrayBuffer()}),
+          fetch('cascadia.db').then(function(r){return r.arrayBuffer()}).catch(function(){return null})]);
+      }).then(function(bufs){
+        py.FS.writeFile('cascadia-sales-2025.csv',new Uint8Array(bufs[0]));
+        if(bufs[1])py.FS.writeFile('cascadia.db',new Uint8Array(bufs[1]));
+        py.runPython("import os, warnings\nos.environ['MPLBACKEND']='Agg'\nwarnings.filterwarnings('ignore')");
+        py.runPython(HELPERS);py.globals.set("_CHK_JSON","[[[\"'Hello, Cascadia!' in _out\", \"Check the spelling, the comma, and the exclamation mark. Capital H and C.\"]], [[\"_has('price')\", \"Make a name called price, all lower case.\"], [\"_num(price, 289)\", \"price should hold the number 289, with no quotes.\"], [\"_said(289)\", \"Now print it: print(price)\"]], [[\"_has('discount') and _num(discount, 0.2)\", \"Store 0.20 in a name called discount.\"], [\"_has('sale_price') and _num(sale_price, 231.2, 0.001)\", \"sale_price should be price * (1 - discount). Keep the brackets.\"], [\"_said(231.2)\", \"Print it: print(round(sale_price, 2))\"]], [[\"_has('store') and store == 'Tacoma'\", \"store should hold the text \\\"Tacoma\\\", in quotes.\"], [\"_has('items') and _num(items, 3)\", \"items should hold the number 3.\"], [\"'Tacoma sold 3 items' in _out\", \"Print exactly: Tacoma sold 3 items\"], [\"'{' in _src\", \"Use the names inside an f-string, like f\\\"{store} sold ...\\\", not typed-in text.\"]], [[\"_has('sales') and list(sales) == [120, 89.5, 240, 64]\", \"sales should be [120, 89.5, 240, 64], in that order.\"], [\"_said(4) and _said(513.5)\", \"Print both: print(len(sales)) and print(sum(sales))\"]], [[\"all(x in _out for x in ['Seattle Flagship', 'Bellevue', 'Tacoma'])\", \"Each store should print on its own line.\"], [\"_uses('for ')\", \"Use a for loop, not three print lines.\"]], [[\"_uses('for ')\", \"Use a for loop.\"], [\"_has('total') and _num(total, 513.5)\", \"total should end at 513.5. Inside the loop: total = total + amount\"], [\"_nums()[-1:] == [513.5] and len(_nums()) == 1\", \"Print only once, after the loop. Take the indent off the print line.\"]], [[\"_uses('if ')\", \"Use if inside the loop.\"], [\"_nums() == [120.0, 240.0]\", \"Only 120 and 240 should print.\"]], [[\"_has('df') and isinstance(df, pd.DataFrame)\", \"Load the file into a name called df.\"], [\"len(df) == len(_B0())\", \"df should hold the whole file. Check the file name.\"], [\"_uses('head')\", \"End with df.head() to show the first rows.\"]], [[\"_uses('shape')\", \"Use df.shape\"], [\"_said(len(df)) and _said(df.shape[1])\", \"Show df.shape, the rows and the columns.\"]], [[\"_uses('columns')\", \"Use df.columns\"], [\"'member_id' in _out or (isinstance(_r, list) and 'member_id' in _r)\", \"Show df.columns.tolist()\"]], [[\"isinstance(_r, pd.Series) and _r.name == 'product'\", \"Show df[\\\"product\\\"], with the name in quotes inside square brackets.\"]], [[\"_same(_B0()['category'].value_counts())\", \"Show df[\\\"category\\\"].value_counts()\"]], [[\"_uses('nunique')\", \"Use .nunique()\"], [\"_said(_B0()['product'].nunique())\", \"Run nunique() on the product column.\"]], [[\"_uses('sum')\", \"Use .sum() on the revenue column.\"], [\"_said(round(_B0()['revenue'].sum(), 2), 0.01)\", \"Sum the revenue column, then round(..., 2).\"]], [[\"_has('is_tacoma') and isinstance(is_tacoma, pd.Series) and is_tacoma.dtype == bool\", \"is_tacoma = df[\\\"store\\\"] == \\\"Tacoma\\\"  (two equals signs)\"], [\"_said(int((_B0()['store'] == 'Tacoma').sum()))\", \"Now show is_tacoma.sum()\"]], [[\"_has('tacoma') and isinstance(tacoma, pd.DataFrame)\", \"tacoma = df[df[\\\"store\\\"] == \\\"Tacoma\\\"]\"], [\"len(tacoma) == int((_B0()['store'] == 'Tacoma').sum()) and set(tacoma['store']) == {'Tacoma'}\", \"tacoma should hold every Tacoma row and nothing else.\"], [\"_said(len(tacoma))\", \"Show len(tacoma)\"]], [[\"_has('big') and len(big) == int((_B0()['quantity'] >= 3).sum())\", \"big = df[df[\\\"quantity\\\"] >= 3]\"], [\"_said(len(big))\", \"Show len(big)\"]], [[\"_uses('&')\", \"Join the two conditions with &\"], [\"_has('boise2') and len(boise2) == int(((_B0()['store'] == 'Boise') & (_B0()['quantity'] >= 2)).sum())\", \"Both conditions: store is \\\"Boise\\\" and quantity >= 2, each in its own brackets.\"], [\"_said(len(boise2))\", \"Show len(boise2)\"]], [[\"_has('wet_cold') and len(wet_cold) == int(_B0()['category'].isin(['Snow', 'Water']).sum())\", \"Keep rows where category is Snow or Water. Spelling and capitals matter.\"], [\"_said(len(wet_cold))\", \"Show len(wet_cold)\"]], [[\"isinstance(_r, pd.DataFrame) and len(_r) == 5\", \"End with .head(5), so five rows show.\"], [\"_like(list(_r['revenue']), list(_B0()['revenue'].sort_values(ascending=False).head(5)))\", \"Sort by revenue, biggest first: sort_values(\\\"revenue\\\", ascending=False)\"]], [[\"isinstance(_r, pd.DataFrame) and list(_r.columns) == ['product', 'revenue']\", \"Keep only product and revenue, in that order: [[\\\"product\\\", \\\"revenue\\\"]]\"], [\"len(_r) == 5 and _like(list(_r['revenue']), list(_B0()['revenue'].sort_values(ascending=False).head(5)))\", \"Start from the last step's sorted top five.\"]], [[\"_uses('groupby')\", \"Use df.groupby(\\\"store\\\")\"], [\"_same(_B0().groupby('store')['revenue'].sum())\", \"df.groupby(\\\"store\\\")[\\\"revenue\\\"].sum()\"]], [[\"_same(_B0().groupby('store')['revenue'].sum().sort_values(ascending=False))\", \"Add .sort_values(ascending=False) to the end of the last step.\"]], [[\"_same(_B0().groupby('store')['revenue'].mean().sort_values())\", \"Use mean() and sort_values() with no ascending=False, so the smallest is first.\"]], [[\"_same(_B0().groupby('region').size())\", \"df.groupby(\\\"region\\\").size()\"]], [[\"_same(_B0().groupby('category')['revenue'].agg(['sum', 'mean', 'count']))\", \"agg([\\\"sum\\\", \\\"mean\\\", \\\"count\\\"]) on revenue, grouped by category.\"]], [[\"str(df['sale_date'].dtype).startswith('datetime64')\", \"df[\\\"sale_date\\\"] = pd.to_datetime(df[\\\"sale_date\\\"])\"], [\"'datetime64' in _out or 'datetime64' in str(_r)\", \"Show df[\\\"sale_date\\\"].dtype on the last line.\"]], [[\"'month' in df.columns and _like(list(df['month']), list(_B()['month']))\", \"df[\\\"month\\\"] = df[\\\"sale_date\\\"].dt.month\"], [\"_same(_B().groupby('month').size())\", \"Then group by month and count rows with size().\"]], [[\"'weekday' in df.columns and _like(list(df['weekday']), list(_B()['weekday']))\", \"df[\\\"weekday\\\"] = df[\\\"sale_date\\\"].dt.day_name()\"], [\"_same(_B()['weekday'].value_counts()) or _same(_B().groupby('weekday').size())\", \"Count with value_counts() or groupby(\\\"weekday\\\").size()\"]], [[\"'margin_pct' in df.columns and _like(list(df['margin_pct']), list(_B()['margin_pct']))\", \"df[\\\"margin_pct\\\"] = df[\\\"gross_margin\\\"] / df[\\\"revenue\\\"] * 100\"], [\"_uses('describe')\", \"Show df[\\\"margin_pct\\\"].describe()\"]], [[\"_has('thin') and len(thin) == int((_B()['margin_pct'] < 50).sum())\", \"thin = df[df[\\\"margin_pct\\\"] < 50]\"], [\"_said(len(thin))\", \"Show len(thin)\"]], [[\"'is_weekend' in df.columns and _like(list(df['is_weekend']), list(_B()['is_weekend']))\", \"df[\\\"is_weekend\\\"] = df[\\\"sale_date\\\"].dt.dayofweek >= 5\"], [\"_same(_B().groupby('is_weekend')['revenue'].mean())\", \"df.groupby(\\\"is_weekend\\\")[\\\"revenue\\\"].mean()\"]], [[\"_has('grid') and isinstance(grid, pd.DataFrame)\", \"Store the pivot table in a name called grid.\"], [\"_like(grid, _B().pivot_table(index='store', columns='category', values='revenue', aggfunc='sum'))\", \"index=\\\"store\\\", columns=\\\"category\\\", values=\\\"revenue\\\", aggfunc=\\\"sum\\\"\"], [\"_uses('round')\", \"Show grid.round(0)\"]], [[\"_uses('loc')\", \"Use grid.loc[...]\"], [\"_said(float(_B().pivot_table(index='store', columns='category', values='revenue', aggfunc='sum').loc['Bellingham', 'Snow']), 0.01)\", \"grid.loc[\\\"Bellingham\\\", \\\"Snow\\\"]\"]], [[\"_has('members') and isinstance(members, pd.DataFrame)\", \"Store the result in a name called members.\"], [\"list(members.columns) == ['member_id', 'member_type'] and len(members) == len(_M())\", \"SELECT member_id, member_type FROM members\"], [\"isinstance(_r, pd.DataFrame)\", \"End with members.head()\"]], [[\"_has('joined') and 'member_type' in joined.columns\", \"joined = df.dropna(subset=[\\\"member_id\\\"]).merge(members, on=\\\"member_id\\\")\"], [\"len(joined) == len(_J())\", \"Drop the rows with no member_id first, then merge on member_id.\"], [\"_said(len(joined))\", \"Show len(joined)\"]], [[\"_has('per_member') and _like(per_member, _J().groupby(['member_type', 'member_id'])['revenue'].sum())\", \"per_member = joined.groupby([\\\"member_type\\\", \\\"member_id\\\"])[\\\"revenue\\\"].sum()\"], [\"_same(_J().groupby(['member_type', 'member_id'])['revenue'].sum().groupby('member_type').mean())\", \"Then per_member.groupby(\\\"member_type\\\").mean()\"]], [[\"_has('monthly') and _like(monthly, _B().groupby('month')['revenue'].sum())\", \"monthly = df.groupby(\\\"month\\\")[\\\"revenue\\\"].sum()\"], [\"_hasfig()\", \"Draw it: monthly.plot(kind=\\\"line\\\", marker=\\\"o\\\")\"], [\"_uses('ylim')\", \"Add plt.ylim(bottom=0) before plt.show()\"]], [[\"_hasfig()\", \"Draw a chart with .plot(kind=\\\"barh\\\") and plt.show()\"], [\"_uses('barh')\", \"Use kind=\\\"barh\\\"\"], [\"_uses('sort_values')\", \"Sort the totals before you plot them.\"]], [[\"_uses('idxmin')\", \"Use monthly.idxmin()\"], [\"_said(int(_B().groupby('month')['revenue'].sum().idxmin()))\", \"monthly.idxmin()\"]], [[\"_has('winner') and str(winner) == _G()[0]\", \"winner is not the right store yet. Check which half each month falls in, and subtract H1 from H2.\"], [\"_has('growth') and _num(growth, _G()[1], 1)\", \"winner is right. growth should be that store's second-half revenue minus its first-half revenue.\"]]]");py.runPython("_CHK=json.loads(_CHK_JSON)");
+        res(py);
+      }).catch(rej);
+    };
+    s.onerror=function(){rej(new Error('Could not download Python. Check your connection and reload the page.'))};
+    document.head.appendChild(s);
+  });
+  booting.catch(function(){booting=null;});
+  return booting;
+}
+var FIGS="import sys\n_figs=[]\nif 'matplotlib.pyplot' in sys.modules:\n    import matplotlib.pyplot as _plt, io as _io, base64 as _b64\n    for _n in _plt.get_fignums():\n        _buf=_io.BytesIO(); _plt.figure(_n).savefig(_buf,format='png',dpi=100,bbox_inches='tight'); _figs.append(_b64.b64encode(_buf.getvalue()).decode())\n    _plt.close('all')\n_figs";
+function esc(t){return String(t).replace(/[&<>]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;'}[c]})}
+function friendly(msg){
+  var lines=String(msg).trim().split('\n'),last=lines[lines.length-1];
+  var tip='';
+  if(/NameError/.test(last))tip='A name is not defined yet. Run the cells above this one first, in order, or check the spelling.';
+  else if(/KeyError/.test(last))tip='That column name does not exist. Column names are case sensitive; print(df.columns.tolist()) shows them.';
+  else if(/SyntaxError|IndentationError/.test(last))tip='Python could not read the code. Check quotes, brackets, colons, and indentation.';
+  else if(/TypeError/.test(last))tip='An operation got the wrong kind of value, often text where a number was expected.';
+  return '<span class="err">'+esc(last)+'</span>'+(tip?'\n'+esc(tip):'');
+}
+function run(cell){
+  var ta=cell.querySelector('textarea'),out=cell.querySelector('.pyout'),btn=cell.querySelector('button'),st=cell.querySelector('.pybar span');
+  btn.disabled=true;out.innerHTML='';
+  var say=function(m){st.textContent=m};
+  boot(say).then(function(p){
+    say('Running…');
+    var buf='';
+    p.setStdout({batched:function(t){buf+=t+'\n'}});
+    p.setStderr({batched:function(t){if(!/^Matplotlib is building|UserWarning|warnings\.warn/.test(t))buf+=t+'\n'}});
+    var code=ta.value;
+    return p.loadPackagesFromImports(code).then(function(){return p.runPythonAsync(code)}).then(function(r){
+      var html=esc(buf);
+      if(r!==undefined&&r!==null){var t=(r&&r.toString)?r.toString():String(r);html+=esc(t);if(r.destroy)r.destroy();}
+      var figs=p.runPython(FIGS);var arr=figs.toJs();figs.destroy();
+      arr.forEach(function(b){html+='<img alt="Chart produced by the code above" src="data:image/png;base64,'+b+'">'});
+      out.innerHTML=html||'<span style="color:#9aa">(ran with no output)</span>';say('Done.');
+    }).catch(function(e){out.innerHTML=esc(buf)+friendly(e.message);say('Error. Read the last line.');});
+  }).catch(function(e){out.innerHTML='<span class="err">'+esc(e.message)+'</span>';say('');})
+  .then(function(){btn.disabled=false;});
+}
+[].forEach.call(document.querySelectorAll('.pycell:not(.st-ed)'),function(cell,i){
+  var ta=cell.querySelector('textarea');
+  ta.setAttribute('spellcheck','false');ta.setAttribute('autocapitalize','off');ta.setAttribute('autocomplete','off');
+  ta.rows=Math.max(2,ta.value.split('\n').length+1);
+  var bar=document.createElement('div');bar.className='pybar';
+  bar.innerHTML='<button type="button">Run</button><span aria-live="polite"></span>';
+  var out=document.createElement('pre');out.className='pyout';out.tabIndex=0;out.setAttribute('aria-label','Output');
+  cell.appendChild(bar);cell.appendChild(out);
+  bar.querySelector('button').addEventListener('click',function(){run(cell)});
+  ta.addEventListener('keydown',function(e){
+    if(e.key==='Enter'&&e.shiftKey){e.preventDefault();run(cell);}
+  });
+});
+
+
+var HELPERS="import ast as _ast, io as _io, contextlib as _ctx, json, re as _re, sys as _sys, traceback as _tb\nimport numpy as _np\nimport pandas as pd\n_out = ''; _r = None; _src = ''; _CHK = []\n\ndef _runsrc(src):\n    tree = _ast.parse(src)\n    last = None\n    if tree.body and isinstance(tree.body[-1], _ast.Expr):\n        last = _ast.Expression(tree.body.pop().value)\n    exec(compile(tree, '<your code>', 'exec'), globals())\n    if last is not None:\n        return eval(compile(last, '<your code>', 'eval'), globals())\n    return None\n\ndef _silent(src):\n    buf = _io.StringIO()\n    try:\n        with _ctx.redirect_stdout(buf):\n            _runsrc(src)\n    except Exception:\n        pass\n    if 'matplotlib.pyplot' in _sys.modules:\n        _sys.modules['matplotlib.pyplot'].close('all')\n\ndef _show(r):\n    if r is None: return ''\n    m = type(r).__module__ or ''\n    if m.startswith('matplotlib'): return ''\n    if isinstance(r, (_np.generic, int, float, str, bool)): return str(r)\n    return repr(r)\n\ndef _step(src, i):\n    global _out, _r, _src\n    _src = src; _r = None; err = None\n    buf = _io.StringIO()\n    try:\n        with _ctx.redirect_stdout(buf):\n            _r = _runsrc(src)\n    except Exception as e:\n        err = ''.join(_tb.format_exception_only(type(e), e)).strip().splitlines()[-1]\n    _out = buf.getvalue()\n    shown = _out + _show(_r)\n    ok = False; msg = None\n    if err is None:\n        ok = True\n        for expr, m in _CHK[i]:\n            try:\n                v = eval(expr, globals())\n            except Exception:\n                v = False\n            if not v:\n                ok = False; msg = m; break\n    return json.dumps({'out': shown, 'err': err, 'ok': ok, 'msg': msg})\n\ndef _has(n): return n in globals()\ndef _uses(*w): return all(x in _src for x in w)\ndef _num(a, b, tol=1e-6):\n    try: return abs(float(a) - float(b)) <= tol\n    except Exception: return False\ndef _nums(text=None):\n    t = _out if text is None else text\n    return [float(x) for x in _re.findall(r'-?\\d+(?:\\.\\d+)?(?:e[-+]?\\d+)?', t)]\ndef _said(x, tol=1e-6):\n    shown = _out + _show(_r)\n    if isinstance(x, str): return x in shown\n    return any(abs(n - float(x)) <= max(tol, 1e-9) for n in _nums(shown))\ndef _eq1(x, y, tol):\n    try:\n        if pd.isna(x) and pd.isna(y): return True\n    except Exception: pass\n    if isinstance(x, (bool, _np.bool_)) or isinstance(y, (bool, _np.bool_)): return bool(x) == bool(y)\n    try: return abs(float(x) - float(y)) <= tol\n    except Exception: return str(x) == str(y)\ndef _like(a, b, tol=0.01):\n    try:\n        if isinstance(b, (pd.Series, pd.DataFrame)):\n            if not isinstance(a, type(b)): return False\n            if isinstance(b, pd.DataFrame) and [str(c) for c in a.columns] != [str(c) for c in b.columns]: return False\n            if [str(k) for k in a.index] != [str(k) for k in b.index]: return False\n            av = a.to_numpy().ravel(); bv = b.to_numpy().ravel()\n            return len(av) == len(bv) and all(_eq1(x, y, tol) for x, y in zip(av, bv))\n        if isinstance(b, (list, tuple)):\n            a = list(a)\n            return len(a) == len(b) and all(_eq1(x, y, tol) for x, y in zip(a, b))\n        return _eq1(a, b, tol)\n    except Exception:\n        return False\ndef _same(x, tol=0.01):\n    if _like(_r, x, tol): return True\n    try: return str(x) in _out\n    except Exception: return False\ndef _hasfig():\n    if 'matplotlib.pyplot' not in _sys.modules: return False\n    return len(_sys.modules['matplotlib.pyplot'].get_fignums()) > 0\n\n_cache = {}\ndef _B0():\n    if 'b0' not in _cache: _cache['b0'] = pd.read_csv('cascadia-sales-2025.csv')\n    return _cache['b0'].copy()\ndef _B():\n    if 'b' not in _cache:\n        b = _B0(); b['sale_date'] = pd.to_datetime(b['sale_date'])\n        b['month'] = b['sale_date'].dt.month; b['weekday'] = b['sale_date'].dt.day_name()\n        b['margin_pct'] = b['gross_margin'] / b['revenue'] * 100\n        b['is_weekend'] = b['sale_date'].dt.dayofweek >= 5\n        _cache['b'] = b\n    return _cache['b'].copy()\ndef _M():\n    if 'm' not in _cache:\n        import sqlite3 as _sq\n        c = _sq.connect('cascadia.db'); _cache['m'] = pd.read_sql('SELECT member_id, member_type FROM members', c); c.close()\n    return _cache['m'].copy()\ndef _J():\n    return _B().dropna(subset=['member_id']).merge(_M(), on='member_id')\ndef _G():\n    b = _B(); b['_h'] = _np.where(b['month'] <= 6, 'H1', 'H2')\n    t = b.pivot_table(index='store', columns='_h', values='revenue', aggfunc='sum')\n    g = t['H2'] - t['H1']\n    return (str(g.idxmax()), float(g.max()))\n";
+var ran=new Set();
+function silent(p,j){var src=STEPS[j].sol;return p.loadPackagesFromImports(src).then(function(){p.globals.set('_ssrc',src);p.runPython('_silent(_ssrc)');ran.add(j);});}
+window.STEPRUN=function(i,code,say){
+  return boot(say).then(function(p){
+    var chain=Promise.resolve();
+    for(var j=0;j<i;j++){(function(j){if(STEPS[j].state&&!ran.has(j))chain=chain.then(function(){say('Setting up earlier steps…');return silent(p,j)})})(j);}
+    return chain.then(function(){say('Running…');return p.loadPackagesFromImports(code)}).then(function(){
+      p.globals.set('_src_in',code);p.globals.set('_i_in',i);
+      var r=JSON.parse(p.runPython('_step(_src_in,_i_in)'));
+      var html=esc(r.out);
+      if(r.err)html+=friendly(r.err);
+      var figs=p.runPython(FIGS);var arr=figs.toJs();figs.destroy();
+      arr.forEach(function(b){html+='<img alt="Chart produced by your code" src="data:image/png;base64,'+b+'">'});
+      if(r.ok&&STEPS[i].state){ran.add(i);}
+      if(!r.err&&STEPS[i].state){for(var k=i+1;k<STEPS.length;k++)ran.delete(k);ran.add(i);}
+      return {html:html,ok:r.ok,msg:r.msg,err:r.err};
+    });
+  });
+};
+
+})();
+(function(){
+var box=document.getElementById('pysbx');if(!box)return;
+var hide=document.getElementById('pysbx-hide'),dock=document.getElementById('pysbx-dock'),spot=document.querySelector('.pysbx-spot');
+hide.addEventListener('click',function(){var c=box.classList.toggle('collapsed');hide.textContent=c?'Show':'Hide';hide.setAttribute('aria-expanded',c?'false':'true');});
+dock.addEventListener('click',function(){var d=box.classList.toggle('docked');dock.textContent=d?'Undock':'Dock';dock.setAttribute('aria-pressed',d?'true':'false');spot.hidden=!d;if(!d)box.scrollIntoView({block:'nearest'});});
+})();
+
+</script>
+
+
+
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script>
+const LAB="PYBC", SKEY="mis320_PYBC2", LESSONS=[{"id": "l1", "t": "Python basics"}, {"id": "l2", "t": "Loading data"}, {"id": "l3", "t": "Filtering"}, {"id": "l4", "t": "Grouping"}, {"id": "l5", "t": "Dates and new columns"}, {"id": "l6", "t": "Pivots and joins"}, {"id": "l7", "t": "Charts"}, {"id": "l8", "t": "Capstone"}], STEPS=[{"l": "l1", "t": "Your first line of code", "learn": "<p><code class=\"inline\">print()</code> shows whatever you put inside the brackets. Text goes in quotes, so Python knows it is text and not a name. Press <strong>Run and check</strong> (or Shift and Enter) to run your code.</p>", "task": "Print the text <code class=\"inline\">Hello, Cascadia!</code> exactly, with the comma and the exclamation mark.", "code": "# Write your code below\n", "hint": "Put the text in quotes inside print: <code class=\"inline\">print(\"...\")</code>", "sol": "print(\"Hello, Cascadia!\")", "state": false}, {"l": "l1", "t": "Names hold values", "learn": "<p>A name on the left of <code class=\"inline\">=</code> stores the value on the right. After that, the name stands for the value. Numbers do not go in quotes.</p><pre class=\"bc\">items = 3\nprint(items)</pre>", "task": "Make a name called <code class=\"inline\">price</code> that holds <code class=\"inline\">289</code>. Then print it.", "code": "# Write your code below\n", "hint": "Two lines: one that stores the value with =, and one that prints the name.", "sol": "price = 289\nprint(price)", "state": false}, {"l": "l1", "t": "Math with names", "learn": "<p>Python does arithmetic with <code class=\"inline\">+ - * /</code>. You can do math on names, and store the answer in a new name. <code class=\"inline\">round(x, 2)</code> rounds to two decimal places.</p>", "task": "A $289 jacket is 20% off. Store <code class=\"inline\">0.20</code> in <code class=\"inline\">discount</code>, then make <code class=\"inline\">sale_price</code> equal to <code class=\"inline\">price * (1 - discount)</code>. Print it rounded to 2 places.", "code": "price = 289\n# Write your code below\n", "hint": "The brackets matter: 1 - discount is done first, then multiplied by price.", "sol": "price = 289\ndiscount = 0.20\nsale_price = price * (1 - discount)\nprint(round(sale_price, 2))", "state": false}, {"l": "l1", "t": "Text with values in it", "learn": "<p>Put an <code class=\"inline\">f</code> before the quotes and you can drop names into text with curly brackets. This is how you write a readable result.</p><pre class=\"bc\">name = \"Ana\"\nprint(f\"Hi {name}\")</pre>", "task": "Make <code class=\"inline\">store</code> hold <code class=\"inline\">\"Tacoma\"</code> and <code class=\"inline\">items</code> hold <code class=\"inline\">3</code>. Use an f-string to print exactly <code class=\"inline\">Tacoma sold 3 items</code>.", "code": "# Write your code below\n", "hint": "print(f\"{store} sold {items} items\")", "sol": "store = \"Tacoma\"\nitems = 3\nprint(f\"{store} sold {items} items\")", "state": false}, {"l": "l1", "t": "Lists", "learn": "<p>A list holds several values in order, inside square brackets, separated by commas. <code class=\"inline\">len()</code> counts what is in it and <code class=\"inline\">sum()</code> adds it up.</p>", "task": "Make a list called <code class=\"inline\">sales</code> holding <code class=\"inline\">120, 89.5, 240, 64</code>. Print its length, then print its sum.", "code": "# Write your code below\n", "hint": "sales = [120, 89.5, 240, 64] on the first line.", "sol": "sales = [120, 89.5, 240, 64]\nprint(len(sales))\nprint(sum(sales))", "state": false}, {"l": "l1", "t": "Loops", "learn": "<p>A <code class=\"inline\">for</code> loop runs the indented lines once for each item in a list. The line ends with a colon. The indent is not decoration: the indented lines are the ones inside the loop.</p><pre class=\"bc\">for n in [1, 2, 3]:\n    print(n)</pre>", "task": "Loop over the <code class=\"inline\">stores</code> list and print each store.", "code": "stores = [\"Seattle Flagship\", \"Bellevue\", \"Tacoma\"]\n# Write your code below\n", "hint": "for s in stores:  then, indented four spaces on the next line, print(s)", "sol": "stores = [\"Seattle Flagship\", \"Bellevue\", \"Tacoma\"]\nfor s in stores:\n    print(s)", "state": false}, {"l": "l1", "t": "A loop that adds", "learn": "<p>Start a total at zero, then add each item to it inside the loop. This is what <code class=\"inline\">sum()</code> does for you, but the pattern works for anything you want to build up one item at a time.</p>", "task": "Use a loop to add up <code class=\"inline\">sales</code> into a name called <code class=\"inline\">total</code>. Print it after the loop, not inside it.", "code": "sales = [120, 89.5, 240, 64]\ntotal = 0\n# Write your code below\n", "hint": "for amount in sales:\n    total = total + amount\nprint(total)", "sol": "sales = [120, 89.5, 240, 64]\ntotal = 0\nfor amount in sales:\n    total = total + amount\nprint(total)", "state": false}, {"l": "l1", "t": "Decisions with if", "learn": "<p><code class=\"inline\">if</code> runs its indented lines only when the condition is true. <code class=\"inline\">&gt;</code> means greater than, <code class=\"inline\">&gt;=</code> greater than or equal, and <code class=\"inline\">==</code> (two equals signs) means equal to.</p>", "task": "Loop over <code class=\"inline\">sales</code> and print only the amounts over 100.", "code": "sales = [120, 89.5, 240, 64]\n# Write your code below\n", "hint": "Indent twice: the if is inside the for, and the print is inside the if.", "sol": "sales = [120, 89.5, 240, 64]\nfor amount in sales:\n    if amount > 100:\n        print(amount)", "state": false}, {"l": "l2", "t": "Load the data", "learn": "<p><strong>pandas</strong> is the Python library for tables. <code class=\"inline\">pd.read_csv</code> loads a CSV file into a <strong>DataFrame</strong>, a table with named columns, like a sheet in Excel. By habit it is called <code class=\"inline\">df</code>. When the last line of your code is a value, it shows without print. <code class=\"inline\">df.head()</code> shows the first five rows.</p><p>The first time, Python has to load pandas, which takes 10 to 30 seconds.</p>", "task": "Import pandas as <code class=\"inline\">pd</code>, load <code class=\"inline\">cascadia-sales-2025.csv</code> into <code class=\"inline\">df</code>, and show the first five rows.", "code": "import pandas as pd\n# Write your code below\n", "hint": "df = pd.read_csv(\"cascadia-sales-2025.csv\")", "sol": "import pandas as pd\ndf = pd.read_csv(\"cascadia-sales-2025.csv\")\ndf.head()", "state": true}, {"l": "l2", "t": "How big is it?", "learn": "<p><code class=\"inline\">df.shape</code> gives (rows, columns). There are no brackets after shape, because it is a fact about the table, not an action.</p>", "task": "Show the shape of <code class=\"inline\">df</code>.", "code": "# Write your code below\n", "hint": "Just df.shape on its own line.", "sol": "df.shape", "state": false}, {"l": "l2", "t": "What columns are there?", "learn": "<p><code class=\"inline\">df.columns.tolist()</code> lists the column names. You will need the exact spelling: column names are case sensitive.</p>", "task": "Show the column names as a list.", "code": "# Write your code below\n", "hint": "df.columns.tolist()", "sol": "df.columns.tolist()", "state": false}, {"l": "l2", "t": "One column", "learn": "<p>Square brackets with a column name in quotes pull out one column, called a <strong>Series</strong>.</p><pre class=\"bc\">df[\"store\"]</pre>", "task": "Show the <code class=\"inline\">product</code> column.", "code": "# Write your code below\n", "hint": "df[\"product\"]", "sol": "df[\"product\"]", "state": false}, {"l": "l2", "t": "Count each value", "learn": "<p><code class=\"inline\">.value_counts()</code> counts how many rows have each value, biggest first. It is often the first thing an analyst runs on a new column.</p>", "task": "Count the sales in each <code class=\"inline\">category</code>.", "code": "# Write your code below\n", "hint": "Add .value_counts() to the end of df[\"category\"]", "sol": "df[\"category\"].value_counts()", "state": false}, {"l": "l2", "t": "Count different values", "learn": "<p><code class=\"inline\">.nunique()</code> counts how many <em>different</em> values a column has, the same idea as COUNT(DISTINCT ...) in SQL.</p>", "task": "How many different products does Cascadia sell? Show the number.", "code": "# Write your code below\n", "hint": "df[\"product\"].nunique()", "sol": "df[\"product\"].nunique()", "state": false}, {"l": "l2", "t": "Add up a column", "learn": "<p>A number column has math built in: <code class=\"inline\">.sum()</code>, <code class=\"inline\">.mean()</code>, <code class=\"inline\">.max()</code>, <code class=\"inline\">.min()</code>.</p>", "task": "Show Cascadia's total revenue for 2025, rounded to 2 decimal places.", "code": "# Write your code below\n", "hint": "round(df[\"revenue\"].sum(), 2)", "sol": "round(df[\"revenue\"].sum(), 2)", "state": false}, {"l": "l3", "t": "A true or false column", "learn": "<p>Compare a column with a value and you get a column of True and False, one per row. <code class=\"inline\">.sum()</code> on it counts the Trues, because Python counts True as 1.</p>", "task": "Make <code class=\"inline\">is_tacoma</code> equal to <code class=\"inline\">df[\"store\"] == \"Tacoma\"</code>. Then show how many sales were in Tacoma by summing it.", "code": "# Write your code below\n", "hint": "Two equals signs compare. One equals sign stores.", "sol": "is_tacoma = df[\"store\"] == \"Tacoma\"\nis_tacoma.sum()", "state": false}, {"l": "l3", "t": "Keep the rows you want", "learn": "<p>Put a True and False column inside <code class=\"inline\">df[ ]</code> and pandas keeps only the True rows. This is a filter, like WHERE in SQL.</p><pre class=\"bc\">seattle = df[df[\"store\"] == \"Seattle Flagship\"]</pre>", "task": "Make <code class=\"inline\">tacoma</code> hold only the Tacoma sales. Show <code class=\"inline\">len(tacoma)</code>.", "code": "# Write your code below\n", "hint": "The condition goes inside df[ ], so the line has df twice.", "sol": "tacoma = df[df[\"store\"] == \"Tacoma\"]\nlen(tacoma)", "state": false}, {"l": "l3", "t": "Filter on a number", "learn": "<p>Number columns use <code class=\"inline\">&gt;</code>, <code class=\"inline\">&gt;=</code>, <code class=\"inline\">&lt;</code>, and <code class=\"inline\">&lt;=</code>, with no quotes around the number.</p>", "task": "Make <code class=\"inline\">big</code> hold the sales with a quantity of 3 or more. Show how many there are.", "code": "# Write your code below\n", "hint": "3 or more is >= 3", "sol": "big = df[df[\"quantity\"] >= 3]\nlen(big)", "state": false}, {"l": "l3", "t": "Two conditions at once", "learn": "<p>Join conditions with <code class=\"inline\">&amp;</code> for and. Each condition needs its own brackets, or Python reads them in the wrong order.</p><pre class=\"bc\">df[(df[\"store\"] == \"Tacoma\") &amp; (df[\"quantity\"] &gt;= 3)]</pre>", "task": "Make <code class=\"inline\">boise2</code> hold the Boise sales with a quantity of 2 or more. Show how many there are.", "code": "# Write your code below\n", "hint": "boise2 = df[(df[\"store\"] == \"Boise\") & (df[\"quantity\"] >= 2)]", "sol": "boise2 = df[(df[\"store\"] == \"Boise\") & (df[\"quantity\"] >= 2)]\nlen(boise2)", "state": false}, {"l": "l3", "t": "One of several values", "learn": "<p><code class=\"inline\">|</code> means or. When you want rows that match any value in a list, <code class=\"inline\">.isin()</code> is shorter.</p><pre class=\"bc\">df[df[\"store\"].isin([\"Tacoma\", \"Boise\"])]</pre>", "task": "Make <code class=\"inline\">wet_cold</code> hold the sales in the Snow or Water categories. Show how many there are.", "code": "# Write your code below\n", "hint": "wet_cold = df[df[\"category\"].isin([\"Snow\", \"Water\"])]", "sol": "wet_cold = df[df[\"category\"].isin([\"Snow\", \"Water\"])]\nlen(wet_cold)", "state": false}, {"l": "l3", "t": "Sort", "learn": "<p><code class=\"inline\">.sort_values(\"column\")</code> sorts smallest first. Add <code class=\"inline\">ascending=False</code> for biggest first. <code class=\"inline\">.head(5)</code> keeps the top five.</p>", "task": "Show the five biggest sales by revenue.", "code": "# Write your code below\n", "hint": "df.sort_values(\"revenue\", ascending=False).head(5)", "sol": "df.sort_values(\"revenue\", ascending=False).head(5)", "state": false}, {"l": "l3", "t": "Keep only some columns", "learn": "<p>A list of names inside the brackets keeps just those columns. Note the two pairs of square brackets: the outer pair selects, the inner pair is the list.</p><pre class=\"bc\">df[[\"store\", \"revenue\"]]</pre>", "task": "Show the product and revenue of the five biggest sales, and no other columns.", "code": "# Write your code below\n", "hint": "Add [[\"product\", \"revenue\"]] to the end of the last step's line.", "sol": "df.sort_values(\"revenue\", ascending=False).head(5)[[\"product\", \"revenue\"]]", "state": false}, {"l": "l4", "t": "Total by group", "learn": "<p><code class=\"inline\">groupby</code> splits the table into groups, does a calculation in each one, and puts the answers together. It is GROUP BY in SQL and a pivot table in Excel, in one line. Read it as: group by store, take revenue, add it up.</p>", "task": "Show total revenue for each store.", "code": "# Write your code below\n", "hint": "df.groupby(\"store\")[\"revenue\"].sum()", "sol": "df.groupby(\"store\")[\"revenue\"].sum()", "state": false}, {"l": "l4", "t": "Sort the groups", "learn": "<p>The answer of a groupby is a Series, so you can sort it. You can chain one step after another with dots.</p>", "task": "Show total revenue by store, biggest first.", "code": "# Write your code below\n", "hint": "df.groupby(\"store\")[\"revenue\"].sum().sort_values(ascending=False)", "sol": "df.groupby(\"store\")[\"revenue\"].sum().sort_values(ascending=False)", "state": false}, {"l": "l4", "t": "Average, not total", "learn": "<p>Change <code class=\"inline\">sum()</code> to <code class=\"inline\">mean()</code> and you get the average sale at each store. That is a different question: a store can have the most revenue because it has the most sales, not because each sale is bigger.</p>", "task": "Show average revenue per sale by store, smallest first. Which store is at the top?", "code": "# Write your code below\n", "hint": "df.groupby(\"store\")[\"revenue\"].mean().sort_values()", "sol": "df.groupby(\"store\")[\"revenue\"].mean().sort_values()", "state": false}, {"l": "l4", "t": "Count rows by group", "learn": "<p><code class=\"inline\">.size()</code> counts the rows in each group. You do not pick a column first, because it counts rows, not values.</p>", "task": "Show the number of sales in each region.", "code": "# Write your code below\n", "hint": "df.groupby(\"region\").size()", "sol": "df.groupby(\"region\").size()", "state": false}, {"l": "l4", "t": "Several answers at once", "learn": "<p><code class=\"inline\">.agg()</code> runs several calculations on each group and gives back a table, one column per calculation.</p><pre class=\"bc\">df.groupby(\"store\")[\"quantity\"].agg([\"sum\", \"max\"])</pre>", "task": "For each category, show the sum, mean, and count of revenue, in that order.", "code": "# Write your code below\n", "hint": "df.groupby(\"category\")[\"revenue\"].agg([\"sum\", \"mean\", \"count\"])", "sol": "df.groupby(\"category\")[\"revenue\"].agg([\"sum\", \"mean\", \"count\"])", "state": false}, {"l": "l5", "t": "Text into dates", "learn": "<p>The CSV stores dates as text, so Python cannot tell January from June. <code class=\"inline\">pd.to_datetime</code> turns the column into real dates. Assigning back to <code class=\"inline\">df[\"sale_date\"]</code> replaces the old column.</p>", "task": "Turn <code class=\"inline\">sale_date</code> into dates. Then show <code class=\"inline\">df[\"sale_date\"].dtype</code> to check.", "code": "# Write your code below\n", "hint": "df[\"sale_date\"] = pd.to_datetime(df[\"sale_date\"])", "sol": "df[\"sale_date\"] = pd.to_datetime(df[\"sale_date\"])\ndf[\"sale_date\"].dtype", "state": true}, {"l": "l5", "t": "A new column from a date", "learn": "<p>You make a new column by assigning to a name that does not exist yet. On a date column, <code class=\"inline\">.dt</code> pulls out pieces: <code class=\"inline\">.dt.month</code>, <code class=\"inline\">.dt.year</code>, <code class=\"inline\">.dt.day_name()</code>.</p>", "task": "Make a <code class=\"inline\">month</code> column from <code class=\"inline\">sale_date</code>. Then show the number of sales in each month.", "code": "# Write your code below\n", "hint": "df[\"month\"] = df[\"sale_date\"].dt.month\nthen df.groupby(\"month\").size()", "sol": "df[\"month\"] = df[\"sale_date\"].dt.month\ndf.groupby(\"month\").size()", "state": true}, {"l": "l5", "t": "Days of the week", "learn": "<p><code class=\"inline\">.dt.day_name()</code> gives the name of the day. It has brackets because it builds new text, where <code class=\"inline\">.dt.month</code> just reads a number.</p>", "task": "Make a <code class=\"inline\">weekday</code> column with the day names, then count the sales on each day.", "code": "# Write your code below\n", "hint": "df[\"weekday\"] = df[\"sale_date\"].dt.day_name()\ndf[\"weekday\"].value_counts()", "sol": "df[\"weekday\"] = df[\"sale_date\"].dt.day_name()\ndf[\"weekday\"].value_counts()", "state": true}, {"l": "l5", "t": "A column from arithmetic", "learn": "<p>Math on two columns works row by row, the way you would fill a formula down in Excel.</p><pre class=\"bc\">df[\"unit_margin\"] = df[\"unit_price\"] - df[\"unit_cost\"]</pre>", "task": "Make <code class=\"inline\">margin_pct</code>: gross margin divided by revenue, times 100. Then show <code class=\"inline\">df[\"margin_pct\"].describe()</code>.", "code": "# Write your code below\n", "hint": "df[\"margin_pct\"] = df[\"gross_margin\"] / df[\"revenue\"] * 100", "sol": "df[\"margin_pct\"] = df[\"gross_margin\"] / df[\"revenue\"] * 100\ndf[\"margin_pct\"].describe()", "state": true}, {"l": "l5", "t": "Filter on a new column", "learn": "<p>A column you made works like any other. Filter on it the way you did in Lesson 3.</p>", "task": "Make <code class=\"inline\">thin</code> hold the sales with a <code class=\"inline\">margin_pct</code> below 50. Show how many there are.", "code": "# Write your code below\n", "hint": "thin = df[df[\"margin_pct\"] < 50]", "sol": "thin = df[df[\"margin_pct\"] < 50]\nlen(thin)", "state": false}, {"l": "l5", "t": "A column from a rule", "learn": "<p>A new column can be a condition. <code class=\"inline\">.dt.dayofweek</code> numbers the days from Monday (0) to Sunday (6), so 5 and 6 are the weekend.</p>", "task": "Make <code class=\"inline\">is_weekend</code> (True on Saturday and Sunday). Then show the average revenue per sale for weekends and weekdays.", "code": "# Write your code below\n", "hint": "df[\"is_weekend\"] = df[\"sale_date\"].dt.dayofweek >= 5", "sol": "df[\"is_weekend\"] = df[\"sale_date\"].dt.dayofweek >= 5\ndf.groupby(\"is_weekend\")[\"revenue\"].mean()", "state": true}, {"l": "l6", "t": "A pivot table", "learn": "<p><code class=\"inline\">pivot_table</code> builds the same grid as an Excel pivot table: one thing down the side (<code class=\"inline\">index</code>), one across the top (<code class=\"inline\">columns</code>), and a number in the middle.</p>", "task": "Make <code class=\"inline\">grid</code>: stores down the side, categories across the top, total revenue in the middle. Show it rounded to whole dollars.", "code": "grid = df.pivot_table(index=..., columns=..., values=..., aggfunc=...)\n", "hint": "Fill in each ... with a column name in quotes. aggfunc is \"sum\".", "sol": "grid = df.pivot_table(index=\"store\", columns=\"category\",\n                      values=\"revenue\", aggfunc=\"sum\")\ngrid.round(0)", "state": true}, {"l": "l6", "t": "Read one cell", "learn": "<p><code class=\"inline\">.loc[row, column]</code> reads one cell of a table by its labels.</p><pre class=\"bc\">grid.loc[\"Tacoma\", \"Water\"]</pre>", "task": "Show how much revenue Bellingham made from the Snow category.", "code": "# Write your code below\n", "hint": "Row first, then column, both in quotes.", "sol": "grid.loc[\"Bellingham\", \"Snow\"]", "state": false}, {"l": "l6", "t": "Data from a database", "learn": "<p>The CSV does not say what kind of membership each member has. That lives in the <code class=\"inline\">members</code> table of the database you queried in Lab 7. pandas can run SQL against it and hand back a DataFrame.</p>", "task": "Read <code class=\"inline\">member_id</code> and <code class=\"inline\">member_type</code> from the members table into <code class=\"inline\">members</code>. Show the first rows.", "code": "import sqlite3\ncon = sqlite3.connect(\"cascadia.db\")\nmembers = pd.read_sql(\"SELECT ... FROM ...\", con)\n", "hint": "SELECT member_id, member_type FROM members", "sol": "import sqlite3\ncon = sqlite3.connect(\"cascadia.db\")\nmembers = pd.read_sql(\"SELECT member_id, member_type FROM members\", con)\nmembers.head()", "state": true}, {"l": "l6", "t": "Join two tables", "learn": "<p><code class=\"inline\">.merge()</code> is a JOIN. It matches rows on a shared column. First drop the sales with no member, using <code class=\"inline\">.dropna(subset=[\"member_id\"])</code>, since they have nothing to match.</p>", "task": "Make <code class=\"inline\">joined</code>: the member sales merged with <code class=\"inline\">members</code> on <code class=\"inline\">member_id</code>. Show how many rows it has.", "code": "# Write your code below\n", "hint": "joined = df.dropna(subset=[\"member_id\"]).merge(members, on=\"member_id\")", "sol": "joined = df.dropna(subset=[\"member_id\"]).merge(members, on=\"member_id\")\nlen(joined)", "state": true}, {"l": "l6", "t": "Two groupbys in a row", "learn": "<p>What does the average member spend in a year, by membership type? It takes two steps. First add up each member's year, grouping by type and member. Then average those totals by type.</p>", "task": "Make <code class=\"inline\">per_member</code>, each member's total revenue grouped by <code class=\"inline\">member_type</code> and <code class=\"inline\">member_id</code>. Then show its average by <code class=\"inline\">member_type</code>.", "code": "# Write your code below\n", "hint": "groupby can take a list of columns: groupby([\"member_type\", \"member_id\"])", "sol": "per_member = joined.groupby([\"member_type\", \"member_id\"])[\"revenue\"].sum()\nper_member.groupby(\"member_type\").mean()", "state": false}, {"l": "l7", "t": "A line chart", "learn": "<p>pandas draws charts with a library called matplotlib. Any Series can draw itself with <code class=\"inline\">.plot()</code>. <code class=\"inline\">plt.ylim(bottom=0)</code> starts the axis at zero, so the dips look as big as they are and no bigger. The first chart takes a few seconds more.</p>", "task": "Make <code class=\"inline\">monthly</code>, total revenue by month. Draw it as a line chart with the axis starting at zero.", "code": "import matplotlib.pyplot as plt\n# Write your code below\n", "hint": "monthly.plot(kind=\"line\", marker=\"o\", title=\"Revenue by month, 2025\")\nplt.ylim(bottom=0)\nplt.show()", "sol": "import matplotlib.pyplot as plt\nmonthly = df.groupby(\"month\")[\"revenue\"].sum()\nmonthly.plot(kind=\"line\", marker=\"o\", title=\"Revenue by month, 2025\")\nplt.ylim(bottom=0)\nplt.show()", "state": true}, {"l": "l7", "t": "A bar chart", "learn": "<p>Categories, like stores, read best as bars. <code class=\"inline\">kind=\"barh\"</code> draws them sideways, which leaves room for long names. Sort first so the order means something.</p>", "task": "Draw total revenue by store as a sideways bar chart, sorted.", "code": "import matplotlib.pyplot as plt\n# Write your code below\n", "hint": "df.groupby(\"store\")[\"revenue\"].sum().sort_values().plot(kind=\"barh\")", "sol": "import matplotlib.pyplot as plt\ndf.groupby(\"store\")[\"revenue\"].sum().sort_values().plot(kind=\"barh\", title=\"Revenue by store, 2025\")\nplt.show()", "state": false}, {"l": "l7", "t": "Find the low point in code", "learn": "<p>A chart shows the shape. Code gives the exact answer. <code class=\"inline\">.idxmin()</code> gives the label of the smallest value and <code class=\"inline\">.idxmax()</code> the largest.</p>", "task": "Show which month had the lowest revenue.", "code": "# Write your code below\n", "hint": "monthly.idxmin()", "sol": "monthly.idxmin()", "state": false}, {"l": "l8", "t": "Answer the General Manager", "learn": "<div class=\"callout\"><strong>Email &middot; Monday, 9:05 AM</strong><p style=\"font-family:var(--sans);font-size:.9rem\"><strong>From:</strong> General Manager<br><br>\"The board wants to know which store has momentum. Compare each store's revenue in the first half of 2025 (January to June) with the second half (July to December). Which store grew the most, in dollars? I need the name and the number by Thursday.\"</p></div><p>You have every piece: a column that labels each sale as first half or second half, a pivot or groupby, and one more column for the difference. There is no solution button for this one.</p>", "task": "Store the name of the store that grew the most in <code class=\"inline\">winner</code>, and its growth in dollars in <code class=\"inline\">growth</code>.", "code": "# Write your code below\n", "hint": "One way: df[\"half\"] = df[\"month\"].apply(lambda m: \"H1\" if m &lt;= 6 else \"H2\"). Then pivot_table with index=\"store\", columns=\"half\", values=\"revenue\", aggfunc=\"sum\", add a column for H2 minus H1, and sort it. .idxmax() on that column gives the store.", "sol": null, "state": false}], EDLABEL="Python code";
+
+const CODEHEAD="# MIS 320 Python for Business", CMT="#", CODEFILE="PYTHONBOOTCAMP", CODEEXT=".py", CERTTITLE="Python for Business \u00B7 Analysis with pandas", MEMOTITLE="Memo to the General Manager";
+let passed=new Set(),codes={},tries={};
+function load(){try{const s=JSON.parse(localStorage.getItem(SKEY)||'null');if(!s)return null;
+ if(Array.isArray(s.passed))passed=new Set(s.passed.filter(i=>Number.isInteger(i)&&i>=0&&i<STEPS.length));
+ if(s.codes&&typeof s.codes==='object')codes=s.codes;return s}catch(e){return null}}
+function save(){try{const r=document.getElementById('refl'),n=document.getElementById('nm');
+ localStorage.setItem(SKEY,JSON.stringify({passed:[...passed],codes:codes,refl:r?r.value:'',nm:n?n.value:''}))}catch(e){}}
+function resetLab(){if(!confirm('Clear your saved progress and code for this bootcamp and start over?'))return;
+ try{localStorage.removeItem(SKEY)}catch(e){}location.reload();}
+function esc2(t){return String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+function unlocked(i){return i===0||passed.has(i-1)||passed.has(i)}
+function current(){for(let i=0;i<STEPS.length;i++)if(!passed.has(i))return i;return -1}
+function build(){
+ STEPS.forEach((s,i)=>{
+  const host=document.querySelector('#'+s.l+' .lsteps');
+  const d=document.createElement('div');d.className='st';d.id='st'+i;
+  d.innerHTML='<button type="button" class="sthead" aria-expanded="true" aria-controls="stb'+i+'"><span class="stn">Step '+(i+1)+' of '+STEPS.length+'</span><span class="stt">'+s.t+'</span><span class="stok">&#10003; Passed</span></button>'
+  +'<div class="stbody" id="stb'+i+'"><div class="learn">'+s.learn+'</div>'
+  +'<div class="task"><strong>Your task</strong><p>'+s.task+'</p></div>'
+  +'<div class="pycell st-ed"><textarea aria-label="'+EDLABEL+', step '+(i+1)+'" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off"></textarea>'
+  +'<div class="pybar"><button type="button" class="go">Run and check</button><button type="button" class="hb">Hint</button><span class="stat" aria-live="polite"></span></div><pre class="pyout" tabindex="0" aria-label="Output, step '+(i+1)+'"></pre></div>'
+  +'<p class="fb" role="status"></p><div class="hint">'+s.hint+'</div>'
+  +(s.sol?'<div class="solbox" hidden><p style="margin:.2rem 0 .4rem">One solution. Read it, then type or copy it in and run it yourself.</p><pre class="bc" tabindex="0"></pre><button type="button" class="cp">Copy into the editor</button></div>':'')
+  +'<button type="button" class="nextb" hidden>Next step &#8595;</button></div>';
+  host.appendChild(d);
+  const ta=d.querySelector('textarea');ta.value=(codes[i]!=null?codes[i]:s.code);fit(ta);
+  if(s.sol)d.querySelector('.solbox pre').textContent=s.sol;
+  d.querySelector('.sthead').addEventListener('click',()=>toggle(i));
+  d.querySelector('.go').addEventListener('click',()=>go(i));
+  d.querySelector('.hb').addEventListener('click',()=>{d.querySelector('.hint').classList.toggle('show')});
+  if(s.sol)d.querySelector('.cp').addEventListener('click',()=>{ta.value=s.sol;fit(ta);codes[i]=ta.value;save();ta.focus()});
+  d.querySelector('.nextb').addEventListener('click',()=>next(i));
+  let tm;ta.addEventListener('input',()=>{fit(ta);clearTimeout(tm);tm=setTimeout(()=>{codes[i]=ta.value;save()},400)});
+  let escd=false;
+  ta.addEventListener('keydown',e=>{
+   if(e.key==='Escape'){escd=true;return}
+   if(e.key==='Enter'&&e.shiftKey){e.preventDefault();go(i);return}
+   if(e.key==='Tab'&&!e.shiftKey&&!escd){e.preventDefault();const a=ta.selectionStart,b=ta.selectionEnd;ta.value=ta.value.slice(0,a)+'    '+ta.value.slice(b);ta.selectionStart=ta.selectionEnd=a+4;ta.dispatchEvent(new Event('input'))}
+   escd=false;});
+ });
+ const lm=document.getElementById('lmap');
+ LESSONS.forEach((l,k)=>{const li=document.createElement('li');li.innerHTML='<a href="#'+l.id+'" id="lm'+k+'"></a>';lm.appendChild(li)});
+}
+function fit(ta){ta.rows=Math.max(3,ta.value.split('\n').length+1)}
+function toggle(i){const d=document.getElementById('st'+i),c=d.classList.toggle('closed');d.querySelector('.sthead').setAttribute('aria-expanded',c?'false':'true')}
+function setOpen(i,open){const d=document.getElementById('st'+i);d.classList.toggle('closed',!open);d.querySelector('.sthead').setAttribute('aria-expanded',open?'true':'false')}
+function paint(first){
+ const cur=current();
+ STEPS.forEach((s,i)=>{const d=document.getElementById('st'+i);d.hidden=!unlocked(i);
+  d.classList.toggle('done',passed.has(i));d.classList.toggle('cur',i===cur);
+  if(first)setOpen(i,i===cur);
+  d.querySelector('.nextb').hidden=!(passed.has(i)&&i+1<STEPS.length);});
+ LESSONS.forEach((l,k)=>{
+  const idx=STEPS.map((s,i)=>s.l===l.id?i:-1).filter(i=>i>=0);
+  const vis=idx.filter(unlocked).length,done=idx.filter(i=>passed.has(i)).length;
+  const sec=document.getElementById(l.id),lk=sec.querySelector('.lockmsg2');const lw=sec.querySelector('.lwrap');if(lw)lw.hidden=done<idx.length;
+  sec.classList.toggle('locked',vis===0);
+  if(vis===0){lk.hidden=false;lk.textContent='Locked. This lesson opens when you finish '+(k?LESSONS[k-1].t:'the one before')+'.'}
+  else if(vis<idx.length){lk.hidden=false;lk.textContent=(idx.length-vis)+' more step'+(idx.length-vis>1?'s':'')+' in this lesson open as you go.'}
+  else lk.hidden=true;
+  const a=document.getElementById('lm'+k);a.textContent=(k+1<LESSONS.length?(k+1)+' · ':'')+l.t+' '+done+'/'+idx.length;
+  a.className=done===idx.length?'full':(vis?'':'off');});
+ document.getElementById('prog').textContent='Progress: '+passed.size+' / '+STEPS.length+' steps';
+ document.getElementById('pbarfill').style.width=(100*passed.size/STEPS.length)+'%';
+ const all=passed.size===STEPS.length;
+ document.getElementById('reflectbox').className='certbox'+(all?' show':'');
+ document.getElementById('certbox').className='certbox'+(all&&wc()>=50?' show':'');
+}
+function next(i){setOpen(i,false);const n=document.getElementById('st'+(i+1));if(!n)return;setOpen(i+1,true);
+ n.scrollIntoView({behavior:'smooth',block:'start'});setTimeout(()=>n.querySelector('textarea').focus({preventScroll:true}),350)}
+function go(i){
+ const d=document.getElementById('st'+i),ta=d.querySelector('textarea'),out=d.querySelector('.pyout'),fb=d.querySelector('.fb'),btn=d.querySelector('.go'),st=d.querySelector('.stat');
+ codes[i]=ta.value;save();btn.disabled=true;fb.textContent='';fb.className='fb';out.innerHTML='';
+ window.STEPRUN(i,ta.value,m=>{st.textContent=m}).then(r=>{
+  out.innerHTML=r.html||'<span style="color:#9aa">(ran with no output)</span>';
+  if(r.ok){const first=!passed.has(i);passed.add(i);save();st.textContent='';
+   fb.className='fb ok';fb.textContent=i+1<STEPS.length?'Passed. Nice work.':'Passed. That was the last step. Write your memo below.';
+   if(first&&i+1<STEPS.length)setOpen(i+1,true);paint(false);const sr=document.getElementById('srlive');if(sr)sr.textContent='Step '+(i+1)+' passed.';
+   if(first&&i+1<STEPS.length)d.querySelector('.nextb').focus({preventScroll:true});
+  }else{tries[i]=(tries[i]||0)+1;fb.className='fb no';
+   fb.textContent=r.err?'Your code stopped with an error. Read the last line of the output, fix it, and run it again.':('Not yet. '+(r.msg||'Re-read the task and try again.'));
+   st.textContent='';const sb=d.querySelector('.solbox');if(sb&&tries[i]>=2)sb.hidden=false;}
+ }).catch(e=>{out.innerHTML='<span class="err">'+esc2(e.message||e)+'</span>';st.textContent=''})
+ .then(()=>{btn.disabled=false});
+}
+function wc(){const t=document.getElementById('refl');return t?t.value.trim().split(/\s+/).filter(Boolean).length:0}
+document.addEventListener('input',function(e){
+ if(e.target&&e.target.id==='refl'){const n=wc();
+  document.getElementById('reflcount').textContent=n+' words'+(n<50?': '+(50-n)+' more to unlock your certificate':': certificate unlocked below');
+  document.getElementById('certbox').className='certbox'+(passed.size===STEPS.length&&n>=50?' show':'');save();}
+ if(e.target&&e.target.id==='nm')save();
+});
+function dlcode(){
+ const n=(document.getElementById('nm')||{}).value||'';
+ let t=CODEHEAD+'\n\n';STEPS.forEach((s,i)=>{const c=codes[i]!=null?codes[i]:'';t+=CMT+' Step '+(i+1)+' · '+s.t+(passed.has(i)?'':' (not passed yet)')+'\n'+c.trim()+'\n\n'});
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'text/plain'}));
+ a.download=CODEFILE+(n.trim()?'_'+n.trim().replace(/[^A-Za-z]+/g,'_').replace(/^_|_$/g,''):'')+CODEEXT;document.body.appendChild(a);a.click();a.remove();
+}
+build();
+(function(){const s=load();if(s){const r=document.getElementById('refl'),n=document.getElementById('nm');if(r&&s.refl){r.value=s.refl;r.dispatchEvent(new Event('input',{bubbles:true}))}if(n&&s.nm)n.value=s.nm;}paint(true);})();
+function h32(s){let h=5381;for(const c of s)h=((h<<5)+h+c.charCodeAt(0))|0;return(h>>>0).toString(36).toUpperCase()}
+function cert(){
+ const n=document.getElementById('nm').value.trim();
+ if(!n){document.getElementById('codeout').textContent='Enter your name first.';return}
+ const r=document.getElementById('refl').value.trim();
+ if(passed.size<STEPS.length){document.getElementById('codeout').textContent='Pass every step first.';return}
+ if(wc()<50){document.getElementById('codeout').textContent='Finish your 50-word memo above first.';return}
+ const N=STEPS.length,code=LAB+'-'+h32(n.toLowerCase()+'|'+LAB+'|'+N);
+ const d=new Date().toLocaleDateString('en-US',{year:'numeric',month:'long',day:'numeric'});
+ const {jsPDF}=window.jspdf;const p=new jsPDF({orientation:'landscape',unit:'pt',format:[560,380]});
+ p.setFillColor(11,29,51);p.rect(0,0,560,380,'F');p.setFillColor(253,252,250);p.rect(16,16,528,348,'F');
+ p.setTextColor(26,82,118);p.setFont('helvetica','bold');p.setFontSize(10);
+ p.text('MIS 320 · INTRODUCTION TO INFORMATION SYSTEMS · WWU',280,58,{align:'center'});
+ p.setTextColor(26,26,26);p.setFont('times','bold');p.setFontSize(26);p.text('Certificate of Completion',280,105,{align:'center'});
+ p.setFont('times','normal');p.setFontSize(13);p.text('This certifies that',280,140,{align:'center'});
+ p.setFont('times','bold');p.setFontSize(20);p.text(n,280,170,{align:'center'});
+ p.setFont('times','normal');p.setFontSize(13);p.text('completed all '+N+' steps of',280,198,{align:'center'});
+ p.setFont('helvetica','bold');p.setFontSize(15);p.setTextColor(26,82,118);p.text(CERTTITLE,280,222,{align:'center'});
+ p.setFont('helvetica','normal');p.setFontSize(11);p.setTextColor(90,90,90);p.text(d,280,252,{align:'center'});
+ p.setFont('courier','bold');p.setFontSize(12);p.setTextColor(17,120,100);p.text('Verification code: '+code,280,290,{align:'center'});
+ p.setFontSize(8);p.setFont('helvetica','normal');p.setTextColor(150,150,150);
+ p.text('Email this PDF to your instructor. Memo on page 2. Code is unique to name + bootcamp.',280,330,{align:'center'});
+ p.addPage([560,380],'landscape');p.setFillColor(253,252,250);p.rect(0,0,560,380,'F');
+ p.setTextColor(26,26,26);p.setFont('helvetica','bold');p.setFontSize(13);p.text(MEMOTITLE,40,50);
+ p.setFont('helvetica','normal');p.setFontSize(9);p.setTextColor(90,90,90);p.text(n+' · '+code,40,66);
+ p.setFont('times','normal');p.setFontSize(11);p.setTextColor(26,26,26);
+ const lines=p.splitTextToSize(r,480);p.text(lines.slice(0,24),40,92);
+ p.save(CODEFILE+'_certificate.pdf');
+ document.getElementById('codeout').textContent='Certificate downloaded (memo on page 2). Your code: '+code;
+}
+
+</script>
+
+<!--NAVJS-->
+<script>
+(function(){
+  var btns=[].slice.call(document.querySelectorAll('.dd-btn'));
+  function closeAll(except){
+    btns.forEach(function(b){
+      var m=document.getElementById(b.getAttribute('data-dd'));
+      if(m&&m!==except){m.classList.remove('open');b.setAttribute('aria-expanded','false');}
+    });
+  }
+  btns.forEach(function(b){
+    b.addEventListener('click',function(e){
+      e.stopPropagation();
+      var m=document.getElementById(b.getAttribute('data-dd'));
+      var open=m.classList.contains('open');
+      closeAll();
+      if(!open){m.classList.add('open');b.setAttribute('aria-expanded','true');}
+    });
+  });
+  document.addEventListener('click',function(){closeAll();});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape')closeAll();});
+  document.querySelectorAll('.dd-menu').forEach(function(m){
+    m.addEventListener('click',function(e){e.stopPropagation();});
+  });
+})();
+</script>
+</body></html>

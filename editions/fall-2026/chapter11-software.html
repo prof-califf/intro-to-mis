@@ -1,0 +1,1548 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta name="robots" content="noindex">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chapter 11: Software Design &amp; Selection: Robles v. Domino's | MIS 320</title>
+<meta name="description" content="A blind man, a screen reader, and a pizza he could not order: usability, accessibility, the ADA online, and how businesses actually choose software.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,400&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --black:#0e0e0d; --off-black:#1a1a18;
+  --magenta:#cc146d; --magenta-onblack:#f0348e; --magenta-dark:#c0146a; --magenta-pale:#fdeaf3;
+  --white:#ffffff; --off-white:#f6f4f1;
+  --text-dark:#0e0e0d; --text-muted:#3a3a38; --text-light:#6b6b68;
+  --border:#e0ddd8;
+  --warn:#b3261e; --warn-pale:#fdeceb;
+  --good:#1f7a53; --good-pale:#e8f4ee;
+  --sans:'Space Grotesk',sans-serif; --display:'Oswald',sans-serif;
+  --wrap:1180px; --col:46rem;
+  /* legacy aliases so existing markup keeps working */
+  --navy:#0e0e0d; --navy-soft:#1a1a18; --accent:#cc146d; --accent-deep:#c0146a;
+  --accent-pale:#fdeaf3; --cream:#ffffff; --cream-deep:#f6f4f1; --paper:#ffffff;
+  --ink:#0e0e0d; --muted:#6b6b68; --rule:#e0ddd8; --serif:'Space Grotesk',sans-serif;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{animation:none!important;transition:none!important}}
+body{margin:0;background:var(--white);color:var(--text-dark);
+  font-family:var(--sans);font-size:18.5px;line-height:1.7;-webkit-font-smoothing:antialiased}
+
+/* ---------- shell ---------- */
+.shell{max-width:var(--wrap);margin:0 auto;display:grid;grid-template-columns:15rem minmax(0,1fr);gap:3.5rem;padding:0 1.5rem 6rem}
+main{margin-left:auto;margin-right:auto;max-width:var(--col);padding-top:2.5rem}
+
+/* ---------- sidebar ---------- */
+.rail{position:sticky;top:0;align-self:start;height:100vh;overflow-y:auto;padding:2.5rem 0 3rem;border-right:1px solid var(--border)}
+.rail .book{font-family:var(--display);font-size:15px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--magenta);margin:0 0 .2rem}
+.rail .course{font-size:13.5px;color:var(--text-light);margin:0 0 1.75rem}
+.rail nav a{display:block;font-size:15px;line-height:1.35;color:var(--text-muted);text-decoration:none;padding:.42rem .8rem .42rem .85rem;border-left:2px solid transparent;margin-left:-.85rem}
+.rail nav a:hover{color:var(--magenta);border-left-color:var(--magenta)}
+.rail nav a.sub{font-size:14px;color:var(--text-light);padding-left:1.7rem}
+.rail .back{display:inline-block;margin-top:2rem;font-size:14px;color:var(--text-light);text-decoration:none}
+.rail .back:hover{color:var(--magenta)}
+.railtoggle{display:none}
+
+/* ---------- chapter head ---------- */
+.chaphead{border-bottom:3px solid var(--black);padding-bottom:1.6rem;margin-bottom:2.5rem}
+.eyebrow{font-family:var(--display);font-size:13px;font-weight:600;letter-spacing:.2em;text-transform:uppercase;color:var(--magenta);margin:0 0 .7rem}
+.chaphead h1{font-family:var(--display);font-weight:600;font-size:clamp(1.9rem,4.4vw,2.7rem);line-height:1.12;text-transform:uppercase;letter-spacing:.01em;margin:0 0 .6rem;color:var(--black)}
+.chaphead .anchor{font-size:16px;color:var(--text-light);margin:0}
+.chaphead .anchor strong{color:var(--text-muted);font-weight:500}
+.meta-row{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:1.2rem}
+.meta-row span{font-size:13px;letter-spacing:.03em;background:var(--off-white);border:1px solid var(--border);padding:.32rem .65rem;color:var(--text-muted)}
+.meta-row span.alt{background:var(--magenta-pale);border-color:#f6cfe1;color:var(--magenta-dark)}
+
+/* ---------- type ---------- */
+h2{font-family:var(--display);font-weight:600;font-size:1.72rem;line-height:1.22;text-transform:uppercase;letter-spacing:.01em;color:var(--black);margin:3.2rem 0 .9rem}
+h2 .num::before{content:"Section "}
+h2 .num{font-family:var(--display);font-size:12.5px;font-weight:600;letter-spacing:.2em;color:var(--magenta);display:block;margin-bottom:.4rem;text-transform:uppercase}
+h3{font-family:var(--display);font-weight:600;font-size:1.18rem;text-transform:uppercase;letter-spacing:.03em;color:var(--off-black);margin:2rem 0 .55rem}
+p{margin:0 0 1.05rem}
+a{color:var(--magenta-dark)}
+strong{font-weight:600;color:var(--black)}
+.lede{font-size:1.24rem;line-height:1.55;color:var(--text-muted)}
+code.inline{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.86em;background:var(--off-white);padding:.1em .35em;border:1px solid var(--border)}
+ul,ol{margin:0 0 1.15rem;padding-left:1.3rem}
+li{margin-bottom:.45rem}
+
+/* ---------- pull quote ---------- */
+.pull{margin:2.2rem 0;padding:0 0 0 1.4rem;border-left:3px solid var(--magenta)}
+.pull p{font-family:var(--display);font-weight:400;font-size:1.32rem;line-height:1.3;color:var(--black);margin:0 0 .5rem}
+.pull cite{font-style:normal;font-size:12.5px;color:var(--text-light)}
+
+/* ---------- callouts ---------- */
+.callout{border:1px solid var(--border);border-left:4px solid var(--magenta);background:var(--off-white);padding:1.15rem 1.3rem;margin:1.9rem 0}
+.callout > strong:first-child{display:block;font-family:var(--display);font-size:12.5px;font-weight:600;letter-spacing:.2em;text-transform:uppercase;color:var(--magenta);margin-bottom:.5rem}
+.callout p:last-child{margin-bottom:0}
+.callout-caution{border-left-color:var(--warn);background:var(--warn-pale)}
+.callout-caution strong:first-child{color:var(--warn)}
+.callout-bridge{border-left-color:var(--black);background:var(--off-white)}
+.callout-bridge strong:first-child{color:var(--black)}
+.callout-good{border-left-color:var(--good);background:var(--good-pale)}
+.callout-good strong:first-child{color:var(--good)}
+
+/* ---------- signature: value chain rail ---------- */
+.vc{margin:2.4rem 0;border:1px solid var(--border);background:var(--white);overflow:hidden;box-shadow:0 2px 16px rgba(0,0,0,.07)}
+.vc-head{font-family:var(--display);font-size:12.5px;font-weight:600;letter-spacing:.2em;text-transform:uppercase;color:#fff;background:var(--black);padding:.7rem 1rem}
+.vc-strip{display:grid;grid-template-columns:repeat(5,1fr)}
+.vc-cell{padding:.85rem .7rem;border-right:1px solid var(--border);border-bottom:1px solid var(--border)}
+.vc-cell:last-child{border-right:none}
+.vc-stage{font-family:var(--display);font-size:12.5px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--text-light);display:block;margin-bottom:.3rem}
+.vc-cell p{font-size:15.5px;line-height:1.4;margin:0;color:var(--text-muted)}
+.vc-cell.broke{background:var(--magenta-pale)}
+.vc-cell.broke .vc-stage{color:var(--magenta)}
+.vc-cell.broke p{color:#8a1450}
+.vc-note{padding:.8rem 1rem;font-size:14px;color:var(--text-light);background:var(--off-white);border-top:1px solid var(--border)}
+.vc-note b{color:var(--magenta);font-weight:600}
+
+/* ---------- stat band ---------- */
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(8.5rem,1fr));gap:1px;background:var(--border);border:1px solid var(--border);margin:2rem 0}
+.stat{background:var(--white);padding:1rem .9rem}
+.stat b{display:block;font-family:var(--display);font-weight:700;font-size:1.8rem;color:var(--magenta);line-height:1.1}
+.stat span{display:block;font-size:13px;line-height:1.3;color:var(--text-light);margin-top:.3rem}
+
+/* ---------- timeline ---------- */
+.tl{list-style:none;padding:0;margin:1.8rem 0;border-left:2px solid var(--border)}
+.tl li{position:relative;padding:0 0 1.1rem 1.3rem;margin:0}
+.tl li:before{content:"";position:absolute;left:-5px;top:.55em;width:8px;height:8px;border-radius:50%;background:var(--magenta)}
+.tl li.bad:before{background:var(--warn)}
+.tl .when{font-family:var(--display);font-size:13px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--magenta);display:block}
+.tl li.bad .when{color:var(--warn)}
+
+/* ---------- vocabulary ---------- */
+.vocab{display:grid;grid-template-columns:repeat(auto-fit,minmax(13rem,1fr));gap:1px;background:var(--border);border:1px solid var(--border);margin:1.8rem 0}
+.vocab div{background:var(--white);padding:.95rem 1rem}
+.vocab dt{font-family:var(--display);font-weight:600;font-size:15px;text-transform:uppercase;letter-spacing:.03em;color:var(--black);margin-bottom:.3rem}
+.vocab dd{margin:0;font-size:16.5px;line-height:1.5;color:var(--text-muted)}
+
+/* ---------- discussion questions ---------- */
+.dq{counter-reset:dq;margin:1.6rem 0 0;padding:0;list-style:none}
+.dq li{counter-increment:dq;position:relative;padding:1rem 0 1rem 2.6rem;border-top:1px solid var(--border)}
+.dq li:last-child{border-bottom:1px solid var(--border)}
+.dq li:before{content:counter(dq,decimal-leading-zero);position:absolute;left:0;top:1.05rem;font-family:var(--display);font-size:14.5px;font-weight:600;color:var(--magenta)}
+.tag{display:inline-block;font-family:var(--display);font-size:11.5px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;padding:.2rem .5rem;margin-left:.5rem;vertical-align:.12em}
+.tag-hard{background:var(--warn);color:#fff}
+.tag-open{background:var(--black);color:#fff}
+.tag-warm{background:var(--magenta-pale);color:var(--magenta-dark)}
+
+/* ---------- sources ---------- */
+.sources{margin-top:3.5rem;padding-top:1.2rem;border-top:1px solid var(--border);font-size:14.5px;color:var(--text-light)}
+.sources h3{font-family:var(--display);font-size:12.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--text-muted);margin:0 0 .6rem}
+.sources li{margin-bottom:.35rem;line-height:1.5}
+
+/* ---------- responsive ---------- */
+@media (max-width:860px){
+  .shell{grid-template-columns:minmax(0,1fr);gap:0;padding:0 1.15rem 4rem}
+  .rail{position:static;height:auto;border-right:none;border-bottom:1px solid var(--border);padding:1.5rem 0 1rem;margin-bottom:.5rem}
+  .rail nav{display:none}
+  .rail nav.open{display:block;margin-top:.8rem}
+  .railtoggle{display:inline-block;font-family:var(--display);font-size:12.5px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--magenta);background:none;border:1px solid var(--border);padding:.4rem .7rem;cursor:pointer}
+  main{padding-top:1.2rem}
+  .vc-strip{grid-template-columns:repeat(2,1fr)}
+}
+:focus-visible{outline:2px solid var(--magenta);outline-offset:2px}
+
+/* ---------- prominent lab link ---------- */
+.lablink{display:inline-block;margin-top:.9rem;font-family:var(--display);font-size:14.5px;font-weight:600;
+  letter-spacing:.06em;text-transform:uppercase;text-decoration:none;background:var(--magenta);color:#fff;
+  padding:.6rem 1.15rem;border:none}
+.lablink:hover{background:var(--magenta-dark);color:#fff}
+.callout .lablink{margin-top:1rem}
+
+/* ---------- global top navigation with dropdowns ---------- */
+.topnav{position:sticky;top:0;z-index:100;background:var(--black);border-bottom:1px solid rgba(255,255,255,.14)}
+.topnav-in{max-width:var(--wrap);margin:0 auto;padding:.7rem 1.5rem;display:flex;align-items:center;gap:1.4rem;flex-wrap:wrap}
+.topnav-brand{font-family:var(--display);font-size:16px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--magenta-onblack);text-decoration:none;margin-right:auto}
+.topnav-brand:hover{color:#fff}
+.dd{position:relative}
+.dd-btn{font-family:var(--display);font-size:14.5px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;
+  color:#fff;background:none;border:1px solid rgba(255,255,255,.3);padding:.42rem .85rem;cursor:pointer}
+.dd-btn:hover,.dd-btn[aria-expanded="true"]{background:var(--magenta);border-color:var(--magenta)}
+.dd-btn .caret{font-size:11px;margin-left:.35rem}
+.dd-menu{display:none;position:absolute;right:0;top:calc(100% + .4rem);min-width:20rem;background:#fff;
+  border:1px solid var(--border);box-shadow:0 8px 30px rgba(0,0,0,.22);padding:.4rem 0;max-height:75vh;overflow-y:auto}
+.dd-menu.open{display:block}
+.dd-menu a{display:block;padding:.55rem 1rem;text-decoration:none;color:var(--text-dark);font-size:14.5px;line-height:1.35}
+.dd-menu a:hover{background:var(--magenta-pale);color:var(--magenta-dark)}
+.dd-menu a .lbl{display:block;font-family:var(--display);font-size:11px;font-weight:600;letter-spacing:.14em;
+  text-transform:uppercase;color:var(--magenta);margin-bottom:.1rem}
+.dd-menu a.current{background:var(--off-white);border-left:3px solid var(--magenta)}
+.dd-menu a.soon{color:var(--text-light);pointer-events:none}
+.dd-menu a.soon .lbl{color:var(--text-light)}
+.dd-sep{margin:.35rem 0;border-top:1px solid var(--border)}
+@media (max-width:700px){
+  .topnav-in{padding:.6rem 1.15rem;gap:.6rem}
+  .topnav-brand{font-size:13.5px;width:100%;margin-right:0}
+  .dd{flex:1}
+  .dd-btn{width:100%;font-size:13px;padding:.4rem .5rem}
+  .dd-menu{right:auto;left:0;min-width:min(92vw,22rem)}
+}
+
+/* ---------- collapsible step-by-step help ---------- */
+.howto{margin:.7rem 0 1.1rem;border:1px solid var(--border);background:var(--off-white)}
+.howto>summary{cursor:pointer;padding:.6rem .9rem;font-family:var(--display);font-size:13px;font-weight:600;
+  letter-spacing:.08em;text-transform:uppercase;color:var(--magenta-dark);list-style:none}
+.howto>summary::-webkit-details-marker{display:none}
+.howto>summary:before{content:"\25B8  ";font-size:11px}
+.howto[open]>summary:before{content:"\25BE  "}
+.howto>summary:hover{background:var(--magenta-pale)}
+.howto-body{padding:.3rem 1.1rem 1rem;border-top:1px solid var(--border);background:#fff}
+.howto-body ol{margin:.7rem 0;padding-left:1.3rem}
+.howto-body li{margin-bottom:.45rem;font-size:16.5px;line-height:1.5}
+.howto-body p{font-size:16.5px;margin:.6rem 0}
+.kbd{font-family:ui-monospace,Menlo,monospace;font-size:.85em;background:var(--off-white);
+  border:1px solid var(--border);border-radius:2px;padding:.1em .35em;white-space:nowrap}
+.mac{display:inline-block;font-family:var(--display);font-size:10.5px;font-weight:600;letter-spacing:.1em;
+  text-transform:uppercase;background:var(--black);color:#fff;padding:.1rem .4rem;margin-right:.35rem}
+.stuck{border:1px solid var(--border);border-left:4px solid var(--black);background:var(--off-white);
+  padding:1rem 1.2rem;margin:2rem 0 0}
+.stuck strong:first-child{display:block;font-family:var(--display);font-size:12.5px;font-weight:600;
+  letter-spacing:.2em;text-transform:uppercase;color:var(--black);margin-bottom:.5rem}
+.stuck ol{margin:.5rem 0 0;padding-left:1.3rem}
+.stuck li{font-size:16.5px;margin-bottom:.35rem}
+
+/* ---------- AI traffic lights ---------- */
+.ailight{display:flex;gap:1rem;align-items:flex-start;border:1px solid var(--border);background:#fff;
+  padding:1rem 1.2rem;margin:1rem 0}
+.ailight .lamp{flex:0 0 auto;width:34px;background:#1c1c1a;border-radius:8px;padding:7px 0;
+  display:flex;flex-direction:column;align-items:center;gap:5px}
+.ailight .bulb{width:20px;height:20px;border-radius:50%;background:#2e2e2b;box-shadow:inset 0 2px 4px rgba(0,0,0,.6)}
+.ailight.g .bulb.b3{background:#2fae5f;box-shadow:0 0 10px rgba(47,174,95,.8),inset 0 -2px 3px rgba(0,0,0,.25)}
+.ailight.y .bulb.b2{background:#e6b93c;box-shadow:0 0 10px rgba(230,185,60,.8),inset 0 -2px 3px rgba(0,0,0,.25)}
+.ailight.r .bulb.b1{background:#d5453a;box-shadow:0 0 10px rgba(213,69,58,.8),inset 0 -2px 3px rgba(0,0,0,.25)}
+.ailight .lighttext{flex:1;min-width:0}
+.ailight .lighttext > strong:first-child{display:block;font-family:var(--display);font-size:13px;font-weight:600;
+  letter-spacing:.14em;text-transform:uppercase;margin-bottom:.3rem}
+.ailight.g .lighttext strong:first-child{color:#1e7c43}
+.ailight.y .lighttext strong:first-child{color:#a07a10}
+.ailight.r .lighttext strong:first-child{color:#a03434}
+.ailight p{margin:.2rem 0 0;font-size:16.5px;line-height:1.55}
+
+/* ---------- think-pair-share block ---------- */
+.tps{border:1px solid var(--black);background:#fff;margin:2.2rem 0}
+.tps-head{background:var(--black);color:#fff;padding:.6rem 1.1rem;font-family:var(--display);font-size:12.5px;
+  font-weight:600;letter-spacing:.2em;text-transform:uppercase;display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap}
+.tps-head .mins{color:rgba(255,255,255,.7);letter-spacing:.1em}
+.tps-body{padding:1.1rem 1.25rem}
+.tps-setup{font-size:17px;line-height:1.6;margin:0 0 1rem}
+.tps-q{border-left:4px solid var(--magenta);background:var(--magenta-pale);padding:.8rem 1rem;margin:0 0 1.1rem}
+.tps-q p{margin:0;font-size:17px;line-height:1.5;font-weight:500}
+.tps-steps{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--border);border:1px solid var(--border)}
+.tps-step{background:#fff;padding:.75rem .9rem}
+.tps-step .ph{font-family:var(--display);font-size:11.5px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;
+  color:var(--magenta);margin-bottom:.3rem;display:flex;justify-content:space-between}
+.tps-step .ph span{color:var(--text-light)}
+.tps-step p{margin:0;font-size:16px;line-height:1.45;color:var(--text-muted)}
+.tps-note{border-top:1px solid var(--border);margin-top:1.1rem;padding-top:.9rem;font-size:16px;color:var(--text-muted)}
+.tps-note strong{font-family:var(--display);font-size:11.5px;font-weight:600;letter-spacing:.14em;
+  text-transform:uppercase;color:var(--black);display:block;margin-bottom:.35rem}
+@media(max-width:700px){.tps-steps{grid-template-columns:1fr}}
+
+/* ---------- Monday session plan (instructor-facing) ---------- */
+.plan{border:1px solid var(--border);background:var(--off-white);margin:2rem 0}
+.plan-head{background:var(--off-white);border-bottom:1px solid var(--border);padding:.55rem 1.05rem;
+  font-family:var(--display);font-size:12px;font-weight:600;letter-spacing:.2em;text-transform:uppercase;color:var(--text-muted)}
+.plan table{width:100%;border-collapse:collapse;background:#fff}
+.plan td{border-bottom:1px solid var(--border);padding:.6rem .9rem;font-size:15.5px;vertical-align:top;line-height:1.45}
+.plan tr:last-child td{border-bottom:none}
+.plan td.t{width:5.5rem;font-family:var(--display);font-size:12px;font-weight:600;letter-spacing:.08em;
+  text-transform:uppercase;color:var(--magenta);white-space:nowrap}
+.plan td.w{width:8rem;font-weight:600}
+@media(max-width:640px){.plan td.w{width:auto}}
+
+/* ---------- chapter depth: stat strip, TOC, key concept, summary table ---------- */
+.statrow{display:flex;flex-wrap:wrap;gap:1px;background:var(--border);border:1px solid var(--border);margin:1.6rem 0}
+.stat{flex:1 1 8rem;background:#fff;padding:.85rem 1rem;text-align:center}
+.stat b{display:block;font-family:var(--display);font-size:22px;font-weight:600;color:var(--magenta);line-height:1.1}
+.stat span{font-size:12.5px;color:var(--text-muted);text-transform:uppercase;letter-spacing:.06em;font-family:var(--display)}
+.toc{border:1px solid var(--border);background:var(--off-white);padding:1rem 1.25rem;margin:1.6rem 0;font-family:var(--sans);font-size:14.5px;line-height:1.5}
+.toc strong{display:block;font-family:var(--display);font-size:12px;font-weight:600;letter-spacing:.2em;text-transform:uppercase;color:var(--text-muted);margin-bottom:.3rem}
+.toc .tnum{display:inline-block;min-width:1.5rem;color:var(--text-light);font-variant-numeric:tabular-nums}
+.toc a{display:block;color:var(--text-dark);text-decoration:none;border-bottom:1px solid var(--border);padding:.32rem 0;white-space:normal}
+.toc a:last-of-type{border-bottom:0;padding-bottom:0}
+.toc a:hover{color:var(--magenta-dark);border-bottom-color:var(--magenta)}
+.kc{border:1px solid var(--border);border-left:4px solid var(--magenta);background:#fff;margin:1.4rem 0;padding:1rem 1.2rem}
+.kc .kc-tag{font-family:var(--display);font-size:11px;font-weight:600;letter-spacing:.22em;text-transform:uppercase;color:var(--magenta);display:block;margin-bottom:.15rem}
+.kc .kc-term{font-family:var(--display);font-size:17px;font-weight:600;display:block;margin-bottom:.45rem}
+.kc p{margin:0;font-size:17px;line-height:1.62}
+.sumtable{width:100%;border-collapse:collapse;margin:1.2rem 0;font-size:15.5px}
+.sumtable th{background:var(--black);color:#fff;font-family:var(--display);font-size:12px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;padding:.55rem .8rem;text-align:left}
+.sumtable td{border:1px solid var(--border);padding:.6rem .8rem;vertical-align:top;line-height:1.5}
+.sumtable tr:nth-child(even) td{background:var(--off-white)}
+
+/* ---------- IS concepts chip strip ---------- */
+.concepts{display:flex;flex-wrap:wrap;gap:.45rem;align-items:center;margin:1.1rem 0 0}
+.concepts .clabel{font-family:var(--display);font-size:11px;font-weight:600;letter-spacing:.2em;text-transform:uppercase;color:var(--text-muted);margin-right:.3rem}
+.concepts span:not(.clabel){font-family:var(--display);font-size:12.5px;font-weight:500;letter-spacing:.04em;border:1px solid var(--border);background:var(--off-white);padding:.22rem .6rem;color:var(--text-dark)}
+
+/* mobile: wide tables scroll, long TOC anchors wrap */
+@media (max-width:860px){.toc a{white-space:normal}main table{display:block;overflow-x:auto;max-width:100%}}
+
+/* narrow screens: wide prose comparison tables stack into labelled cards.
+   Narrow data tables keep their grid so rows stay comparable. */
+@media (max-width:640px){
+  main table.stack-sm{display:block;width:100%;overflow-x:visible;border-collapse:separate;border-spacing:0}
+  table.stack-sm tr:first-child{display:none}
+  table.stack-sm tr{display:block;width:100%;border:1px solid var(--border);margin:0 0 .85rem;background:#fff}
+  table.stack-sm td{display:block;width:100%;border:none;border-bottom:1px solid var(--border);padding:.6rem .85rem;background:#fff!important}
+  table.stack-sm td:last-child{border-bottom:none}
+  table.stack-sm td::before{content:attr(data-label);display:block;font-family:var(--display);font-size:10.5px;font-weight:600;letter-spacing:.11em;text-transform:uppercase;color:var(--text-light);margin-bottom:.28rem}
+  table.stack-sm td:first-child{background:var(--black)!important;color:#fff;font-family:var(--display);letter-spacing:.06em;white-space:normal}
+  table.stack-sm td:first-child::before{content:none}
+  table.stack-sm td:first-child strong{color:#fff}
+}
+
+/* ported from ch3 */
+.mcq{border-left:3px solid var(--magenta);background:var(--off-white);padding:.7rem 1rem;margin:1rem 0 1.6rem;font-family:var(--sans);font-size:.95rem}
+.mcq b{font-family:var(--display);font-size:11.5px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--magenta-dark);display:block;margin-bottom:.2rem}
+.jumprow{display:flex;flex-wrap:wrap;gap:.5rem;margin:.9rem 0 0}
+.jump{font-family:var(--display);font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;background:var(--magenta);color:#fff;border:1px solid var(--magenta);padding:.5rem .9rem;text-decoration:none;display:inline-block}
+.jump:hover{background:var(--magenta-dark);border-color:var(--magenta-dark);color:#fff}
+main h3{font-family:var(--display);font-weight:600;font-size:1.12rem;text-transform:none;letter-spacing:0;color:var(--off-black);margin:2.1rem 0 .55rem;padding-left:.7rem;border-left:3px solid var(--magenta)}
+.pairline{font-family:var(--sans);font-size:.9rem;color:var(--text-light);margin:.4rem 0 0}
+
+.tryit{border:1px solid var(--border);background:var(--white);box-shadow:0 2px 12px rgba(0,0,0,.06);margin:2rem 0;padding:0 0 1rem}
+.tryit-head{font-family:var(--display);font-size:12.5px;font-weight:600;letter-spacing:.2em;text-transform:uppercase;color:#fff;background:var(--black);padding:.6rem 1rem}
+.tryit-intro{font-family:var(--sans);font-size:.97rem;color:var(--text-muted);margin:.9rem 1rem}
+.tryit-note{font-family:var(--sans);font-size:.9rem;color:var(--text-light);margin:.8rem 1rem 0;border-top:1px solid var(--border);padding-top:.7rem}
+.wrow{border-top:1px solid var(--border);padding:.75rem 1rem;display:grid;grid-template-columns:minmax(0,1fr);gap:.5rem 1rem;align-items:center}
+.wq{font-family:var(--sans);font-size:1rem;color:var(--text-dark)}
+.wbtns{display:flex;gap:.4rem;flex-wrap:wrap}
+.wbtns button{font-family:var(--display);font-size:10.5px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;background:var(--off-white);border:1px solid var(--border);padding:.35rem .55rem;cursor:pointer;color:var(--text-dark)}
+.wbtns button:hover:not(:disabled){background:var(--magenta-pale);border-color:var(--magenta);color:var(--magenta-dark)}
+.wbtns button:disabled{opacity:.4;cursor:default}
+.wbtns button.you{opacity:1}
+.wbtns button.you.right{background:var(--good-pale);border-color:var(--good);color:var(--good)}
+.wbtns button.you.wrong{background:var(--warn-pale);border-color:var(--warn);color:var(--warn)}
+.wout{grid-column:1/-1;font-family:var(--sans);font-size:.95rem;line-height:1.5;padding:.6rem .8rem;border-left:3px solid var(--good);background:var(--good-pale);color:var(--text-dark)}
+.wout.no{border-left-color:var(--warn);background:var(--warn-pale)}
+.objectives{border:1px solid var(--border);border-left:4px solid var(--black);background:var(--off-white);padding:1rem 1.3rem;margin:1.6rem 0}
+.objectives .obj-tag{font-family:var(--display);font-size:11px;font-weight:600;letter-spacing:.22em;text-transform:uppercase;color:var(--magenta);display:block;margin-bottom:.4rem}
+.objectives ol{margin:.2rem 0 0 1.2rem;padding:0}
+.objectives li{margin:.3rem 0;font-size:16.5px;line-height:1.55}
+.takeaways{border:1px solid var(--border);border-left:4px solid var(--magenta);background:#fff;padding:1rem 1.3rem;margin:1.8rem 0}
+.takeaways .obj-tag{font-family:var(--display);font-size:11px;font-weight:600;letter-spacing:.22em;text-transform:uppercase;color:var(--magenta);display:block;margin-bottom:.4rem}
+.takeaways ul{margin:.2rem 0 0 1.2rem;padding:0}
+.takeaways li{margin:.35rem 0;font-size:16.5px;line-height:1.55}
+@media (max-width:860px){main{padding-left:1.25rem;padding-right:1.25rem}}
+
+/* ---------- collapsible sources ---------- */
+.srcbox{border:1px solid var(--border);border-radius:6px;background:#fff;margin:3.2rem 0 1.5rem;padding:0 1.25rem}
+.srcbox>summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:.9rem 0}
+.srcbox>summary::-webkit-details-marker{display:none}
+.srcbox>summary::after{content:"\25BE";color:var(--magenta);font-size:.75rem;line-height:1;flex:0 0 auto;transition:transform .15s ease}
+.srcbox[open]>summary::after{transform:rotate(180deg)}
+.srcbox>summary h2,.srcbox>summary h3{margin:0;padding:0;border:0;font-size:1.15rem;letter-spacing:.02em}
+.srcbox>summary:hover h2,.srcbox>summary:hover h3{color:var(--magenta-dark)}
+.srcbox>summary:focus-visible{outline:2px solid var(--magenta);outline-offset:3px}
+.srcbox .sources{margin-top:0;padding-top:0;border-top:0;padding-bottom:1.1rem}
+@media print{.srcbox{border:0;padding:0}.srcbox>summary::after{display:none}}
+/* ---------- citations ---------- */
+.cite{font-size:.68em;line-height:0;margin-left:.1em}
+.cite a{color:var(--magenta-dark);text-decoration:none;font-weight:600}
+.srcnum{display:inline-block;min-width:1.6rem;font-weight:700;color:var(--magenta-dark)}
+</style>
+<link rel="stylesheet" href="book.css">
+<style id="ux-mobile-nav">@media (max-width:700px){.topnav,nav.top{position:relative;z-index:200}.topnav .dd,nav.top .dd{position:static}.topnav .dd-menu,nav.top .dd-menu{left:.75rem;right:.75rem;min-width:0;top:calc(100% - .2rem);max-height:65vh;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}}@media (min-width:701px){.topnav-in{gap:.6rem}.nav-links{gap:.5rem}.topnav-brand{max-width:16rem;line-height:1.3}.topnav .dd-btn{padding-left:.7rem;padding-right:.7rem}}@media (min-width:701px) and (max-width:1100px){.topnav-brand{max-width:none;width:100%}.topnav .dd{position:static}.topnav .dd-menu{left:auto;right:1.5rem;top:calc(100% - .3rem)}}</style>
+<style id="ux-chapter">
+.pn{display:flex;gap:1rem;justify-content:space-between;margin:2.5rem 0 1rem;padding-top:1.4rem;border-top:1px solid var(--border,#ddd)}
+.pn a{flex:1;max-width:48%;display:block;padding:.8rem 1rem;border:1px solid var(--border,#ddd);background:#fff;text-decoration:none;color:inherit;line-height:1.35}
+.pn a:hover,.pn a:focus-visible{border-color:var(--magenta,#D61F69)}
+.pn .pn-k{display:block;font-family:var(--sans,system-ui);font-size:12px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--magenta,#D61F69);margin-bottom:.2rem}
+.pn .pn-t{font-family:var(--sans,system-ui);font-size:15px;font-weight:600}
+.pn .pn-next{margin-left:auto;text-align:right}
+.tocbtn{position:fixed;right:1rem;bottom:1rem;z-index:90;font-family:var(--sans,system-ui);font-size:14px;font-weight:600;background:#0e0e0d;color:#fff;border:1px solid rgba(255,255,255,.3);padding:.55rem .9rem;border-radius:999px;text-decoration:none;box-shadow:0 2px 10px rgba(0,0,0,.25)}
+.tocbtn:hover,.tocbtn:focus-visible{background:var(--magenta-dark,#B5185A)}
+.tocbtn[hidden]{display:none}
+@media print{.pn,.tocbtn{display:none!important}}
+</style>
+</head>
+<body>
+<div style="background:#1f2430;color:#fff;font-family:Inter,system-ui,sans-serif;font-size:.9rem;padding:.6rem 1rem;text-align:center">You are reading the <strong>Fall 2026 edition</strong> of this textbook, kept as it was taught. <a href="../../index.html" style="color:#ffd84d;font-weight:600">Go to the current edition</a> &middot; <a href="../../editions.html" style="color:#ffd84d">All editions</a></div>
+<a href="#main" class="skiplink">Skip to content</a>
+<style>.skiplink{position:absolute;left:-9999px;top:0;z-index:1000;background:#0e0e0d;color:#fff;padding:.6rem 1rem;font:600 15px/1.2 system-ui,sans-serif;text-decoration:none}.skiplink:focus{left:.5rem;top:.5rem;outline:3px solid #fff}</style>
+
+<nav class="topnav">
+  <div class="topnav-in">
+    <a class="topnav-brand" href="index.html">MIS 320 &middot; Principles of Management Information Systems</a>
+    <a class="dd-btn" href="syllabus.html" style="text-decoration:none">Syllabus</a>
+    <a class="dd-btn" href="schedule.html" style="text-decoration:none">Schedule</a>
+<a class="dd-btn" href="search.html" style="text-decoration:none">Search</a>
+    <div class="dd">
+      <button class="dd-btn" aria-expanded="false" aria-haspopup="true" data-dd="ddc">Chapters<span class="caret">&#9660;</span></button>
+      <div class="dd-menu" id="ddc">
+      <a href="preface.html"><span class="lbl">Start here</span>About this book</a>
+      <a href="glossary.html"><span class="lbl">Reference</span>Glossary, A to Z</a>
+      <a href="chapter1-what-is-mis.html"><span class="lbl">Chapter 1 &middot; Week 1</span>What Is MIS? &mdash; Spotify Wrapped</a>
+      <a href="chapter2-starbucks.html"><span class="lbl">Chapter 2 &middot; Week 2</span>The Value of Information &mdash; Starbucks</a>
+      <a href="chapter3-competitive-advantage.html"><span class="lbl">Chapter 3 &middot; Week 3</span>Technology &amp; Competitive Advantage &mdash; Zara</a>
+      <a href="chapter4-dominos.html"><span class="lbl">Chapter 4 &middot; Week 4</span>Business Processes &mdash; Domino's</a>
+      <a href="chapter5-healthcaregov.html"><span class="lbl">Chapter 5 &middot; Week 5</span>Systems Analysis &amp; the SDLC &mdash; Healthcare.gov</a>
+      <a href="chapter6-moneyball.html"><span class="lbl">Chapter 6 &middot; Week 6</span>Business Intelligence &mdash; Moneyball</a>
+      <a href="chapter7-walmart.html"><span class="lbl">Chapter 7 &middot; Week 7</span>What Data Is: Databases &mdash; Walmart</a>
+      <a href="chapter8-nike-sap.html"><span class="lbl">Chapter 8 &middot; Week 7</span>Enterprise Systems &mdash; Nike/SAP</a>
+      <a href="chapter9-changehealthcare.html"><span class="lbl">Chapter 9 &middot; Week 8</span>Cybersecurity &mdash; Change Healthcare</a>
+      <a href="chapter10-equifax.html"><span class="lbl">Chapter 10 &middot; Week 8</span>IT Governance &mdash; Equifax</a>
+      <a class="current" href="chapter11-software.html"><span class="lbl">Chapter 11 &middot; Week 9</span>Software Design &amp; Selection &mdash; Robles v. Domino's</a>
+      <a href="chapter12-ai-ml.html"><span class="lbl">Chapter 12 &middot; Week 10</span>What AI Is &mdash; Every Cure</a>
+      <a href="chapter13-cloud.html"><span class="lbl">Chapter 13 &middot; Week 10</span>The Cloud &amp; What Computing Costs &mdash; Netflix</a>
+      </div>
+    </div>
+    <div class="dd">
+      <button class="dd-btn" aria-expanded="false" aria-haspopup="true" data-dd="ddl">Labs<span class="caret">&#9660;</span></button>
+      <div class="dd-menu" id="ddl">
+      <a href="lab1-genai.html"><span class="lbl">Lab 1 &middot; Week 1</span>GenAI for Thinking</a>
+      <a href="lab2-excel-basics.html"><span class="lbl">Lab 2 &middot; Week 2</span>Excel Basics: Meeting the Client</a>
+      <a href="lab3-excel-dataprep.html"><span class="lbl">Lab 3 &middot; Week 3</span>Excel Functions: One Question, One Formula</a>
+      <a href="lab4-excel-dataviz.html"><span class="lbl">Lab 4 &middot; Week 4</span>Data Visualization: Charts That Tell the Truth</a>
+      <a href="lab5-excel-analysis.html"><span class="lbl">Lab 5 &middot; Week 5</span>Data Analysis &amp; Mini Project</a>
+      <a href="lab6-tableau.html"><span class="lbl">Lab 6 &middot; Week 6</span>Tableau: Worksheets to a Dashboard</a>
+      <a href="lab7-sql.html"><span class="lbl">Lab 7 &middot; Week 7</span>SQL Fundamentals</a>
+      <a href="lab8-security.html"><span class="lbl">Lab 8 &middot; Week 8</span>Security &amp; Data Governance: The Audit</a>
+      <a href="lab9-ux.html"><span class="lbl">Lab 9 &middot; Week 9</span>UX Design: The Heuristic Evaluation</a>
+      <a href="lab10-ia.html"><span class="lbl">Lab 10 &middot; Week 10</span>Information Architecture: Making Sense of a Mess</a>
+      <a href="resume.html"><span class="lbl">After the labs</span>Turning the labs into a resume and portfolio</a>
+      </div>
+    </div>
+    <div class="dd">
+<button aria-expanded="false" aria-haspopup="true" class="dd-btn" data-dd="ddb">Bootcamps<span class="caret">&#9660;</span></button>
+<div class="dd-menu" id="ddb">
+<a href="bootcamps.html"><span class="lbl">Start here · how they work</span>All bootcamps</a>
+<a href="excel-bootcamp.html"><span class="lbl">Optional · Extra credit · builds on Labs 2 to 5</span>Excel for Business</a>
+<a href="sql-bootcamp.html"><span class="lbl">Optional · Extra credit · builds on Lab 7</span>SQL for Business</a>
+<a href="python-bootcamp.html"><span class="lbl">Optional · Extra credit · no install</span>Python for Business</a>
+<a href="tableau-bootcamp.html"><span class="lbl">Optional · Extra credit · builds on Lab 6</span>Tableau for Business</a>
+<a href="genai-bootcamp.html"><span class="lbl">Optional · Extra credit · builds on Lab 1</span>GenAI for Business</a>
+</div>
+</div>
+<div class="dd">
+      <button class="dd-btn" aria-expanded="false" aria-haspopup="true" data-dd="ddd">Data<span class="caret">&#9660;</span></button>
+      <div class="dd-menu" id="ddd">
+      <a href="cascadia-sales-2025.xlsx"><span class="lbl">Workbook</span>Cascadia sales, clean (.xlsx)</a>
+      <a href="cascadia-sales-2025-RAW.xlsx"><span class="lbl">Workbook</span>Cascadia sales, RAW export for Lab 7 (.xlsx)</a>
+      <a href="cascadia-sales-2025.csv"><span class="lbl">Data</span>Flat CSV for Tableau</a>
+      <a href="cascadia.db"><span class="lbl">Database</span>SQLite database for the SQL lab</a>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<main class="chapwrap" id="main">
+
+<header class="chaphead">
+  <p class="eyebrow">Chapter 11 &middot; Software, UX, and Selection</p>
+  <h1>Software: The Pizza You <b>Could Not Order</b></h1>
+  <p class="anchor">Guillermo Robles is blind and uses software that reads a screen aloud. At least twice
+  he tried to order a pizza from Domino's, on the website and in the app, and could not, because neither
+  had been built to work with a screen reader. He sued, and the case reached the door of the Supreme
+  Court. This chapter is about the two software decisions every business makes: how it is designed and how it
+is chosen. It is also about why the interface is the part of the system that decides who gets to be
+a customer.</p>
+  <div class="concepts"><span class="clabel">Key concepts</span><span>Where software comes from</span><span>Open source</span><span>AI-assisted building</span><span>APIs</span><span>UX and usability</span><span>Accessibility and WCAG</span><span>Total cost of ownership</span><span>Build, buy, or subscribe</span></div>
+</header>
+
+<div class="toc" id="toc"><strong>Contents</strong>
+<a href="#design"><span class="tnum">1.</span> Where software comes from, and how it changes</a>
+<a href="#select"><span class="tnum">2.</span> Judging software, and choosing it</a>
+<a href="#cases"><span class="tnum">3.</span> Two interfaces that decided the outcome</a>
+<a href="#robles"><span class="tnum">4.</span> Main case. Robles v. Domino's: the ADA meets the web</a>
+<a href="#other"><span class="tnum">5.</span> The downside: who software forgets</a>
+<a href="#vocab"><span class="tnum">6.</span> Vocabulary</a>
+<a href="#discussion"><span class="tnum">7.</span> Discussion questions</a>
+<a href="#lab"><span class="tnum">8.</span> From lecture to lab</a>
+<a href="#sources"><span class="tnum">9.</span> Sources and further reading</a>
+
+</div>
+<p class="printbox"><span>Wanna go analog?</span><button type="button" onclick="window.print()" aria-label="Print here: print this page or save it as a PDF">&#9113;&nbsp; Print here</button><span>or save it as a PDF; the navigation drops out</span></p>
+
+<p class="lede">Every business runs on software it did not write, bought from people it will never meet,
+and judged by customers who only ever see the front of it. This chapter is about where that software
+comes from, how to tell whether it works for the people using it, and how to choose it well.</p>
+
+<div class="objectives"><span class="obj-tag">Learning objectives</span>
+<p>By the end of this chapter you should be able to:</p>
+<ol>
+<li>Distinguish system from application software, and explain where business software comes from, including open source and its licenses.</li>
+<li>Explain what AI coding tools change about building software, and what they do not.</li>
+<li>Explain how software connects to other systems through APIs, and why every update is a decision.</li>
+<li>Explain user experience, usability, and accessibility, and use them to judge a real interface.</li>
+<li>Apply a software selection process, total cost of ownership, and the build, buy, or subscribe decision.</li>
+<li>Explain why the ADA reached the web in Robles v. Domino's, and what the ruling now binds.</li>
+</ol>
+</div>
+
+<h2 id="design"><span class="num">1</span>Where software comes from, and how it changes</h2>
+
+<p>Count the software you used before breakfast. An alarm on your phone, the weather, a banking app, a
+message to a friend, maybe a podcast. You chose almost none of it in any real sense. You paid for very
+little of it directly, and nobody you know wrote any of it. A business is in the same position, with
+higher stakes. Most of the software it runs on was written by other people, and the business still
+answers for what that software does.</p>
+
+<p>Every chapter so far has treated software as one of the five components, the one that holds the rules.
+This chapter asks where those rules come from, who can change them, and who they work for. Section 1 is
+about where software comes from and how it changes. Section 2 is about how to judge it and how to choose
+it. The main case is what happened when one company's software did not work for one customer, and a
+court decided that was the company's problem.</p>
+
+<h3 id="s1-1">1.1 System software and application software</h3>
+
+<p><strong>System software</strong> runs the machine itself. The operating system on your laptop or phone
+is the obvious example, along with the programs that manage storage, networks, and security in the
+background. <strong>Application software</strong> does the business's actual work: a cash register, a
+payroll system, a pizza-ordering app.</p>
+
+<p>The split matters to a manager for one reason. Application software sits on top of system software, so
+a change underneath can break everything above it without anyone touching the application. Chapter 5
+showed the extreme version. In July 2024 a faulty update to CrowdStrike's security software, which runs
+deep inside Windows, crashed millions of computers at once. Airlines, hospitals, and banks stopped
+working, and none of their own applications had changed.</p>
+
+<h3 id="s1-2">1.2 Custom, packaged, or rented</h3>
+
+<p>A business can get application software in three ways. Each one moves work, and control, between the
+business and somebody else.</p>
+
+<p><strong>Custom software</strong> is built for you, by your own developers or by a firm you hire. It fits
+exactly, and you pay for every hour of building it and every year of keeping it running. Domino's
+ordering system, which Chapter 4 called the business itself, is custom.</p>
+
+<p><strong>Packaged software</strong>, also called off-the-shelf software, is bought and installed on your own
+computers. It is cheaper and fits approximately, which is why Chapter 8 spent a whole case on configuring
+it versus customizing it. An accounting program a firm installs on its own servers is packaged
+software.</p>
+
+<p><strong>Software as a service (SaaS)</strong> is rented. It runs on the vendor's computers, you reach it
+through a browser or an app, and you pay a subscription. Gmail and Canvas are SaaS, and most new business
+software is now sold this way.</p>
+
+<figure class="diagram" style="margin:1.8rem auto;max-width:480px">
+<svg viewBox="0 0 460 262" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="f1T f1D"
+     style="width:100%;height:auto;font-family:var(--sans)">
+<title id="f1T">Three ways to get software, and what each one costs you</title>
+<desc id="f1D">A grid with three columns, custom, packaged, and SaaS, and four rows: how closely the
+software fits your business, the work you carry to run it, your say over what changes, and the cost to
+start. Each cell is scored with one to three filled dots. Custom scores three on every row, packaged
+scores two on every row, and SaaS scores one on every row. Every row falls together from left to
+right.</desc>
+<text x="252" y="24" font-size="12" font-weight="700" fill="var(--ink)" text-anchor="middle">CUSTOM</text>
+<text x="334" y="24" font-size="12" font-weight="700" fill="var(--ink)" text-anchor="middle">PACKAGED</text>
+<text x="414" y="16" font-size="12" font-weight="700" fill="var(--ink)" text-anchor="middle">SAAS</text>
+<text x="414" y="30" font-size="11" fill="var(--muted)" text-anchor="middle">(rented)</text>
+<line x1="0" y1="40" x2="460" y2="40" stroke="var(--rule)" stroke-width="1"/>
+<text x="0" y="74" font-size="12.5" fill="var(--ink)">How closely it fits you</text>
+<circle cx="237" cy="70" r="5.6" fill="var(--magenta)"/><circle cx="252" cy="70" r="5.6" fill="var(--magenta)"/><circle cx="267" cy="70" r="5.6" fill="var(--magenta)"/><circle cx="319" cy="70" r="5.6" fill="var(--magenta)"/><circle cx="334" cy="70" r="5.6" fill="var(--magenta)"/><circle cx="349" cy="70" r="5" fill="none" stroke="var(--ink)" stroke-width="1.1"/><circle cx="399" cy="70" r="5.6" fill="var(--magenta)"/><circle cx="414" cy="70" r="5" fill="none" stroke="var(--ink)" stroke-width="1.1"/><circle cx="429" cy="70" r="5" fill="none" stroke="var(--ink)" stroke-width="1.1"/>
+<text x="0" y="116" font-size="12.5" fill="var(--ink)">Work you carry to run it</text>
+<circle cx="237" cy="112" r="5.6" fill="var(--magenta)"/><circle cx="252" cy="112" r="5.6" fill="var(--magenta)"/><circle cx="267" cy="112" r="5.6" fill="var(--magenta)"/><circle cx="319" cy="112" r="5.6" fill="var(--magenta)"/><circle cx="334" cy="112" r="5.6" fill="var(--magenta)"/><circle cx="349" cy="112" r="5" fill="none" stroke="var(--ink)" stroke-width="1.1"/><circle cx="399" cy="112" r="5.6" fill="var(--magenta)"/><circle cx="414" cy="112" r="5" fill="none" stroke="var(--ink)" stroke-width="1.1"/><circle cx="429" cy="112" r="5" fill="none" stroke="var(--ink)" stroke-width="1.1"/>
+<text x="0" y="158" font-size="12.5" fill="var(--ink)">Your say over what changes</text>
+<circle cx="237" cy="154" r="5.6" fill="var(--magenta)"/><circle cx="252" cy="154" r="5.6" fill="var(--magenta)"/><circle cx="267" cy="154" r="5.6" fill="var(--magenta)"/><circle cx="319" cy="154" r="5.6" fill="var(--magenta)"/><circle cx="334" cy="154" r="5.6" fill="var(--magenta)"/><circle cx="349" cy="154" r="5" fill="none" stroke="var(--ink)" stroke-width="1.1"/><circle cx="399" cy="154" r="5.6" fill="var(--magenta)"/><circle cx="414" cy="154" r="5" fill="none" stroke="var(--ink)" stroke-width="1.1"/><circle cx="429" cy="154" r="5" fill="none" stroke="var(--ink)" stroke-width="1.1"/>
+<text x="0" y="200" font-size="12.5" fill="var(--ink)">Cost to start</text>
+<circle cx="237" cy="196" r="5.6" fill="var(--magenta)"/><circle cx="252" cy="196" r="5.6" fill="var(--magenta)"/><circle cx="267" cy="196" r="5.6" fill="var(--magenta)"/><circle cx="319" cy="196" r="5.6" fill="var(--magenta)"/><circle cx="334" cy="196" r="5.6" fill="var(--magenta)"/><circle cx="349" cy="196" r="5" fill="none" stroke="var(--ink)" stroke-width="1.1"/><circle cx="399" cy="196" r="5.6" fill="var(--magenta)"/><circle cx="414" cy="196" r="5" fill="none" stroke="var(--ink)" stroke-width="1.1"/><circle cx="429" cy="196" r="5" fill="none" stroke="var(--ink)" stroke-width="1.1"/>
+<line x1="0" y1="218" x2="460" y2="218" stroke="var(--rule)" stroke-width="1"/>
+<text x="0" y="238" font-size="11.5" fill="var(--muted)">Every row falls together. You cannot keep the fit and</text>
+<text x="0" y="254" font-size="11.5" fill="var(--muted)">the control without carrying the work.</text>
+</svg>
+<figcaption style="font-family:var(--sans);font-size:.95rem;color:var(--muted);margin-top:.55rem;line-height:1.55"><strong style="color:var(--ink)">Moving right, you carry less and control less.</strong>
+Custom software is all yours, including every fix. SaaS hands most of the running to the vendor, and with
+it most of the say over what changes and when. Neither end is better. The decision is which work you
+want to carry for which system, and section 2.6 is about how to make it.</figcaption>
+</figure>
+
+<p>Hold one fact for the main case. Domino's built its own ordering system, so whatever that software did
+to customers, the company had designed it.</p>
+
+<h3 id="s1-3">1.3 Open source, and the license that comes with it</h3>
+
+<p><strong>Open source software</strong> is software whose source code, the instructions programmers
+write, is published for anyone to read, use, and change. <strong>Proprietary software</strong> keeps its
+code private, and you get only the right to run it. Linux, which runs a large share of the internet's
+servers, is open source, and so is much of Android.</p>
+
+<p>Open source is everywhere, including inside the software you pay for. When the firm Black Duck audited
+947 commercial codebases for its 2026 report, 98 percent contained open source components. The average
+application contained about 1,180 of them.<sup class="cite"><a href="#src-1" aria-label="Source 1">1</a></sup> If you buy software today, you are almost
+certainly buying open source inside it.</p>
+
+<p>Open source is free to download. It is not free to own. Every open source project comes with a
+<strong>license</strong>, the legal terms that say what you may do with the code. Some licenses let you do
+nearly anything. Others require you to publish your own changes if you distribute the result. The same
+audit found license conflicts in 68 percent of the codebases it examined.<sup class="cite"><a href="#src-1" aria-label="Source 1">1</a></sup></p>
+
+<p>The larger cost is keeping the parts current. Somebody inside the company has to know which open source
+components it runs and update them when a flaw is found. Chapter 10's Equifax breach began with exactly
+that failure: a publicly announced flaw in Apache Struts, an open source framework, left unpatched on a
+system that faced the internet. The code was free. Not tracking it cost a great deal.</p>
+
+<h3 id="s1-4">1.4 How software gets built, and what AI changes</h3>
+
+<p>Chapter 5 walked through how software gets built: requirements, design, building, testing, and launch,
+whether in one long sequence or in short cycles. That process has not changed. Two things have changed
+who does the building.</p>
+
+<p>The first is <strong>low-code</strong> tools, which let people who are not programmers build simple
+applications by arranging ready-made pieces on a screen. A sales manager can build a form that feeds a
+spreadsheet without filing a request with IT.</p>
+
+<p>The second is much bigger. <strong>AI coding assistants</strong> write code from a plain-language
+description of what you want. By 2026 many professional programmers would not work without one. So does
+AI make software cheaper to build? The evidence says yes, sometimes, and by less than it feels.</p>
+
+<p>In a 2023 experiment by researchers at Microsoft, GitHub, and MIT, programmers using GitHub's AI
+assistant finished a set task, writing a small web server, 55.8 percent faster than programmers without
+it.<sup class="cite"><a href="#src-2" aria-label="Source 2">2</a></sup> GitHub sells that assistant, which is worth knowing when you read the number. In 2025 the
+research group METR ran a harder test. Experienced developers worked on real tasks in large projects
+they already knew well. With AI allowed, they took 19 percent longer. Afterward, they estimated that AI
+had made them about 20 percent faster.<sup class="cite"><a href="#src-2" aria-label="Source 2">2</a></sup></p>
+
+<p>By early 2026 METR said developers were probably faster than in its first study, but it could not
+measure by how much. Too many of them refused to do half their work without AI, even when they were paid
+to take part.<sup class="cite"><a href="#src-2" aria-label="Source 2">2</a></sup> The tools had become part of how the work was done before anyone could measure
+what they were worth. Chapter 6 would call that a measurement problem, and it is one.</p>
+
+<p>Here is the plain answer, and its conditions. AI makes writing code cheaper, sometimes much cheaper,
+especially for small, new, well-defined tasks. It does not make owning code cheaper. Code is written once
+and then maintained for years. It gets fixed, updated, connected to new systems, and checked for
+security flaws. The work you skip now and owe later has a name, <strong>technical debt</strong>, and AI
+makes it easier to borrow. When somebody tells you a system can be built in a weekend, ask who will
+maintain it in its third year.</p>
+
+<h3 id="s1-5">1.5 How software connects: APIs</h3>
+
+<p>Business software almost never works alone. A sale at a register has to lower the inventory count,
+charge a card, add points to a loyalty account, and land in the accounting system. Those are often four
+systems from four vendors, and they talk to each other through APIs.</p>
+
+<p>An <strong>application programming interface (API)</strong> is a published set of requests one program
+can make of another, along with the answers it will give back. A weather app owns no weather stations. It
+sends a request to a weather service's API and shows you the answer. Domino's AnyWare, from Chapter 4,
+was the same idea in the other direction: one ordering system that accepted orders from many
+channels.</p>
+
+<figure class="diagram" style="margin:1.8rem auto;max-width:600px">
+<svg viewBox="0 0 600 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="f2T f2D"
+     style="width:100%;height:auto;font-family:var(--sans)">
+<title id="f2T">One sale at a register, and the four systems it touches</title>
+<desc id="f2D">A box in the center labeled the register, one sale, is connected by four lines to four
+boxes in the corners: the card processor, the inventory system, the loyalty program, and accounting. Each
+line is labeled API. Three lines are solid. The line to the loyalty program is dashed and labeled as an
+old API the vendor is retiring.</desc>
+<rect x="215" y="122" width="170" height="56" fill="var(--magenta)" stroke="var(--ink)" stroke-width="1"/>
+<text x="300" y="146" font-size="12" font-weight="700" fill="var(--white)" text-anchor="middle">THE REGISTER</text>
+<text x="300" y="164" font-size="11" fill="var(--white)" text-anchor="middle">one sale</text>
+<rect x="0" y="20" width="160" height="46" fill="var(--off-white)" stroke="var(--ink)" stroke-width="1"/>
+<text x="80" y="40" font-size="11" font-weight="700" fill="var(--ink)" text-anchor="middle">Card processor</text>
+<text x="80" y="56" font-size="10" fill="var(--muted)" text-anchor="middle">a bank's company</text>
+<rect x="440" y="20" width="160" height="46" fill="var(--off-white)" stroke="var(--ink)" stroke-width="1"/>
+<text x="520" y="40" font-size="11" font-weight="700" fill="var(--ink)" text-anchor="middle">Inventory system</text>
+<text x="520" y="56" font-size="10" fill="var(--muted)" text-anchor="middle">a SaaS vendor</text>
+<rect x="0" y="234" width="160" height="46" fill="var(--off-white)" stroke="var(--ink)" stroke-width="1"/>
+<text x="80" y="254" font-size="11" font-weight="700" fill="var(--ink)" text-anchor="middle">Loyalty program</text>
+<text x="80" y="270" font-size="10" fill="var(--muted)" text-anchor="middle">a marketing vendor</text>
+<rect x="440" y="234" width="160" height="46" fill="var(--off-white)" stroke="var(--ink)" stroke-width="1"/>
+<text x="520" y="254" font-size="11" font-weight="700" fill="var(--ink)" text-anchor="middle">Accounting</text>
+<text x="520" y="270" font-size="10" fill="var(--muted)" text-anchor="middle">a packaged program</text>
+<line x1="160" y1="56" x2="215" y2="128" stroke="var(--ink)" stroke-width="1.4"/>
+<line x1="440" y1="56" x2="385" y2="128" stroke="var(--ink)" stroke-width="1.4"/>
+<line x1="440" y1="244" x2="385" y2="172" stroke="var(--ink)" stroke-width="1.4"/>
+<line x1="160" y1="244" x2="215" y2="172" stroke="var(--ink)" stroke-width="1.4" stroke-dasharray="5 4"/>
+<text x="194" y="80" font-size="11" font-weight="700" fill="var(--ink)">API</text>
+<text x="406" y="80" font-size="11" font-weight="700" fill="var(--ink)" text-anchor="end">API</text>
+<text x="406" y="218" font-size="11" font-weight="700" fill="var(--ink)" text-anchor="end">API</text>
+<text x="172" y="204" font-size="11" font-weight="700" fill="var(--magenta)" text-anchor="end">old API,</text>
+<text x="172" y="218" font-size="11" fill="var(--magenta)" text-anchor="end">being retired</text>
+</svg>
+<figcaption style="font-family:var(--sans);font-size:.95rem;color:var(--muted);margin-top:.55rem;line-height:1.55"><strong style="color:var(--ink)">The register is one box. The sale touches four.</strong>
+Every line is an API, and every API belongs to somebody else. The dashed one is the line nobody notices
+until the vendor announces that the old version stops working at the end of the quarter.</figcaption>
+</figure>
+
+<p>Two consequences follow for a manager. First, a system's real cost includes connecting it to
+everything else, which is why integration appears in the cost section below. Second, an API is a promise
+that another company can change. When a vendor retires an old API or starts charging for it, every
+system built on it has to change too, on the vendor's schedule rather than yours.</p>
+
+<h3 id="s1-6">1.6 Every update is a decision</h3>
+
+<p>Software is never finished. Vendors release <strong>updates</strong> constantly. Some fix security
+flaws, some add features, and some quietly remove them. With SaaS, the vendor decides when an update
+arrives. With custom software, your own team decides, and owns the result.</p>
+
+<p>Treat every update as a decision with a cost on both sides. Skip a security update and you are Equifax.
+Ship a large update all at once, without testing it on the tasks real people do, and you are Sonos,
+which section 3 is about. The manager's question is not whether to update. It is who checks each update
+against the work people actually do, and who is allowed to say it is not ready.</p>
+
+<h2 id="select"><span class="num">2</span>Judging software, and choosing it</h2>
+
+<p>Section 1 was about where software comes from. This section is about the two judgments a business
+makes about it: whether it works for the people who use it, and whether it is the right thing to buy.
+The first is the job of user experience design. The second is the job of software selection, which most
+managers do many times in a career and are rarely taught.</p>
+
+<h3 id="s2-1">2.1 User experience: watching people use the thing</h3>
+
+<p><strong>User experience (UX)</strong> is everything a person experiences while using a product: finding
+it, learning it, getting a task done, recovering from a mistake, and leaving. The <strong>user interface
+(UI)</strong> is narrower. It is the screens, buttons, and messages a person actually touches. UX is the
+whole visit, and the UI is the room it happens in.</p>
+
+<p>For the first decades of computing, the interface was a command line: a blinking cursor waiting for
+typed instructions in a syntax you had to know already. The graphical interface, with windows, menus,
+and a mouse, did not make computers more powerful. It made them usable by far more people, and the
+personal computer industry grew out of that. Hold it as a principle: every interface decision is a
+decision about who is in your market.</p>
+
+<p>UX work rests on one habit. Watch real people try real tasks, and believe what you see over what you
+expected. You do not need a large study. The usability researcher Jakob Nielsen showed that about five
+test users find most of an interface's problems, and that three small rounds of testing teach more than
+one large one.<sup class="cite"><a href="#src-3" aria-label="Source 3">3</a></sup> The condition matters, though. Five users work only if they are like your real
+users, and if you have several kinds of users, each kind needs its own test. Five sighted employees will
+never find the problem a blind customer hits on the first screen.</p>
+
+<p>The other main UX method is a <strong>heuristic evaluation</strong>, in which an expert checks an
+interface against a short list of known principles. The best-known list is Nielsen's ten usability
+heuristics, published in 1994 and still in use.<sup class="cite"><a href="#src-3" aria-label="Source 3">3</a></sup> This week's lab teaches all ten. Two of them run
+through this chapter's cases. <em>Visibility of system status</em> says the system should always tell
+people what it is doing. <em>Error prevention</em> says the best error message is a design that stops
+the error from happening at all.</p>
+
+<p>UX skill can also be turned against the user. A <strong>dark pattern</strong> is an interface designed
+to push people into choices they would not otherwise make. In 2023 the Federal Trade Commission sued
+Amazon. It alleged that the Prime sign-up flow enrolled people without clear consent, and that cancelling
+took a long, confusing process Amazon had nicknamed internally after the <em>Iliad</em>, Homer's long war
+poem. One decline button read, &ldquo;No, I don't want Free Shipping.&rdquo; In September 2025 Amazon
+agreed to pay $2.5 billion, $1 billion as a civil penalty and $1.5 billion in refunds, without admitting
+wrongdoing.<sup class="cite"><a href="#src-4" aria-label="Source 4">4</a></sup></p>
+
+<p>Notice what that case says about UX as a business function. The people who designed those screens
+were skilled. The question was what they had been asked to make happen, and who had decided it.</p>
+
+<h3 id="s2-2">2.2 Usability: the part you can measure</h3>
+
+<p><strong>Usability</strong> is how easily people can use an interface to do what they came to do. It is
+the part of UX you can measure, by timing and counting while people work, and three properties do most
+of the work. <em>Learnability</em> is how quickly a new user can do the core task: can a first-time
+customer order a pizza without help? <em>Efficiency</em> is how fast the task goes once it is learned, for
+example how many taps a repeat order takes. <em>Error tolerance</em> is how hard it is to make a mistake,
+and how easily people recover from one: whether a wrong tap can be undone, or empties the whole cart.</p>
+
+<p>The business stakes add up quietly. A confusing checkout loses customers one abandoned cart at a time.
+Inside a company, hard-to-use software taxes every employee every day, a cost that never appears on the
+invoice for the system that causes it. One of this book's authors studied nurses using electronic medical
+records and found that the same system produced two kinds of stress. The good kind came when a demanding
+tool felt useful and somebody helped people learn it. The bad kind came when it felt imposed and
+pointless, and it predicted wanting to leave the job.<sup class="cite"><a href="#src-5" aria-label="Source 5">5</a></sup> Usability is a large part of the
+difference between the two.</p>
+
+<h3 id="s2-3">2.3 Accessibility is not a feature request</h3>
+
+<p>Usability asks whether a typical user can do the task. <strong>Accessibility</strong> asks the harder
+version: whether every user can, including people with disabilities the builders never pictured. That
+includes blind users who rely on a <strong>screen reader</strong>, software that reads the screen aloud;
+deaf users who need captions; and people who use a keyboard or their voice because they cannot use a
+mouse.</p>
+
+<p>The working standard is the <strong>Web Content Accessibility Guidelines (WCAG)</strong>, published free
+by the World Wide Web Consortium, the group that sets web standards.<sup class="cite"><a href="#src-6" aria-label="Source 6">6</a></sup> They are organized around four
+properties. Content must be <em>perceivable</em>, so an image has a text description a screen reader can
+speak. Controls must be <em>operable</em>, so every button works from the keyboard and not just with a
+mouse. The page must be <em>understandable</em>, so an error message says what went wrong in plain words.
+And it must be <em>robust</em>, so the tools people bring, such as a screen reader, can tell what each
+control is.</p>
+
+<p>Two facts turn accessibility from charity into strategy. The first is scale: the World Health
+Organization estimates that about 1.3 billion people, roughly one in six, live with a significant
+disability, a market no business would knowingly lock out.<sup class="cite"><a href="#src-7" aria-label="Source 7">7</a></sup> The second is the <strong>curb-cut
+effect</strong>: features built for disability keep turning out to serve everyone.</p>
+
+<figure class="diagram" style="margin:1.9rem auto;max-width:560px">
+<img src="curb-cut-colchester.jpg" width="960" height="723" loading="lazy" style="width:100%;height:auto"
+ alt="A concrete sidewalk beside a quiet street on a sunny autumn day. Instead of ending at a raised curb, the sidewalk slopes gently down to the level of the road. Just before the road, a rectangle of reddish textured paving marks the edge of the crossing. Grass and fallen leaves line both sides, and cars are parked in the background.">
+<figcaption style="font-family:var(--sans);font-size:.95rem;color:var(--text-light);margin-top:.55rem;line-height:1.55">
+A curb cut in Colchester, Vermont. Ramps like this were built so wheelchair users could cross the street.
+Now they carry strollers, suitcases, bikes, and delivery carts, and almost nobody notices them. The
+textured patch warns blind pedestrians where the road begins. Software works the same way: captions help
+in a noisy gym, and high contrast helps on a phone in bright sun.
+<br><br>Photograph: Ezekielf, via Wikimedia Commons, CC0 (public domain dedication).
+</figcaption>
+</figure>
+
+<p>There is also a deadline close to home. Under a 2024 Justice Department rule, state and local
+governments, public universities included, must make their websites, apps, and online course materials
+meet WCAG 2.1. For large institutions like Western, the deadline is now 26 April 2027.<sup class="cite"><a href="#src-8" aria-label="Source 8">8</a></sup> Every course
+page, every PDF a professor posts, and every form you fill in to register for classes is covered.</p>
+
+<p>Accessible design is, reliably, just better design. Building it in from the start costs a fraction of
+fixing it later under a court order, and section 4 shows what the court order looks like.</p>
+
+<h3 id="s2-4">2.4 The selection process</h3>
+
+<p>Design is one software decision a business makes. Selection is the other, and by far the more common,
+because most companies buy far more software than they build. Done badly, it produces the systems
+everyone hates, and Chapter 8 showed you the hundred-million-dollar version. The professional process is
+unglamorous and learnable, and it has four steps.</p>
+
+<p>First, write the requirements before you see any vendor demo, and split them into must-haves and
+nice-to-haves. Otherwise a good demo will write your requirements for you. Many organizations send the
+list to vendors as a formal <strong>request for proposal (RFP)</strong>.</p>
+
+<p>Second, run <strong>scripted demos</strong>. Every vendor on the shortlist performs your tasks on your
+sample data, not its rehearsed best case. A grocery co-op, for example, makes each vendor process a
+member discount on a real receipt.</p>
+
+<p>Third, work out the total cost of ownership, which section 2.5 explains.</p>
+
+<p>Fourth, check references and run a <strong>pilot</strong>. Talk to companies your size that use the
+product, then let real users try it on real work before you sign. A pilot is UX research by another
+name, and it is the step most often cut when a deadline gets close.</p>
+
+<p>After this chapter, one line belongs in every requirements list: the software must meet WCAG, checked
+in the demo with a screen reader running. Section 4 shows what that line is worth.</p>
+
+<h3 id="s2-5">2.5 Total cost of ownership</h3>
+
+<p><strong>Total cost of ownership (TCO)</strong> is everything a system costs over its life, not just the
+price on the quote. The license or subscription is often the smaller part. Add setup, connecting the
+system to everything else, moving your data in, training people, support, upgrades, and the cost of
+leaving later.</p>
+
+<figure class="diagram" style="margin:1.8rem auto;max-width:600px">
+<svg viewBox="0 0 600 246" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="f3T f3D"
+     style="width:100%;height:auto;font-family:var(--sans)">
+<title id="f3T">What a rented system costs over five years, illustrated</title>
+<desc id="f3D">A single horizontal bar divided into seven parts, with illustrative shares of five-year
+cost. The subscription, shown dark and labeled as the quote, is 35 percent. The other 65 percent is
+everything else: implementation 15 percent, integration 15 percent, support and administration 15
+percent, training 10 percent, moving data in 5 percent, and leaving later 5 percent. A legend below lists
+each part.</desc>
+<text x="0" y="16" font-size="10.5" font-weight="700" fill="var(--ink)">THE QUOTE</text>
+<text x="210" y="16" font-size="10.5" font-weight="700" fill="var(--magenta)">EVERYTHING ELSE: 65%</text>
+<line x1="212" y1="24" x2="600" y2="24" stroke="var(--magenta)" stroke-width="1.4"/>
+<line x1="212" y1="24" x2="212" y2="32" stroke="var(--magenta)" stroke-width="1.4"/>
+<line x1="599" y1="24" x2="599" y2="32" stroke="var(--magenta)" stroke-width="1.4"/>
+<rect x="0" y="36" width="210" height="48" fill="var(--ink)"/>
+<text x="105" y="65" font-size="12" font-weight="700" fill="var(--white)" text-anchor="middle">Subscription 35%</text>
+<rect x="210" y="36" width="90" height="48" fill="var(--magenta)" stroke="var(--white)" stroke-width="1"/>
+<rect x="300" y="36" width="90" height="48" fill="var(--magenta-pale)" stroke="var(--ink)" stroke-width="1"/>
+<rect x="390" y="36" width="90" height="48" fill="var(--magenta)" stroke="var(--white)" stroke-width="1"/>
+<rect x="480" y="36" width="60" height="48" fill="var(--magenta-pale)" stroke="var(--ink)" stroke-width="1"/>
+<rect x="540" y="36" width="30" height="48" fill="var(--magenta)" stroke="var(--white)" stroke-width="1"/>
+<rect x="570" y="36" width="30" height="48" fill="var(--magenta-pale)" stroke="var(--ink)" stroke-width="1"/>
+<text x="255" y="65" font-size="10.5" font-weight="700" fill="var(--white)" text-anchor="middle">15%</text>
+<text x="345" y="65" font-size="10.5" font-weight="700" fill="var(--ink)" text-anchor="middle">15%</text>
+<text x="435" y="65" font-size="10.5" font-weight="700" fill="var(--white)" text-anchor="middle">15%</text>
+<text x="510" y="65" font-size="10.5" font-weight="700" fill="var(--ink)" text-anchor="middle">10%</text>
+<text x="0" y="118" font-size="11" fill="var(--ink)">Implementation and setup</text><text x="250" y="118" font-size="11" fill="var(--muted)">15%</text>
+<text x="0" y="138" font-size="11" fill="var(--ink)">Integration with other systems</text><text x="250" y="138" font-size="11" fill="var(--muted)">15%</text>
+<text x="0" y="158" font-size="11" fill="var(--ink)">Support and administration</text><text x="250" y="158" font-size="11" fill="var(--muted)">15%</text>
+<text x="320" y="118" font-size="11" fill="var(--ink)">Training</text><text x="560" y="118" font-size="11" fill="var(--muted)">10%</text>
+<text x="320" y="138" font-size="11" fill="var(--ink)">Moving your data in</text><text x="560" y="138" font-size="11" fill="var(--muted)">5%</text>
+<text x="320" y="158" font-size="11" fill="var(--ink)">Leaving later</text><text x="560" y="158" font-size="11" fill="var(--muted)">5%</text>
+<line x1="0" y1="180" x2="600" y2="180" stroke="var(--rule)" stroke-width="1"/>
+<text x="0" y="202" font-size="10.5" fill="var(--muted)">Shares are illustrative, in the order of the bar from left to right.</text>
+<text x="0" y="220" font-size="10.5" fill="var(--muted)">They show the shape of the problem, not any one company's numbers.</text>
+</svg>
+<figcaption style="font-family:var(--sans);font-size:.95rem;color:var(--muted);margin-top:.55rem;line-height:1.55"><strong style="color:var(--ink)">The quote is the dark bar. Everything else is the system.</strong>
+The proportions are invented to show the shape. Real TCO work fills in your own numbers, and the reason
+to do it is that the price on the quote is rarely the biggest one. The two smallest boxes on the right are
+the ones nobody budgets for at all.</figcaption>
+</figure>
+
+<p>Two costs get missed most often. One is integration, from section 1.5, because no vendor quotes for
+connecting to systems it does not sell. The other is leaving, because nobody plans to leave. Ask on the
+first day how you would get your data out, in what format, and at what cost. Chapter 13 asks the same
+question about the cloud.</p>
+
+<h3 id="s2-6">2.6 Build, buy, or subscribe, now that AI can write code</h3>
+
+<p>The strategic part of selection is the oldest question in corporate IT: build it, buy it, or rent it?
+The working rule comes from Chapter 3. If a capability is a <strong>commodity</strong>, something every
+business does the same way, such as payroll, email, or accounting, buy it or subscribe. Building it
+yourself buys no advantage and all the upkeep. If the capability is your <strong>differentiator</strong>,
+the thing customers choose you for, owning it can be worth the cost. That is why Domino's built its own
+ordering system.</p>
+
+<figure class="diagram" style="margin:1.8rem auto;max-width:560px">
+<svg viewBox="0 0 560 330" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="f4T f4D"
+     style="width:100%;height:auto;font-family:var(--sans)">
+<title id="f4T">Build, buy, or subscribe, as two questions</title>
+<desc id="f4D">A two by two grid. The rows ask whether customers choose you for this capability, yes on
+top and no below. The columns ask whether a good rented version exists, yes on the left and no on the
+right. Top left: own the part customers see and rent the rest. Top right: build it. Bottom left:
+subscribe. Bottom right: buy a package or build something small. The top row is shaded as the only place
+building pays. A dashed outline around the bottom row carries a note that AI makes these look buildable
+but the upkeep has not moved.</desc>
+<text x="300" y="16" font-size="10.5" font-weight="700" fill="var(--ink)" text-anchor="middle">A GOOD RENTED VERSION EXISTS?</text>
+<text x="200" y="36" font-size="10.5" fill="var(--muted)" text-anchor="middle">Yes</text>
+<text x="420" y="36" font-size="10.5" fill="var(--muted)" text-anchor="middle">No</text>
+<text x="16" y="146" font-size="10.5" font-weight="700" fill="var(--ink)" transform="rotate(-90 16 146)" text-anchor="middle">CUSTOMERS CHOOSE YOU FOR IT?</text>
+<text x="70" y="100" font-size="10.5" fill="var(--muted)" text-anchor="end">Yes</text>
+<text x="70" y="206" font-size="10.5" fill="var(--muted)" text-anchor="end">No</text>
+<rect x="90" y="46" width="220" height="104" fill="var(--magenta-pale)" stroke="var(--ink)" stroke-width="1"/>
+<rect x="310" y="46" width="220" height="104" fill="var(--magenta-pale)" stroke="var(--ink)" stroke-width="1"/>
+<rect x="90" y="150" width="220" height="104" fill="var(--off-white)" stroke="var(--ink)" stroke-width="1"/>
+<rect x="310" y="150" width="220" height="104" fill="var(--off-white)" stroke="var(--ink)" stroke-width="1"/>
+<text x="200" y="88" font-size="13" font-weight="700" fill="var(--ink)" text-anchor="middle">Own what they see,</text>
+<text x="200" y="106" font-size="13" font-weight="700" fill="var(--ink)" text-anchor="middle">rent the rest</text>
+<text x="200" y="128" font-size="10.5" fill="var(--muted)" text-anchor="middle">an ordering app on rented computers</text>
+<text x="420" y="96" font-size="13" font-weight="700" fill="var(--magenta)" text-anchor="middle">Build it</text>
+<text x="420" y="118" font-size="10.5" fill="var(--muted)" text-anchor="middle">where owning pays</text>
+<text x="200" y="200" font-size="13" font-weight="700" fill="var(--ink)" text-anchor="middle">Subscribe</text>
+<text x="200" y="222" font-size="10.5" fill="var(--muted)" text-anchor="middle">payroll, email, accounting</text>
+<text x="420" y="192" font-size="13" font-weight="700" fill="var(--ink)" text-anchor="middle">Buy a package,</text>
+<text x="420" y="210" font-size="13" font-weight="700" fill="var(--ink)" text-anchor="middle">or build small</text>
+<text x="420" y="232" font-size="10.5" fill="var(--muted)" text-anchor="middle">a niche internal tool</text>
+<rect x="84" y="144" width="452" height="116" fill="none" stroke="var(--magenta)" stroke-width="1.6" stroke-dasharray="6 4"/>
+<text x="90" y="284" font-size="10.5" font-weight="700" fill="var(--magenta)">What AI changed: the bottom row now looks buildable, because a first version is cheap.</text>
+<text x="90" y="302" font-size="10.5" fill="var(--magenta)">What it did not change: the years of upkeep, which a vendor spreads over thousands</text>
+<text x="90" y="318" font-size="10.5" fill="var(--magenta)">of customers and you would carry alone.</text>
+</svg>
+<figcaption style="font-family:var(--sans);font-size:.95rem;color:var(--muted);margin-top:.55rem;line-height:1.55"><strong style="color:var(--ink)">Ask two questions and the answer is usually clear.</strong>
+Building pays only in the top row, where customers would notice the difference. The dashed outline is
+the temptation AI has created, not a change in the rule.</figcaption>
+</figure>
+
+<p>AI changes one side of this calculation. When code was expensive to write, the cost of building kept
+most companies disciplined: nobody built their own payroll system, because it would take a team a year.
+If an AI assistant can produce a working version in a week, the temptation is to build commodities after
+all. The rule still holds, because the point of section 1.4 still holds. The week of building is the
+cheap part. The years of updates, security fixes, and tax-law changes are the expensive part, and a
+vendor spreads that cost across thousands of customers while you would carry it alone.</p>
+
+<p>Where AI does change the answer is at the edges. Small internal tools that nobody sells, a form here or
+a report there, are now cheap enough that a team can build one before it buys anything. The test is
+simple to say and hard to apply: would doing this better than rivals change what customers do? If not,
+rent it, and spend your building time on the thing they would notice.</p>
+
+<div class="tryit" id="bbs">
+  <div class="tryit-head">Quick quiz &middot; Build, buy, or subscribe?</div>
+  <p class="tryit-intro">Five software needs at the Cascadia co-op. Decide what it should do about each one before you check.</p>
+  <div id="bbsrows"></div>
+  <p class="tryit-note">Ask two questions. Is this the thing customers choose us for? If yes, owning it can be worth the cost. If no, is it standard enough that a rented version exists? Subscribe if it is; buy a license if you need it on your own machines.</p>
+</div>
+
+<script>
+(function(){
+  var host=document.getElementById('bbsrows');
+  if(!host)return;
+  var F=["Build", "Buy", "Subscribe"];
+  var R=[{"t": "Payroll for forty employees across three stores.", "a": "Subscribe", "why": "Every company runs payroll and none of them wins customers with it. A rented service that stays current with tax law is the cheapest correct answer."}, {"t": "The member-recognition feature that greets a returning member by name and remembers their last three purchases.", "a": "Build", "why": "This is the thing a co-op offers that a big-box store cannot. Owning it means owning the data underneath it, which is Chapter 3's flywheel."}, {"t": "A spreadsheet program for the finance team.", "a": "Buy", "why": "Commodity software that needs to run on the co-op's own machines, including the ones without reliable internet. A license is the fit; nobody is building a spreadsheet."}, {"t": "Email and calendars for staff.", "a": "Subscribe", "why": "Standard, hosted, and nobody's differentiator. The only decision is which vendor, and the pilot step exists to make it."}, {"t": "A model that predicts which members are about to lapse, using the co-op's own purchase history.", "a": "Build", "why": "The value is in the co-op's data, which no vendor has. The model itself may use rented tools, but the thing that makes it work is owned."}];
+  R.forEach(function(r){
+    var row=document.createElement('div'); row.className='wrow';
+    row.innerHTML='<div class="wq">'+r.t+'</div><div class="wbtns">'
+      +F.map(function(f){return '<button type="button" data-f="'+f+'">'+f+'</button>';}).join('')
+      +'</div><div class="wout" role="status" aria-live="polite" hidden></div>';
+    host.appendChild(row);
+    var bs=row.querySelectorAll('button'), out=row.querySelector('.wout');
+    bs.forEach(function(b){
+      b.addEventListener('click',function(){
+        if(!out.hidden)return;
+        var ok=b.getAttribute('data-f')===r.a;
+        bs.forEach(function(x){x.disabled=true;});
+        b.className='you '+(ok?'right':'wrong');
+        if(!ok) bs.forEach(function(x){ if(x.getAttribute('data-f')===r.a) x.className='you right'; });
+        out.hidden=false; out.className='wout '+(ok?'yes':'no');
+        out.innerHTML='<b>'+r.a+'.</b> '+r.why;
+      });
+    });
+  });
+})();
+</script>
+
+<h2 id="cases"><span class="num">3</span>Two interfaces that decided the outcome</h2>
+
+<p>Before the main case, here are two short ones. In each, the software underneath did exactly what it was
+built to do, and the interface decided the outcome anyway. The first is a bank and a checkbox. The second
+is a speaker company and an app.</p>
+
+<h3 id="s3-1">3.1 Mini-case 1 &middot; 2020: the $900 million checkbox</h3>
+
+<p>On 11 August 2020, Citibank was managing a large loan to the cosmetics company Revlon. Its job that
+afternoon was routine: pass about $7.8 million of interest from Revlon on to the loan's lenders.<sup class="cite"><a href="#src-9" aria-label="Source 9">9</a></sup>
+Because the loan was also being restructured, staff had to process the payment in an unusual way. They
+entered it in the payment system as if the whole loan were being paid off. Then they directed the
+principal, about $894 million, to an internal holding account, called a wash account, so that it would
+never leave the bank.</p>
+
+<p>The system was Flexcube, a loan-processing program Citibank used to send wire payments. Most payments
+in it go to outside parties, so its default was to send money out of the bank unless the person entering
+a payment overrode that default. The bank's own manual said that keeping the principal inside took three
+fields, all set to the wash account: FRONT, FUND, and PRINCIPAL.<sup class="cite"><a href="#src-9" aria-label="Source 9">9</a></sup></p>
+
+<p>The payment went through Citibank's six-eye check, which takes three people. A maker enters the
+payment, a checker reviews it, and an approver signs off. All three believed, wrongly, that setting the
+PRINCIPAL field alone was enough. The maker set one field of the three. The checker agreed. The approver
+replied that it looked good and that the principal was going to the wash account.<sup class="cite"><a href="#src-9" aria-label="Source 9">9</a></sup></p>
+
+<figure class="diagram" style="margin:1.8rem auto;max-width:540px">
+<svg viewBox="0 0 540 316" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="f5T f5D"
+     style="width:100%;height:auto;font-family:var(--sans)">
+<title id="f5T">The payment screen, simplified</title>
+<desc id="f5D">A simplified drawing of a payment entry screen. Three rows each have a checkbox, a field
+name, and an account box: FRONT, unchecked and empty; FUND, unchecked and empty; PRINCIPAL, checked and
+set to the wash account. A note says the manual required all three. Below is a warning box that reads:
+Account used is Wire Account and Funds will be sent out of the bank. Do you want to continue? It has Yes
+and No buttons. A note beside it says the amount was not shown.</desc>
+<text x="0" y="14" font-size="10.5" font-weight="700" fill="var(--ink)">PAYMENT ENTRY (SIMPLIFIED)</text>
+<rect x="0" y="22" width="330" height="128" fill="none" stroke="var(--rule)" stroke-width="1"/>
+<rect x="16" y="40" width="16" height="16" fill="var(--white)" stroke="var(--ink)" stroke-width="1.2"/>
+<text x="44" y="53" font-size="11" font-weight="700" fill="var(--ink)">FRONT</text>
+<rect x="150" y="38" width="164" height="20" fill="var(--off-white)" stroke="var(--ink)" stroke-width="1"/>
+<rect x="16" y="78" width="16" height="16" fill="var(--white)" stroke="var(--ink)" stroke-width="1.2"/>
+<text x="44" y="91" font-size="11" font-weight="700" fill="var(--ink)">FUND</text>
+<rect x="150" y="76" width="164" height="20" fill="var(--off-white)" stroke="var(--ink)" stroke-width="1"/>
+<rect x="16" y="116" width="16" height="16" fill="var(--magenta)" stroke="var(--ink)" stroke-width="1.2"/>
+<path d="M19 124 L23 129 L30 119" fill="none" stroke="var(--white)" stroke-width="2"/>
+<text x="44" y="129" font-size="11" font-weight="700" fill="var(--ink)">PRINCIPAL</text>
+<rect x="150" y="114" width="164" height="20" fill="var(--off-white)" stroke="var(--ink)" stroke-width="1"/>
+<text x="158" y="128" font-size="10.5" fill="var(--ink)">wash account</text>
+<text x="346" y="50" font-size="10.5" font-weight="700" fill="var(--magenta)">The manual: all three</text>
+<text x="346" y="64" font-size="10.5" fill="var(--magenta)">must name the wash account.</text>
+<text x="346" y="96" font-size="10.5" font-weight="700" fill="var(--magenta)">What all three reviewers</text>
+<text x="346" y="110" font-size="10.5" fill="var(--magenta)">believed: this one box</text>
+<text x="346" y="124" font-size="10.5" fill="var(--magenta)">was enough.</text>
+<rect x="0" y="174" width="330" height="104" fill="var(--off-white)" stroke="var(--ink)" stroke-width="1.2"/>
+<path d="M18 208 L28 190 L38 208 Z" fill="none" stroke="var(--ink)" stroke-width="1.4"/>
+<text x="28" y="205" font-size="11" font-weight="700" fill="var(--ink)" text-anchor="middle">!</text>
+<text x="50" y="196" font-size="10.5" fill="var(--ink)">Account used is Wire Account and</text>
+<text x="50" y="211" font-size="10.5" fill="var(--ink)">Funds will be sent out of the bank.</text>
+<text x="50" y="226" font-size="10.5" fill="var(--ink)">Do you want to continue?</text>
+<rect x="160" y="242" width="70" height="24" fill="var(--magenta)" stroke="var(--ink)" stroke-width="1"/>
+<text x="195" y="258" font-size="11" font-weight="700" fill="var(--white)" text-anchor="middle">Yes</text>
+<rect x="244" y="242" width="70" height="24" fill="var(--white)" stroke="var(--ink)" stroke-width="1"/>
+<text x="279" y="258" font-size="11" font-weight="700" fill="var(--ink)" text-anchor="middle">No</text>
+<text x="346" y="206" font-size="10.5" font-weight="700" fill="var(--magenta)">How much? Not shown.</text>
+<text x="346" y="220" font-size="10.5" fill="var(--magenta)">True for $7.8 million,</text>
+<text x="346" y="234" font-size="10.5" fill="var(--magenta)">true for $901.7 million.</text>
+<text x="0" y="304" font-size="10" fill="var(--muted)">Drawn from the court's description of the screen and the warning. Not a screenshot.</text>
+</svg>
+<figcaption style="font-family:var(--sans);font-size:.95rem;color:var(--muted);margin-top:.55rem;line-height:1.55"><strong style="color:var(--ink)">A warning that is true either way tells you nothing.</strong>
+The screen asked for three matching entries to do the safe thing and only one to do the dangerous one.
+Then it warned about money leaving the bank, which was also true of the payment everyone meant to make.
+Neither part of the screen gave anyone a reason to stop.</figcaption>
+</figure>
+
+<p>When the checker went to release the payment, the screen showed the warning in the drawing above.
+It did not say how much money would leave. The checker expected to release an interest payment, so the
+answer was yes.<sup class="cite"><a href="#src-9" aria-label="Source 9">9</a></sup> The next morning, reconciling the previous day's payments, the same team found
+that the bank had wired about $894 million of its own money to 315 lenders, on top of the interest.</p>
+
+<p>Most lenders sent the money back. A group that had received about $500 million refused. In February
+2021 a federal judge ruled that they could keep it, and called the payment one of the biggest blunders
+in banking history. In September 2022 the appeals court reversed that ruling, and the money had to be
+returned.<sup class="cite"><a href="#src-9" aria-label="Source 9">9</a></sup></p>
+
+<p><strong>What decided the outcome: three fields and a warning with no number in it. The component:
+software.</strong> Three trained people, following a correct process, held the same wrong picture of
+what one checkbox did, and the interface gave none of them a reason to doubt it. A second and third
+reviewer cannot catch a mistake when all three are reading the same misleading screen.</p>
+
+<div class="mcq"><b>Check yourself</b>Name two of Nielsen's heuristics from section 2.1 that this screen
+broke, and say what a better design would have shown at each point. Then say why adding a fourth
+reviewer would not have helped.
+<details style="margin-top:.6rem"><summary style="cursor:pointer;font-family:var(--sans);font-size:.85rem;font-weight:600">Show the answer</summary><p>Error prevention and visibility of system status. On error prevention: a screen where keeping money in the bank takes three matching entries, and getting one wrong sends it out, invites exactly this mistake. A better design treats the wash account as one choice that sets all three fields, or refuses to save a payment whose fields disagree. On visibility of system status: the warning said money would leave the bank, which was true of the $7.8 million as well, so it told the reviewer nothing new. A better warning states the outcome in numbers, for example that $901.7 million is about to go to 315 outside accounts. A fourth reviewer would have read the same screen with the same wrong picture of it. Review only adds safety when each reviewer can see something the last one could not.</p></details></div>
+
+<h3 id="s3-2">3.2 Mini-case 2 &middot; 2024: the app that made the speakers stop working</h3>
+
+<p>One morning in May 2024, people who owned expensive speakers found that their alarms had not gone off,
+their sleep timers were gone, and in some cases the speakers would not respond at all. Nothing in the
+hardware had changed. Sonos makes wireless speakers that are controlled almost entirely through its app,
+and it had just released a rebuilt version, timed to the launch of its first headphones. The new app was
+missing features customers used every day.<sup class="cite"><a href="#src-10" aria-label="Source 10">10</a></sup></p>
+
+<figure class="diagram" style="margin:1.9rem auto;max-width:440px">
+<img src="sonos-one-speaker.jpg" width="960" height="720" loading="lazy" style="width:100%;height:auto"
+ alt="A black cylindrical Sonos One smart speaker with a fine mesh grille and the Sonos name printed on top, sitting on a white desk next to a knitted cup full of pens and scissors.">
+<figcaption style="font-family:var(--sans);font-size:.95rem;color:var(--text-light);margin-top:.55rem;line-height:1.55">
+A Sonos speaker. There are no buttons worth mentioning on it. The app is the door, so when the app broke,
+a perfectly good speaker became a very expensive ornament.
+<br><br>Photograph: Ajay Suresh, via Wikimedia Commons, CC BY 2.0.
+</figcaption>
+</figure>
+
+<p>For blind customers it was worse. Before launch, a Sonos staff member had assured users on the company's
+own forum that the new app had been tested with VoiceOver, the iPhone's screen reader. On launch day the
+National Federation of the Blind publicly called the app a significant accessibility regression.<sup class="cite"><a href="#src-11" aria-label="Source 11">11</a></sup></p>
+
+<p>The costs mounted. In August the company said fixing the app would cost $20 million to $30 million, and it
+cut about 6 percent of its staff. In October it said it would appoint a &ldquo;quality ombudsperson&rdquo; to give employees a
+direct line to raise problems. Its chief executive later blamed too little testing and releasing too many
+changes at once, which he called a &ldquo;big bang&rdquo; rollout, the same term you met in Chapter 8.<sup class="cite"><a href="#src-12" aria-label="Source 12">12</a></sup> Sales
+fell 16 percent in one quarter, and in January 2025 the chief executive stepped down.<sup class="cite"><a href="#src-12" aria-label="Source 12">12</a></sup></p>
+
+<p><strong>What decided the outcome: a launch date. The component: people.</strong> The app shipped when the
+headphones were ready rather than when the app was, and that was a decision made by named executives.
+Notice that accessibility was among the first things to break, which is the pattern section 2.3 describes,
+and the one the main case turned into a lawsuit.</p>
+
+<div class="mcq"><b>Check yourself</b>Sonos had a testing process and shipped anyway. Using section
+2's selection vocabulary, say what a scripted demo with real customers doing real tasks would have
+shown, and say why a company that knew that would still choose the launch date.
+<details style="margin-top:.6rem"><summary style="cursor:pointer;font-family:var(--sans);font-size:.85rem;font-weight:600">Show the answer</summary><p>Sonos said it had tested the app with VoiceOver, and it shipped anyway, so the gap was not whether testing happened but what the tests asked. A scripted demo built on section 2's rule, real customers doing their real tasks, would have looked different. A blind user would set an alarm, change the volume in one room, and start a playlist, start to finish, with the screen reader on. That would have failed on day one. A company that knew this might still keep the launch date because the headphones were ready and the date was public, and nobody had the authority, or the requirement in writing, to say that accessibility was a reason to wait. A test suite is only as complete as the list of people, and tasks, the product is for.</p></details></div>
+
+
+<h3 id="s3-3">3.3 What the two have in common</h3>
+
+<p>A bank's payment screen and a speaker company's app. In both, the software underneath did what it was
+built to do. Flexcube sent the payment it was told to send, and the speakers played music. In both, the
+interface decided what people could actually do, and the people who paid for the mistake were not the
+people who designed the screen.</p>
+
+<p>The two also fail in different ways. Citibank's screen misled trained professionals doing their normal
+jobs, which is a usability failure. Sonos shipped an app that some customers could not use at all, which
+is an accessibility failure. Hold the second one close for the main case, because it is the same failure
+at a different scale. Sonos broke screen-reader support and lost a chief executive. Domino's never built
+it in, and ended up at the door of the Supreme Court.</p>
+
+<h2 id="robles"><span class="num">4</span>Main case &middot; Robles v. Domino's: the ADA meets the web</h2>
+
+<p>Picture trying to order a pizza with your eyes closed, using only a voice that reads the screen to you.
+The voice says &ldquo;button.&rdquo; Then &ldquo;button.&rdquo; Then &ldquo;button&rdquo; again. You have no idea which one adds
+pepperoni and which one empties your cart. That is roughly what Guillermo Robles met when he tried to order
+from Domino's, more than once, starting in July 2015.<sup class="cite"><a href="#src-13" aria-label="Source 13">13</a></sup></p>
+
+<p>Domino's, the company from Chapter 4, had rebuilt itself as a technology company that happens to sell
+pizza, and by the mid-2010s a large share of its orders came through its website and app. That was the
+front door, and for Mr. Robles it was closed. In September 2016 he sued under the Americans with
+Disabilities Act (ADA), the 1990 federal law that bars businesses open to the public from shutting out
+people with disabilities.<sup class="cite"><a href="#src-13" aria-label="Source 13">13</a></sup></p>
+
+<div class="statrow">
+  <div class="stat"><b>2</b><span>channels that failed him: website and app</span></div>
+  <div class="stat"><b>2016</b><span>the lawsuit is filed</span></div>
+  <div class="stat"><b>2019</b><span>Ninth Circuit: the ADA applies online</span></div>
+  <div class="stat"><b>$4,000</b><span>the only public dollar figure</span></div>
+  <div class="stat"><b>3,000+</b><span>web-accessibility suits in 2025</span></div>
+</div>
+
+<p>Domino's defense is worth stating fairly, because your discussion questions will ask you to weigh it. The
+company made three arguments. The ADA, a law about physical places, does not reach websites and apps. No
+federal regulation said what an accessible website even is. And Mr. Robles was not shut out, because he
+could always phone. A federal appeals court answered each one, and the answers now shape how every business
+with a website gets advised.</p>
+
+<h3 id="s4-1">4.1 What the software actually did to him</h3>
+
+<p>Start with the mechanics, because the whole case turns on them and they are not complicated. Mr.
+Robles used JAWS, the most widely used screen reader on Windows, and VoiceOver, the screen reader
+built into the iPhone. Both work the same way. They do not look at the picture on the screen the way
+you do. They read the labels and structure underneath it, and then speak them.</p>
+
+<p>So a button works if somebody wrote a label on it. An image means something if somebody wrote alt
+text for it. A form field can be filled in if somebody connected the label to the box. When those
+labels are missing, the screen reader has nothing to say. It does not announce "this site is broken."
+It announces "button," or nothing, over and over, while the user tries to guess what the page
+contains.</p>
+
+<figure class="diagram" style="margin:1.8rem auto;max-width:470px">
+<svg viewBox="0 0 470 268" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="srT srD"
+     style="width:100%;height:auto;font-family:var(--sans)">
+<title id="srT">The same order page, seen two ways</title>
+<desc id="srD">Two panels side by side showing five rows of the same pizza ordering page. The left
+panel, what the page shows, has a product photo, the item name and price, a size selector, an order
+button and a coupon link. The right panel, what an unlabeled page gives a screen reader, has the same
+five rows, but the photo is announced only as graphic, the size selector as edit text blank, the
+button as button and the link as link. Only the row containing real text survives in both panels.</desc>
+
+<text x="0" y="12" font-size="10.5" font-weight="700" fill="var(--ink)">WHAT THE PAGE SHOWS</text>
+<text x="252" y="12" font-size="10.5" font-weight="700" fill="var(--ink)">WHAT THE READER IS GIVEN</text>
+
+<rect x="0" y="22" width="218" height="214" fill="none" stroke="var(--rule)" stroke-width="1"/>
+<rect x="252" y="22" width="218" height="214" fill="none" stroke="var(--rule)" stroke-width="1"/>
+
+<rect x="14" y="34" width="60" height="34" fill="var(--off-white)" stroke="var(--ink)" stroke-width="1"/>
+<path d="M14 68 L34 48 L48 60 L60 50 L74 62" fill="none" stroke="var(--ink)" stroke-width="1"/>
+<text x="266" y="56" font-size="11" fill="var(--muted)">"graphic"</text>
+
+<text x="14" y="98" font-size="11" fill="var(--ink)">Large pepperoni, $12.99</text>
+<text x="266" y="98" font-size="11" fill="var(--ink)">"Large pepperoni, $12.99"</text>
+
+<rect x="14" y="112" width="96" height="22" fill="var(--off-white)" stroke="var(--ink)" stroke-width="1"/>
+<text x="20" y="127" font-size="10.5" fill="var(--ink)">Size: Large</text>
+<text x="266" y="127" font-size="11" fill="var(--muted)">"edit text, blank"</text>
+
+<rect x="14" y="154" width="96" height="24" fill="var(--magenta)" stroke="var(--ink)" stroke-width="1"/>
+<text x="62" y="170" font-size="10.5" font-weight="700" fill="var(--white)" text-anchor="middle">Add to order</text>
+<text x="266" y="170" font-size="11" fill="var(--muted)">"button"</text>
+
+<text x="14" y="212" font-size="11" fill="var(--magenta)" text-decoration="underline">Online-only coupon</text>
+<text x="266" y="212" font-size="11" fill="var(--muted)">"link"</text>
+
+<text x="0" y="258" font-size="10.5" fill="var(--muted)">Same page. Same five rows. One of them still works.</text>
+</svg>
+<figcaption style="font-family:var(--sans);font-size:.95rem;color:var(--muted);margin-top:.55rem;line-height:1.55"><strong style="color:var(--ink)">The interface is the labels, not the picture.</strong>
+The right column is the entire ordering system for a customer using a screen reader. Nothing in it is
+broken in the way an outage is broken, and nothing about it is expensive to fix. Every word missing
+from it is a label a developer did not write, and the one row that survives is the one where somebody
+happened to type real text.</figcaption>
+</figure>
+
+<p>That is what Domino's site and app did. The website's images lacked alt text. The app had buttons
+with no labels, which is a failure against Apple's own published guidance for iOS developers. Mr.
+Robles tried more than once, and he could not build his pizza and finish the order. He also could not
+claim a discount that existed only online, which matters legally as well as practically: the company
+was offering something to its digital customers that it was not offering to him.</p>
+
+<p>Keep hold of what the fix would have been. Nobody was asking Domino's to build a separate site for
+blind customers, or to invent anything. The remedy is to label the controls and describe the images in
+the software the company already had. That is the accessibility line section 2.4 puts in every
+requirements list, and it is cheapest when it is part of how the team builds, rather than a project somebody
+funds later under a court order.</p>
+
+<h3 id="s4-2">4.2 Three defenses, and what happened to each</h3>
+
+<p>Domino's made three arguments, and each one is a version of something you will hear in a real
+meeting. Take them one at a time.</p>
+
+<p><strong>"The law does not cover this."</strong> The ADA is a 1990 statute about places of public
+accommodation, and Domino's argued that a website is not a place. The Ninth Circuit answered with what
+lawyers call a nexus: the website and app connect customers to the goods and services of physical
+restaurants, of which Domino's had thousands, so Title III reaches them. Note the reasoning, because
+it generalizes past this case. Courts read a statute by what it was for, not by the technology that
+existed when it was written.</p>
+
+<p><strong>"Nobody told us what the rules are."</strong> This was the strongest argument, and the
+district court accepted it at first. There were no federal regulations defining an accessible
+commercial website, so, Domino's said, holding the company to an unwritten standard would violate due
+process. The appeals court rejected it, and the reasoning is worth keeping. The obligation in the
+statute is to communicate effectively with disabled customers. That obligation is the notice. A court
+can then order compliance with WCAG as the remedy for breaking it, without WCAG ever having been
+turned into a federal rule.</p>
+
+<p><strong>"He could have phoned us."</strong> Domino's argued that a telephone line meant Mr. Robles
+was not excluded. On the evidence in front of it, the district court did not accept that the phone was
+an adequate substitute. Think about what the argument actually asks. Everyone else may order at two in
+the morning, in thirty seconds, with the online-only price. You may call, wait, and pay more. An
+alternative channel is only equivalent if it delivers the same thing on the same terms, and the
+company's own pricing had already conceded that it did not.</p>
+
+<p>The pattern across all three is the one to carry into your career. Each defense was a reason the
+company should not have to do the work, and none of them was a claim that the work was hard.</p>
+
+<h3 id="s4-3">4.3 The ruling, and what it now binds</h3>
+
+<p>The district court initially sided with Domino's on procedure, reasoning that without federal
+web-accessibility regulations, courts should wait for the Department of Justice to define the rules.
+In January 2019 the Ninth Circuit Court of Appeals reversed, and its two holdings are the ones that
+matter. First: Title III of the ADA applies to the websites and apps of a business where they connect
+customers to the goods and services of its physical locations. Domino's, with thousands of stores,
+plainly had that connection, which the court calls a nexus. The court put it directly: the website and app facilitate access to
+the goods and services of a place of public accommodation. Second: the absence of formal regulations
+is not a due-process escape hatch; the statute's obligation to communicate effectively with disabled
+customers was itself fair notice. In October 2019 the Supreme Court declined to hear Domino's appeal,
+leaving the ruling standing.<sup class="cite"><a href="#src-14" aria-label="Source 14">14</a></sup></p>
+
+<p>Notice the shape of the legal lesson, because you have seen it before. Federal regulators took the same position on AI hiring tools in 2023, which Chapter 12 returns to: existing discrimination law applies
+no matter how novel the technology. Here, a 1990 statute written before the web reached the web
+anyway, because courts read laws by their purpose, not by the technology of their era. "There are no rules for this yet" is one of the most expensive sentences in business. The practical
+standard companies are now held to is the WCAG guidance that was freely available the whole time, and the
+cheapest moment to meet it was before the lawsuit.</p>
+
+<div class="pull"><p>The interface is a legal surface. Domino's learned it from a pizza order; every business with a website inherited the lesson.</p></div>
+
+<h3 id="s4-4">4.4 Six years, and what the record actually shows</h3>
+
+<p>Follow the calendar. Mr. Robles filed in September 2016. In March 2017 the district court set the case aside to wait for federal regulators. The
+Ninth Circuit reversed in January 2019. The Supreme Court declined to take the appeal in October 2019.
+In June 2021, back at the district court, the judge granted summary judgment for Mr. Robles on the
+website, ordered Domino's to bring it into line with WCAG, and awarded him $4,000 in statutory damages
+under California's civil rights act. It did not rule on the app. The parties settled in June 2022, on undisclosed terms.<sup class="cite"><a href="#src-13" aria-label="Source 13">13</a></sup> Six years
+of litigation, over an order for a pizza.</p>
+
+<figure class="diagram" style="margin:1.8rem auto;max-width:620px">
+<svg viewBox="0 0 620 176" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="f6T f6D"
+     style="width:100%;height:auto;font-family:var(--sans)">
+<title id="f6T">Robles v. Domino's, from the first order to the settlement</title>
+<desc id="f6D">A timeline from 2015 to 2022 with seven events. July 2015, the first failed order.
+September 2016, the lawsuit is filed. March 2017, the district court sets the case aside to wait for
+regulators. January 2019, the Ninth Circuit rules that the ADA applies. October 2019, the Supreme Court
+declines to hear the appeal. June 2021, Domino's is ordered to meet WCAG and pay 4,000 dollars. June
+2022, the case settles on undisclosed terms.</desc>
+<line x1="30" y1="88" x2="600" y2="88" stroke="var(--ink)" stroke-width="1.6"/>
+<line x1="30" y1="84" x2="30" y2="92" stroke="var(--ink)" stroke-width="1"/><text x="30" y="168" font-size="10" fill="var(--muted)" text-anchor="middle">2015</text>
+<line x1="105" y1="84" x2="105" y2="92" stroke="var(--ink)" stroke-width="1"/><text x="105" y="168" font-size="10" fill="var(--muted)" text-anchor="middle">2016</text>
+<line x1="180" y1="84" x2="180" y2="92" stroke="var(--ink)" stroke-width="1"/><text x="180" y="168" font-size="10" fill="var(--muted)" text-anchor="middle">2017</text>
+<line x1="255" y1="84" x2="255" y2="92" stroke="var(--ink)" stroke-width="1"/><text x="255" y="168" font-size="10" fill="var(--muted)" text-anchor="middle">2018</text>
+<line x1="330" y1="84" x2="330" y2="92" stroke="var(--ink)" stroke-width="1"/><text x="330" y="168" font-size="10" fill="var(--muted)" text-anchor="middle">2019</text>
+<line x1="405" y1="84" x2="405" y2="92" stroke="var(--ink)" stroke-width="1"/><text x="405" y="168" font-size="10" fill="var(--muted)" text-anchor="middle">2020</text>
+<line x1="480" y1="84" x2="480" y2="92" stroke="var(--ink)" stroke-width="1"/><text x="480" y="168" font-size="10" fill="var(--muted)" text-anchor="middle">2021</text>
+<line x1="555" y1="84" x2="555" y2="92" stroke="var(--ink)" stroke-width="1"/><text x="555" y="168" font-size="10" fill="var(--muted)" text-anchor="middle">2022</text>
+
+<circle cx="68" cy="88" r="5.5" fill="var(--ink)" stroke="var(--white)" stroke-width="1.2"/>
+<line x1="68" y1="82" x2="68" y2="60" stroke="var(--rule)" stroke-width="1"/><text x="68" y="36" font-size="10" font-weight="700" fill="var(--ink)" text-anchor="start">Jul 2015</text><text x="68" y="50" font-size="10" fill="var(--ink)" text-anchor="start">first failed order</text>
+<circle cx="155" cy="88" r="5.5" fill="var(--ink)" stroke="var(--white)" stroke-width="1.2"/>
+<line x1="155" y1="94" x2="155" y2="112" stroke="var(--rule)" stroke-width="1"/><text x="155" y="126" font-size="10" font-weight="700" fill="var(--ink)" text-anchor="middle">Sep 2016</text><text x="155" y="140" font-size="10" fill="var(--ink)" text-anchor="middle">lawsuit filed</text>
+<circle cx="193" cy="88" r="5.5" fill="var(--ink)" stroke="var(--white)" stroke-width="1.2"/>
+<line x1="193" y1="82" x2="193" y2="60" stroke="var(--rule)" stroke-width="1"/><text x="193" y="36" font-size="10" font-weight="700" fill="var(--ink)" text-anchor="start">Mar 2017</text><text x="193" y="50" font-size="10" fill="var(--ink)" text-anchor="start">set aside for regulators</text>
+<circle cx="330" cy="88" r="5.5" fill="var(--magenta)" stroke="var(--white)" stroke-width="1.2"/>
+<line x1="330" y1="94" x2="330" y2="112" stroke="var(--rule)" stroke-width="1"/><text x="330" y="126" font-size="10" font-weight="700" fill="var(--magenta)" text-anchor="middle">Jan 2019</text><text x="330" y="140" font-size="10" fill="var(--ink)" text-anchor="middle">Ninth Circuit: ADA applies</text>
+<circle cx="386" cy="88" r="5.5" fill="var(--ink)" stroke="var(--white)" stroke-width="1.2"/>
+<line x1="386" y1="82" x2="386" y2="60" stroke="var(--rule)" stroke-width="1"/><text x="386" y="36" font-size="10" font-weight="700" fill="var(--ink)" text-anchor="middle">Oct 2019</text><text x="386" y="50" font-size="10" fill="var(--ink)" text-anchor="middle">Supreme Court declines</text>
+<circle cx="514" cy="88" r="5.5" fill="var(--ink)" stroke="var(--white)" stroke-width="1.2"/>
+<line x1="514" y1="94" x2="514" y2="112" stroke="var(--rule)" stroke-width="1"/><text x="514" y="126" font-size="10" font-weight="700" fill="var(--ink)" text-anchor="middle">Jun 2021</text><text x="514" y="140" font-size="10" fill="var(--ink)" text-anchor="middle">ordered to meet WCAG; $4,000</text>
+<circle cx="589" cy="88" r="5.5" fill="var(--ink)" stroke="var(--white)" stroke-width="1.2"/>
+<line x1="589" y1="82" x2="589" y2="60" stroke="var(--rule)" stroke-width="1"/><text x="589" y="36" font-size="10" font-weight="700" fill="var(--ink)" text-anchor="end">Jun 2022</text><text x="589" y="50" font-size="10" fill="var(--ink)" text-anchor="end">settled, terms undisclosed</text>
+
+</svg>
+<figcaption style="font-family:var(--sans);font-size:.95rem;color:var(--muted);margin-top:.55rem;line-height:1.55"><strong style="color:var(--ink)">Nearly seven years, from the first failed order to the settlement.</strong>
+Most of that time is the case waiting, first for regulators and then for appeals, which is the
+defense that there were no rules yet. The fix the court ordered at the end, labels and descriptions
+written to a free public standard, was available at the beginning.</figcaption>
+</figure>
+
+
+<p>Now a caution about a number you will meet the moment you search for this case. Many articles state
+that fixing the website would have cost Domino's about $38,000, usually next to an estimate of
+millions spent on lawyers. That comparison is irresistible and you should not use it, because the
+figure does not appear in the court record. It seems to have entered circulation through a single 2019
+social media post and has been repeated ever since without a source. Domino's litigation spending,
+its remediation cost and the settlement amount are all undisclosed. The only dollar figure the public
+record establishes is the $4,000.</p>
+
+<p>That is worth a moment in a course about information. The argument for accessibility does not need
+an invented number, and using one hands the other side an easy way to dismiss the whole point. What
+the record does establish is strong enough: a company spent six years and an undisclosed amount of
+legal effort defending its right not to label its buttons, and was ordered to label them anyway.</p>
+
+<h3 id="s4-5">4.5 The five components at Domino's, again</h3>
+
+<p>Now that you have seen the whole system, here it is as five components, the way this course maps every case. Compare it with the Chapter 4 table for the same company. The rows are the same; the question asked of them is different.</p>
+
+<table class="sumtable stack-sm">
+<tr><th>Component</th><th>In the case</th><th>The lesson</th></tr>
+<tr><td data-label="Component"><strong>Hardware</strong></td><td data-label="In the case">His phone and computer, standard equipment running assistive software</td><td data-label="The lesson">The barrier was never the device</td></tr>
+<tr><td data-label="Component"><strong>Software</strong></td><td data-label="In the case">A custom-built site and app without the labels a screen reader needs</td><td data-label="The lesson">Design decisions are market decisions, and legal ones</td></tr>
+<tr><td data-label="Component"><strong>Data</strong></td><td data-label="In the case">Menus, prices, and online-only coupons he could not reach</td><td data-label="The lesson">Information a customer cannot perceive may as well not exist</td></tr>
+<tr><td data-label="Component"><strong>Networks</strong></td><td data-label="In the case">The web, which a 1990 statute reached anyway</td><td data-label="The lesson">New channels inherit old obligations</td></tr>
+<tr><td data-label="Component"><strong>People</strong></td><td data-label="In the case">Builders who never tested with a screen reader; a customer who sued</td><td data-label="The lesson">The users you do not picture will find you eventually</td></tr>
+</table>
+
+<h3 id="s4-6">4.6 What's next: since the ruling</h3>
+
+<p>The Ninth Circuit's decision stood, and web-accessibility lawsuits in the United States have run to
+thousands a year since. More than 3,000 were filed in federal court against businesses in 2025 alone, many
+of them against small businesses that never imagined their website was a legal surface.<sup class="cite"><a href="#src-15" aria-label="Source 15">15</a></sup></p>
+
+<p>The law has moved too, though unevenly. In 2024 the Department of Justice issued a rule requiring
+state and local government websites and apps, including public universities like this one, to meet WCAG
+2.1. Four days before the first deadline in April 2026, it pushed the dates back a year, to April 2027
+for large entities and April 2028 for smaller ones. The standard itself did not change.<sup class="cite"><a href="#src-8" aria-label="Source 8">8</a></sup> In May 2026
+the National Federation of the Blind sued to undo the extension, and as of October 2026 the court had not
+ruled.<sup class="cite"><a href="#src-8" aria-label="Source 8">8</a></sup> In Europe, the European Accessibility Act began applying in June 2025 to many private-sector
+products and services, including websites, apps, and self-service machines.</p>
+
+
+<p>And Sonos shows the market's version of the same lesson. A company that went backwards on accessibility in
+2024 lost customers, revenue, and a chief executive without any lawsuit at all. The direction is not in
+doubt, even where deadlines slip. What was arguable in 2016 is settled in 2026: the cheapest moment to meet
+the standard is before anybody has to ask.</p>
+
+<h3 id="s4-7">4.7 What a business technology manager takes from this case</h3>
+
+<p>Strip the Robles case down to what you can reuse in any company. Four decisions came up in it, and each one is a decision you will be in the room for.</p>
+
+<p><strong>The interface is the system, as far as the customer and the court are concerned.</strong> Citibank&rsquo;s payment system moved money exactly as instructed, the Sonos speakers played music correctly, and Domino's systems took orders correctly, and in every one the interface decided who could actually use it. When you review a system, review it from the outside, as the person who has to use it, because that is the only part they will ever see.</p>
+
+<p><strong>Write accessibility down as a requirement, not a feature.</strong> Sonos said its app had been tested with a screen reader and still shipped one blind users could barely operate, because full screen-reader support was never treated as a release requirement. A feature can be dropped in a sprint. A requirement has an owner and a test. Which one accessibility is at your company is a decision, and after Robles it is a legal one.</p>
+
+<p><strong>Whether you build, buy, or subscribe, you answer for what customers see.</strong> Domino's built its own ordering system, so the gap was its own. But buying would not have shifted the duty: the company that puts software in front of customers answers for what it does, whoever wrote the code. That is why the accessibility line belongs in every requirements list and every vendor demo.</p>
+
+<p><strong>Ask who the system forgets.</strong> Every one of the cases in this chapter is about a user the designers never pictured: a bank reviewer reading a warning that never said how much, a blind customer, an employee stuck with the tools the company chose. That question costs nothing to ask before launch and a great deal to answer after, and it is the manager's question, because the developers are building what they were told.</p>
+
+<h2 id="other"><span class="num">5</span>The downside: who software forgets</h2>
+
+<p>Robles is the visible case of a quiet, general pattern: software forgets the users its builders
+did not picture. Disabled users are the sharpest example, but the circle is wider. Older users meet
+interfaces tuned to reflexes trained by two decades of apps they never used. Low-income users meet
+sites built and tested on new phones over fast connections. Non-native speakers meet error messages
+written in idiom. None of this is malice; it is the default outcome of teams building for themselves,
+which is why deliberate practices, accessibility standards, usability testing with people unlike the
+builders, exist at all.</p>
+
+<p>And one forgotten user lives inside the company itself: the employee. The person who selects enterprise
+software is almost never the person who will use it eight hours a day, and the gap shows. The
+warehouse worker fighting a fifteen-click process, the nurse clicking through screens designed by a
+billing department, pay daily for a selection decision they were never consulted on. Section 2's pilot step exists precisely to close that gap. The best single question to ask about
+any software purchase is the one this chapter has been circling: <em>who was in the room when this was
+chosen, and who has to live with it?</em></p>
+
+<div class="takeaways"><span class="obj-tag">Key takeaways</span>
+<ul>
+<li>The interface is the part of the system that decides who gets to be a customer. Everything behind it can work and the front door can still be closed.</li>
+<li>Almost all software is built from other people's parts. Open source is free to download and not free to own.</li>
+<li>AI makes writing code cheaper. It does not make owning code cheaper, and the years of upkeep are where the cost lives.</li>
+<li>Test with real people doing real tasks, and make sure some of them are unlike the people who built it.</li>
+<li>Write the requirements before the demo, cost the whole life of the system, and own only what customers choose you for.</li>
+<li>"There are no rules for this yet" is one of the most expensive sentences in business. The law caught up, unevenly, and the private suits never paused.</li>
+</ul>
+</div>
+
+<h2 id="vocab"><span class="num">6</span>Vocabulary</h2>
+
+<dl class="vocab">
+<div><dt>System vs. application software</dt><dd>What runs the machine vs. what does the business's work.</dd></div>
+<div><dt>Custom / packaged / SaaS</dt><dd>Built for you, bought off the shelf, or rented by subscription on the vendor's computers.</dd></div>
+<div><dt>Open source vs. proprietary</dt><dd>Code published for anyone to use and change vs. code kept private, with only the right to run it.</dd></div>
+<div><dt>License</dt><dd>The legal terms that say what you may do with a piece of software, open source included.</dd></div>
+<div><dt>Low-code</dt><dd>Tools that let non-programmers build simple applications from ready-made pieces.</dd></div>
+<div><dt>AI coding assistant</dt><dd>A tool that writes code from a plain-language description; cheaper writing, not cheaper owning.</dd></div>
+<div><dt>Technical debt</dt><dd>Work skipped now that has to be paid back later, usually with interest.</dd></div>
+<div><dt>API</dt><dd>Application programming interface: the published requests one program can make of another.</dd></div>
+<div><dt>User experience (UX) / user interface (UI)</dt><dd>Everything a person experiences using a product / the screens and controls they touch.</dd></div>
+<div><dt>Heuristic evaluation</dt><dd>An expert check of an interface against a short list of principles, such as Nielsen's ten.</dd></div>
+<div><dt>Dark pattern</dt><dd>An interface designed to push people into choices they would not otherwise make.</dd></div>
+<div><dt>Usability</dt><dd>Measurable properties of an interface: learnability, efficiency, error tolerance.</dd></div>
+<div><dt>Accessibility</dt><dd>Design that works for people with disabilities; usability's widest circle.</dd></div>
+<div><dt>Screen reader</dt><dd>Assistive software that speaks an interface aloud, if the interface was built with the structure it needs.</dd></div>
+<div><dt>WCAG</dt><dd>The Web Content Accessibility Guidelines: perceivable, operable, understandable, robust; the working legal standard.</dd></div>
+<div><dt>Curb-cut effect</dt><dd>Features built for disability that end up serving everyone.</dd></div>
+<div><dt>Requirements / RFP</dt><dd>What the software must do, written down before any vendor demo can write it for you.</dd></div>
+<div><dt>Scripted demo / pilot</dt><dd>Vendors performing your tasks on your data / real users trying the system on real work before you sign.</dd></div>
+<div><dt>Total cost of ownership</dt><dd>Everything a system costs over its life: license plus setup, integration, data, training, support, and leaving.</dd></div>
+<div><dt>Commodity vs. differentiator</dt><dd>What every business does the same way vs. what customers choose you for. Rent the first; own the second.</dd></div>
+<div><dt>Nexus (public accommodation)</dt><dd>The Ninth Circuit's rule: the ADA reaches a site or app that connects customers to a physical business's goods and services.</dd></div>
+</dl>
+
+<div class="ailight g">
+  <div class="lamp"><div class="bulb b1"></div><div class="bulb b2"></div><div class="bulb b3"></div></div>
+  <div class="lighttext"><strong>Green &middot; AI as coach and sparring partner</strong>
+  <p>Two good uses this week. Have an AI play the vendor: give it a system you have had to use at work or school
+  and run a mock scripted demo, pressing it on integration and accessibility until it squirms. And draft your own requirements list first, then ask an AI what you missed. Its additions will be
+generic, and deciding which generic requirements actually apply to a member co-op is exactly the
+selection judgment this chapter is teaching.</p></div>
+</div>
+
+<h2 id="discussion"><span class="num">7</span>Discussion questions</h2>
+<p>None of these get handed in. On Wednesday you run the discussion and I steer it, which means the
+class is only as good as what you walk in with. Read the chapter, pick the question you have the
+strongest opinion about, and be ready to say it first.</p>
+
+<ol class="dq">
+  <li>Domino's made three arguments: the ADA is about physical places, there were no regulations to
+  follow, and Mr. Robles could have phoned. Take the strongest of the three and make its best case, then
+  explain what the court said and whether you find it convincing. <span class="tag">Analyze</span></li>
+
+  <li>Pick an app you use daily and score it on the three usability properties from section 2.2, with a
+  number and a reason for each. Then say what it would take to score it with a screen reader, and
+  whether you think anyone at the company has. <span class="tag">Apply</span></li>
+
+  <li>Citibank had a three-person review and Sonos had a testing process, and both shipped the mistake
+  anyway. Explain why review and testing failed in each case, and name the one change to the screen or
+  the process that would have caught it. <span class="tag">Systems</span></li>
+
+  <li>A manager at Cascadia says that with AI, the co-op can build its own staff scheduling system in a
+  week instead of paying a monthly subscription. Using total cost of ownership and the differentiator
+  test, write her a short answer. Then name the one situation in which you would tell her to go ahead.
+  <span class="tag">Apply</span></li>
+
+  <li>"There are no rules for this yet" was Domino's defense in 2016 and it lost. Is it reasonable to
+  hold a business to a standard that no regulator had written down? Argue one side, state the strongest
+  objection, and say what the answer implies for the next technology that arrives before its rules do.
+  <span class="tag tag-hard">Ethics</span></li>
+</ol>
+
+<h2 id="lab"><span class="num">8</span>From lecture to lab</h2>
+
+<div class="callout callout-bridge"><strong>Week 9</strong>
+<p>This chapter says UX starts with watching people, and that usability is a set of properties you can
+measure. This week's lab hands you the instrument professionals use first: Nielsen's ten usability
+heuristics. You will learn all ten, go deep on three, find each one working or failing in a real
+interface, and write the short evaluation report a UX designer produces on the first day of a
+project.</p>
+<p>Keep the two mini-cases beside you while you do it. The Citibank screen broke at least two of the ten
+heuristics, and it is good practice to name them before you start on your own interface. Sonos had a
+testing process. The question is not whether you tested but who you tested with, doing what, and whether
+anybody had the authority to say the launch date moves.</p>
+<p><a class="lablink" href="lab9-ux.html">Go to Lab 9: UX Design &#8594;</a></p>
+</div>
+
+<details class="srcbox">
+<summary><h2 id="sources"><span class="num">9</span>Sources and further reading</h2></summary>
+<ul class="sources">
+<li id="src-1"><span class="srcnum">1</span> Black Duck, <a href="https://www.blackduck.com/ossra" target="_blank" rel="noopener">2026 Open Source Security and Risk Analysis report</a>, March 2026, for open source in 98 percent of 947 audited commercial codebases, about 1,180 open source components per application on average, and license conflicts in 68 percent. Black Duck sells the auditing tools the report is based on. Section 1.3.</li>
+<li id="src-2"><span class="srcnum">2</span> Sida Peng, Eirini Kalliamvakou, Peter Cihon and Mert Demirer, <a href="https://arxiv.org/abs/2302.06590v1" target="_blank" rel="noopener">&ldquo;The Impact of AI on Developer Productivity: Evidence from GitHub Copilot,&rdquo;</a> February 2023, for the 55.8 percent result on a set task; two authors were GitHub researchers. METR, <a href="https://metr.org/blog/2025-07-10-early-2025-ai-experienced-os-dev-study/" target="_blank" rel="noopener">&ldquo;Measuring the Impact of Early-2025 AI on Experienced Open-Source Developer Productivity,&rdquo;</a> July 2025, for the 19 percent slowdown and the developers&rsquo; estimate of a 20 percent speedup; and METR, <a href="https://metr.org/blog/2026-02-24-uplift-update/" target="_blank" rel="noopener">&ldquo;We are Changing our Developer Productivity Experiment Design,&rdquo;</a> 24 February 2026, for its view that developers were probably faster by early 2026 and that refusals to work without AI made the new data unreliable. A fast-moving question; recheck each term. Section 1.4.</li>
+<li id="src-3"><span class="srcnum">3</span> Jakob Nielsen, <a href="https://nngroup.com/articles/why-you-only-need-to-test-with-5-users/" target="_blank" rel="noopener">&ldquo;Why You Only Need to Test with 5 Users,&rdquo;</a> Nielsen Norman Group, 2000, for testing with about five users per group of similar users and running several small rounds; and <a href="https://www.nngroup.com/articles/ten-usability-heuristics/" target="_blank" rel="noopener">&ldquo;10 Usability Heuristics for User Interface Design,&rdquo;</a> Nielsen Norman Group, list dating from 1994. Section 2.1 and Lab 9.</li>
+<li id="src-4"><span class="srcnum">4</span> Federal Trade Commission, <a href="https://www.ftc.gov/news-events/news/press-releases/2025/09/ftc-secures-historic-25-billion-settlement-against-amazon" target="_blank" rel="noopener">&ldquo;FTC Secures Historic $2.5 Billion Settlement Against Amazon,&rdquo;</a> 25 September 2025, for the allegations, the &ldquo;Iliad&rdquo; cancellation process, the &ldquo;No, I don&rsquo;t want Free Shipping&rdquo; button, the $1 billion penalty and $1.5 billion in refunds. Amazon did not admit wrongdoing, as reported by Engadget and others the same day. Section 2.1.</li>
+<li id="src-5"><span class="srcnum">5</span> Christopher B. Califf, Saonee Sarker and Suprateek Sarker, &ldquo;The Bright and Dark Sides of Technostress: A Mixed-Methods Study Involving Healthcare IT,&rdquo; <em>MIS Quarterly</em> 44(2), 2020, pp. 809&ndash;856, for the two kinds of technology stress. Section 2.2.</li>
+<li id="src-6"><span class="srcnum">6</span> World Wide Web Consortium, Web Accessibility Initiative, <a href="https://www.w3.org/WAI/gettingstarted/Overview.html" target="_blank" rel="noopener">accessibility overview</a> and the <a href="https://www.w3.org/TR/WCAG20/" target="_blank" rel="noopener">Web Content Accessibility Guidelines</a>, for the four principles. The guidelines are readable and worth an hour. Section 2.3.</li>
+<li id="src-7"><span class="srcnum">7</span> World Health Organization, <em>Disability</em> fact sheet and <em>Global Report on Health Equity for Persons with Disabilities</em> (2022), for about 1.3 billion people, roughly one in six, living with significant disability. Section 2.3.</li>
+<li id="src-8"><span class="srcnum">8</span> <a href="https://www.consumerfinancialserviceslawmonitor.com/2026/04/doj-extends-title-ii-ada-web-accessibility-rule-compliance-deadlines-for-state-and-local-governments/" target="_blank" rel="noopener">Consumer Financial Services Law Monitor, April 2026</a>, on the Justice Department&rsquo;s interim final rule moving the Title II dates to 26 April 2027 and 26 April 2028; and <a href="https://titleii.org/title-ii-updates" target="_blank" rel="noopener">TitleII.org, October 2026</a>, on the National Federation of the Blind&rsquo;s May 2026 suit, unresolved as of 12 October 2026. Chapter 4&rsquo;s sources link the Federal Register entries themselves. Recheck before teaching. Sections 2.3 and 4.6.</li>
+<li id="src-9"><span class="srcnum">9</span> U.S. District Court for the Southern District of New York, <em>In re Citibank August 11, 2020 Wire Transfers</em>, <a href="https://nysd.uscourts.gov/sites/default/files/2021-02/20cv6539 Citibank Opinion.pdf" target="_blank" rel="noopener">findings of fact and conclusions of law, 16 February 2021</a>, for the $7.8 million interest payment, the wash account, Flexcube&rsquo;s default, the three fields in the manual, the six-eye review, the warning text, the $893,944,008.52 sent to 315 lenders, and the ruling for the lenders; and the Second Circuit&rsquo;s opinion in No. 21-487, <a href="https://www.kslaw.com/attachments/000/009/947/original/Citibank_v._Brigade.pdf" target="_blank" rel="noopener">decided 8 September 2022</a> (copy hosted by King &amp; Spalding), for the reversal. The drawing in section 3.1 is a simplification of the court&rsquo;s description, not the real screen. Mini-case 1.</li>
+<li id="src-10"><span class="srcnum">10</span> The Register, <a href="https://www.theregister.com/2024/05/20/sonos_app_update_borks_users" target="_blank" rel="noopener">20 May 2024</a>, for the missing features and blind users&rsquo; complaints. Mini-case 2.</li>
+<li id="src-11"><span class="srcnum">11</span> National Federation of the Blind, <a href="https://nfb.org/node/15765" target="_blank" rel="noopener">&ldquo;National Federation of the Blind Urges Sonos to Restore Accessibility,&rdquo; 7 May 2024</a>; and the Sonos community forum, <a href="https://en.community.sonos.com/controllers-music-services-228995/redesigned-sonos-app-and-compatibility-with-voice-over-screen-reader-in-ios-6891799?postid=16716207" target="_blank" rel="noopener">April and May 2024</a>, for the pre-launch statement that the app had been tested with VoiceOver. Mini-case 2.</li>
+<li id="src-12"><span class="srcnum">12</span> Reuters, via <a href="https://arc-dev.theglobeandmail.com/business/technology/article-speaker-maker-sonos-unveils-broad-series-of-reforms-after-app-release" target="_blank" rel="noopener">The Globe and Mail, October 2024</a>, for the CEO&rsquo;s &ldquo;big bang&rdquo; explanation, the $20 to $30 million cost, the August job cuts, and the ombudsperson; and Sonos, <a href="https://www.sec.gov/Archives/edgar/data/1314727/000131472725000026/sono-20241228.htm" target="_blank" rel="noopener">Form 10-Q for the quarter ended 28 December 2024</a>, for the CEO&rsquo;s departure on 13 January 2025. The 16 percent quarterly sales decline is from contemporary reporting on Sonos&rsquo;s fourth fiscal quarter of 2024. Mini-case 2.</li>
+<li id="src-13"><span class="srcnum">13</span> U.S. District Court for the Central District of California, <a href="https://www.bclplaw.com/a/web/251042/Dominos-MSJ-Order.pdf" target="_blank" rel="noopener">order granting summary judgment, 23 June 2021</a>, for the filing date, the 2017 stay, the attempts beginning July 2015, the order to meet WCAG, and the $4,000 under California&rsquo;s Unruh Act; and the <a href="https://www.microassist.com/digital-accessibility/dominos-pizza-guillermo-robles/" target="_blank" rel="noopener">case timeline</a> for the June 2022 notice of settlement on undisclosed terms. Section 4 and the timeline in 4.4.</li>
+<li id="src-14"><span class="srcnum">14</span> <em>Robles v. Domino&rsquo;s Pizza, LLC</em>, 913 F.3d 898 (9th Cir. 2019), <a href="https://www.leagle.com/decision/infco20190115201" target="_blank" rel="noopener">opinion of 15 January 2019</a>, for the nexus holding and the fair-notice reasoning; and the Supreme Court&rsquo;s <a href="https://www.supremecourt.gov/docket/docketfiles/html/public/18-1539.html" target="_blank" rel="noopener">docket in No. 18-1539</a>, for the denial of review on 7 October 2019. Section 4.3.</li>
+<li id="src-15"><span class="srcnum">15</span> Seyfarth Shaw, <a href="https://www.adatitleiii.com/2026/03/federal-court-website-accessibility-lawsuit-filings-bounce-back-in-2025/" target="_blank" rel="noopener">&ldquo;Federal Court Website Accessibility Lawsuit Filings Bounce Back in 2025,&rdquo; March 2026</a>, for 3,117 federal website-accessibility suits in 2025, up 27 percent. Section 4.6.</li>
+<li>A number to avoid. Many secondary accounts say fixing the site would have cost Domino&rsquo;s about $38,000. That figure is not in the court filings and appears to come from a 2019 social media post. Domino&rsquo;s legal spending, its repair costs, and the settlement terms are all undisclosed. Section 4.4 says so deliberately; if a student brings the figure to class, this is the source discussion to have.</li>
+<li>European Accessibility Act, applying from 28 June 2025, for the European requirements in section 4.6.</li>
+<li>Callbacks without new sources. The CrowdStrike outage (section 1.1) is sourced in Chapter 5, the Equifax breach and Apache Struts (sections 1.3 and 1.6) in Chapter 10, and Domino&rsquo;s AnyWare (section 1.5) in Chapter 4.</li>
+<li>Images. Curb cut in Colchester, Vermont, photograph by Ezekielf, <a href="https://commons.wikimedia.org/wiki/File:Long_gradual_sidewalk_ramp_to_tactile_paving_and_curb_cut_in_Colchester_VT.jpg" target="_blank" rel="noopener">Wikimedia Commons</a>, CC0. Sonos One speaker, photograph by Ajay Suresh, <a href="https://commons.wikimedia.org/wiki/File:Sonos_One_Speaker_(49671374307).jpg" target="_blank" rel="noopener">Wikimedia Commons</a>, CC BY 2.0. All diagrams are original to this book; the TCO shares in section 2.5 are illustrative, and the payment screen in section 3.1 is drawn from the court&rsquo;s description.</li>
+<li><strong>Verification note, 10 November 2026 (rebuild to the Chapter 6 model).</strong> Sections 1 and 2 were rebuilt around more concepts taught in prose, with six new diagrams across the chapter. New material, each checked against the entry cited: open source and licensing (Black Duck 2026), AI-assisted building (Peng et al. 2023; METR 2025 and its February 2026 update, which declined to publish a new estimate), APIs and updates, UX and heuristic evaluation (Nielsen Norman Group), dark patterns (FTC v. Amazon settlement, 2025), total cost of ownership, and build, buy, or subscribe after AI. WWU&rsquo;s 26 April 2027 WCAG deadline is now stated in section 2.3. The Palm Beach ballot mini-case was cut and replaced with Citibank&rsquo;s 2020 wire error, sourced to the district court&rsquo;s findings and the Second Circuit&rsquo;s reversal. The Robles history, the Sonos figures, and the Title II status are unchanged from the 29 October rebuild. Not confirmed: whether the Title II litigation has moved since 12 October 2026.</li>
+</ul>
+</details>
+
+<nav class="pn" aria-label="Chapters"><a class="pn-prev" href="chapter10-equifax.html"><span class="pn-k">&larr; Chapter 10</span><span class="pn-t">IT Governance: Equifax</span></a><a class="pn-next" href="chapter12-ai-ml.html"><span class="pn-k">Chapter 12 &rarr;</span><span class="pn-t">What AI Is: Every Cure</span></a></nav>
+</main>
+<a href="#toc" class="tocbtn" id="tocbtn" hidden>Contents &uarr;</a>
+<script>(function(){var t=document.getElementById('toc'),b=document.getElementById('tocbtn');if(!t||!b)return;function u(){b.hidden=t.getBoundingClientRect().bottom>0;}window.addEventListener('scroll',u,{passive:true});u();})();</script>
+
+<script>
+(function(){
+  function openFor(h){
+    if(!h||h.indexOf('#src-')!==0)return;
+    var box=document.querySelector('details.srcbox'); if(box) box.open=true;
+    var t=document.getElementById(h.slice(1)); if(t) t.scrollIntoView();
+  }
+  document.addEventListener('click',function(e){
+    var a=e.target.closest&&e.target.closest('.cite a'); if(!a)return;
+    e.preventDefault(); var h=a.getAttribute('href'); history.replaceState(null,'',h); openFor(h);
+  });
+  openFor(location.hash);
+})();
+</script>
+
+<!--NAVJS-->
+<script>
+(function(){
+  var btns=[].slice.call(document.querySelectorAll('.dd-btn'));
+  function closeAll(except){
+    btns.forEach(function(b){
+      var m=document.getElementById(b.getAttribute('data-dd'));
+      if(m&&m!==except){m.classList.remove('open');b.setAttribute('aria-expanded','false');}
+    });
+  }
+  btns.forEach(function(b){
+    b.addEventListener('click',function(e){
+      e.stopPropagation();
+      var m=document.getElementById(b.getAttribute('data-dd'));
+      var open=m.classList.contains('open');
+      closeAll();
+      if(!open){m.classList.add('open');b.setAttribute('aria-expanded','true');}
+    });
+  });
+  document.addEventListener('click',function(){closeAll();});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape')closeAll();});
+  document.querySelectorAll('.dd-menu').forEach(function(m){
+    m.addEventListener('click',function(e){e.stopPropagation();});
+  });
+})();
+</script>
+
+<script>
+/* a collapsed <details> does not print; open them all first */
+(function(){
+  function openAll(){ document.querySelectorAll('details').forEach(function(d){ d.open = true; }); }
+  window.addEventListener('beforeprint', openAll);
+  if (window.matchMedia) {
+    var mq = window.matchMedia('print');
+    if (mq.addEventListener) mq.addEventListener('change', function(e){ if (e.matches) openAll(); });
+  }
+})();
+</script>
+</body>
+</html>

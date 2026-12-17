@@ -1,0 +1,1600 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta name="robots" content="noindex">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chapter 7: What Data Is: Databases and Walmart | MIS 320</title>
+<meta name="description" content="What data actually is, why databases exist, and how Walmart built the biggest retail business in the world on top of one.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,400&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --black:#0e0e0d; --off-black:#1a1a18;
+  --magenta:#cc146d; --magenta-onblack:#f0348e; --magenta-dark:#c0146a; --magenta-pale:#fdeaf3;
+  --white:#ffffff; --off-white:#f6f4f1;
+  --text-dark:#0e0e0d; --text-muted:#3a3a38; --text-light:#6b6b68;
+  --border:#e0ddd8;
+  --warn:#b3261e; --warn-pale:#fdeceb;
+  --good:#1f7a53; --good-pale:#e8f4ee;
+  --sans:'Space Grotesk',sans-serif; --display:'Oswald',sans-serif;
+  --wrap:1180px; --col:46rem;
+  /* legacy aliases so existing markup keeps working */
+  --navy:#0e0e0d; --navy-soft:#1a1a18; --accent:#cc146d; --accent-deep:#c0146a;
+  --accent-pale:#fdeaf3; --cream:#ffffff; --cream-deep:#f6f4f1; --paper:#ffffff;
+  --ink:#0e0e0d; --muted:#6b6b68; --rule:#e0ddd8; --serif:'Space Grotesk',sans-serif;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{animation:none!important;transition:none!important}}
+body{margin:0;background:var(--white);color:var(--text-dark);
+  font-family:var(--sans);font-size:18.5px;line-height:1.7;-webkit-font-smoothing:antialiased}
+
+/* ---------- shell ---------- */
+.shell{max-width:var(--wrap);margin:0 auto;display:grid;grid-template-columns:15rem minmax(0,1fr);gap:3.5rem;padding:0 1.5rem 6rem}
+main{margin-left:auto;margin-right:auto;max-width:var(--col);padding-top:2.5rem}
+
+/* ---------- sidebar ---------- */
+.rail{position:sticky;top:0;align-self:start;height:100vh;overflow-y:auto;padding:2.5rem 0 3rem;border-right:1px solid var(--border)}
+.rail .book{font-family:var(--display);font-size:15px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--magenta);margin:0 0 .2rem}
+.rail .course{font-size:13.5px;color:var(--text-light);margin:0 0 1.75rem}
+.rail nav a{display:block;font-size:15px;line-height:1.35;color:var(--text-muted);text-decoration:none;padding:.42rem .8rem .42rem .85rem;border-left:2px solid transparent;margin-left:-.85rem}
+.rail nav a:hover{color:var(--magenta);border-left-color:var(--magenta)}
+.rail nav a.sub{font-size:14px;color:var(--text-light);padding-left:1.7rem}
+.rail .back{display:inline-block;margin-top:2rem;font-size:14px;color:var(--text-light);text-decoration:none}
+.rail .back:hover{color:var(--magenta)}
+.railtoggle{display:none}
+
+/* ---------- chapter head ---------- */
+.chaphead{border-bottom:3px solid var(--black);padding-bottom:1.6rem;margin-bottom:2.5rem}
+.eyebrow{font-family:var(--display);font-size:13px;font-weight:600;letter-spacing:.2em;text-transform:uppercase;color:var(--magenta);margin:0 0 .7rem}
+.chaphead h1{font-family:var(--display);font-weight:600;font-size:clamp(1.9rem,4.4vw,2.7rem);line-height:1.12;text-transform:uppercase;letter-spacing:.01em;margin:0 0 .6rem;color:var(--black)}
+.chaphead .anchor{font-size:16px;color:var(--text-light);margin:0}
+.chaphead .anchor strong{color:var(--text-muted);font-weight:500}
+.meta-row{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:1.2rem}
+.meta-row span{font-size:13px;letter-spacing:.03em;background:var(--off-white);border:1px solid var(--border);padding:.32rem .65rem;color:var(--text-muted)}
+.meta-row span.alt{background:var(--magenta-pale);border-color:#f6cfe1;color:var(--magenta-dark)}
+
+/* ---------- type ---------- */
+h2{font-family:var(--display);font-weight:600;font-size:1.72rem;line-height:1.22;text-transform:uppercase;letter-spacing:.01em;color:var(--black);margin:3.2rem 0 .9rem}
+h2 .num::before{content:"Section "}
+h2 .num{font-family:var(--display);font-size:12.5px;font-weight:600;letter-spacing:.2em;color:var(--magenta);display:block;margin-bottom:.4rem;text-transform:uppercase}
+h3{font-family:var(--display);font-weight:600;font-size:1.18rem;text-transform:uppercase;letter-spacing:.03em;color:var(--off-black);margin:2rem 0 .55rem}
+p{margin:0 0 1.05rem}
+a{color:var(--magenta-dark)}
+strong{font-weight:600;color:var(--black)}
+.lede{font-size:1.24rem;line-height:1.55;color:var(--text-muted)}
+code.inline{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.86em;background:var(--off-white);padding:.1em .35em;border:1px solid var(--border)}
+ul,ol{margin:0 0 1.15rem;padding-left:1.3rem}
+li{margin-bottom:.45rem}
+
+/* ---------- pull quote ---------- */
+.pull{margin:2.2rem 0;padding:0 0 0 1.4rem;border-left:3px solid var(--magenta)}
+.pull p{font-family:var(--display);font-weight:400;font-size:1.32rem;line-height:1.3;color:var(--black);margin:0 0 .5rem}
+.pull cite{font-style:normal;font-size:12.5px;color:var(--text-light)}
+
+/* ---------- callouts ---------- */
+.callout{border:1px solid var(--border);border-left:4px solid var(--magenta);background:var(--off-white);padding:1.15rem 1.3rem;margin:1.9rem 0}
+.callout > strong:first-child{display:block;font-family:var(--display);font-size:12.5px;font-weight:600;letter-spacing:.2em;text-transform:uppercase;color:var(--magenta);margin-bottom:.5rem}
+.callout p:last-child{margin-bottom:0}
+.callout-caution{border-left-color:var(--warn);background:var(--warn-pale)}
+.callout-caution strong:first-child{color:var(--warn)}
+.callout-bridge{border-left-color:var(--black);background:var(--off-white)}
+.callout-bridge strong:first-child{color:var(--black)}
+.callout-good{border-left-color:var(--good);background:var(--good-pale)}
+.callout-good strong:first-child{color:var(--good)}
+
+/* ---------- signature: value chain rail ---------- */
+.vc{margin:2.4rem 0;border:1px solid var(--border);background:var(--white);overflow:hidden;box-shadow:0 2px 16px rgba(0,0,0,.07)}
+.vc-head{font-family:var(--display);font-size:12.5px;font-weight:600;letter-spacing:.2em;text-transform:uppercase;color:#fff;background:var(--black);padding:.7rem 1rem}
+.vc-strip{display:grid;grid-template-columns:repeat(5,1fr)}
+.vc-cell{padding:.85rem .7rem;border-right:1px solid var(--border);border-bottom:1px solid var(--border)}
+.vc-cell:last-child{border-right:none}
+.vc-stage{font-family:var(--display);font-size:12.5px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--text-light);display:block;margin-bottom:.3rem}
+.vc-cell p{font-size:15.5px;line-height:1.4;margin:0;color:var(--text-muted)}
+.vc-cell.broke{background:var(--magenta-pale)}
+.vc-cell.broke .vc-stage{color:var(--magenta)}
+.vc-cell.broke p{color:#8a1450}
+.vc-note{padding:.8rem 1rem;font-size:14px;color:var(--text-light);background:var(--off-white);border-top:1px solid var(--border)}
+.vc-note b{color:var(--magenta);font-weight:600}
+
+/* ---------- stat band ---------- */
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(8.5rem,1fr));gap:1px;background:var(--border);border:1px solid var(--border);margin:2rem 0}
+.stat{background:var(--white);padding:1rem .9rem}
+.stat b{display:block;font-family:var(--display);font-weight:700;font-size:1.8rem;color:var(--magenta);line-height:1.1}
+.stat span{display:block;font-size:13px;line-height:1.3;color:var(--text-light);margin-top:.3rem}
+
+/* ---------- timeline ---------- */
+.tl{list-style:none;padding:0;margin:1.8rem 0;border-left:2px solid var(--border)}
+.tl li{position:relative;padding:0 0 1.1rem 1.3rem;margin:0}
+.tl li:before{content:"";position:absolute;left:-5px;top:.55em;width:8px;height:8px;border-radius:50%;background:var(--magenta)}
+.tl li.bad:before{background:var(--warn)}
+.tl .when{font-family:var(--display);font-size:13px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--magenta);display:block}
+.tl li.bad .when{color:var(--warn)}
+
+/* ---------- vocabulary ---------- */
+.vocab{display:grid;grid-template-columns:repeat(auto-fit,minmax(13rem,1fr));gap:1px;background:var(--border);border:1px solid var(--border);margin:1.8rem 0}
+.vocab div{background:var(--white);padding:.95rem 1rem}
+.vocab dt{font-family:var(--display);font-weight:600;font-size:15px;text-transform:uppercase;letter-spacing:.03em;color:var(--black);margin-bottom:.3rem}
+.vocab dd{margin:0;font-size:16.5px;line-height:1.5;color:var(--text-muted)}
+
+/* ---------- discussion questions ---------- */
+.dq{counter-reset:dq;margin:1.6rem 0 0;padding:0;list-style:none}
+.dq li{counter-increment:dq;position:relative;padding:1rem 0 1rem 2.6rem;border-top:1px solid var(--border)}
+.dq li:last-child{border-bottom:1px solid var(--border)}
+.dq li:before{content:counter(dq,decimal-leading-zero);position:absolute;left:0;top:1.05rem;font-family:var(--display);font-size:14.5px;font-weight:600;color:var(--magenta)}
+.tag{display:inline-block;font-family:var(--display);font-size:11.5px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;padding:.2rem .5rem;margin-left:.5rem;vertical-align:.12em}
+.tag-hard{background:var(--warn);color:#fff}
+.tag-open{background:var(--black);color:#fff}
+.tag-warm{background:var(--magenta-pale);color:var(--magenta-dark)}
+
+/* ---------- sources ---------- */
+.sources{margin-top:3.5rem;padding-top:1.2rem;border-top:1px solid var(--border);font-size:14.5px;color:var(--text-light)}
+.sources h3{font-family:var(--display);font-size:12.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--text-muted);margin:0 0 .6rem}
+.sources li{margin-bottom:.35rem;line-height:1.5}
+
+/* ---------- responsive ---------- */
+@media (max-width:860px){
+  .shell{grid-template-columns:1fr;gap:0;padding:0 1.15rem 4rem}
+  .rail{position:static;height:auto;border-right:none;border-bottom:1px solid var(--border);padding:1.5rem 0 1rem;margin-bottom:.5rem}
+  .rail nav{display:none}
+  .rail nav.open{display:block;margin-top:.8rem}
+  .railtoggle{display:inline-block;font-family:var(--display);font-size:12.5px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--magenta);background:none;border:1px solid var(--border);padding:.4rem .7rem;cursor:pointer}
+  main{padding-top:1.2rem}
+  .vc-strip{grid-template-columns:repeat(2,1fr)}
+}
+:focus-visible{outline:2px solid var(--magenta);outline-offset:2px}
+
+/* ---------- prominent lab link ---------- */
+.lablink{display:inline-block;margin-top:.9rem;font-family:var(--display);font-size:14.5px;font-weight:600;
+  letter-spacing:.06em;text-transform:uppercase;text-decoration:none;background:var(--magenta);color:#fff;
+  padding:.6rem 1.15rem;border:none}
+.lablink:hover{background:var(--magenta-dark);color:#fff}
+.callout .lablink{margin-top:1rem}
+
+/* ---------- global top navigation with dropdowns ---------- */
+.topnav{position:sticky;top:0;z-index:100;background:var(--black);border-bottom:1px solid rgba(255,255,255,.14)}
+.topnav-in{max-width:var(--wrap);margin:0 auto;padding:.7rem 1.5rem;display:flex;align-items:center;gap:1.4rem;flex-wrap:wrap}
+.topnav-brand{font-family:var(--display);font-size:16px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--magenta-onblack);text-decoration:none;margin-right:auto}
+.topnav-brand:hover{color:#fff}
+.dd{position:relative}
+.dd-btn{font-family:var(--display);font-size:14.5px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;
+  color:#fff;background:none;border:1px solid rgba(255,255,255,.3);padding:.42rem .85rem;cursor:pointer}
+.dd-btn:hover,.dd-btn[aria-expanded="true"]{background:var(--magenta);border-color:var(--magenta)}
+.dd-btn .caret{font-size:11px;margin-left:.35rem}
+.dd-menu{display:none;position:absolute;right:0;top:calc(100% + .4rem);min-width:20rem;background:#fff;
+  border:1px solid var(--border);box-shadow:0 8px 30px rgba(0,0,0,.22);padding:.4rem 0;max-height:75vh;overflow-y:auto}
+.dd-menu.open{display:block}
+.dd-menu a{display:block;padding:.55rem 1rem;text-decoration:none;color:var(--text-dark);font-size:14.5px;line-height:1.35}
+.dd-menu a:hover{background:var(--magenta-pale);color:var(--magenta-dark)}
+.dd-menu a .lbl{display:block;font-family:var(--display);font-size:11px;font-weight:600;letter-spacing:.14em;
+  text-transform:uppercase;color:var(--magenta);margin-bottom:.1rem}
+.dd-menu a.current{background:var(--off-white);border-left:3px solid var(--magenta)}
+.dd-menu a.soon{color:var(--text-light);pointer-events:none}
+.dd-menu a.soon .lbl{color:var(--text-light)}
+.dd-sep{margin:.35rem 0;border-top:1px solid var(--border)}
+@media (max-width:700px){
+  .topnav-in{padding:.6rem 1.15rem;gap:.6rem}
+  .topnav-brand{font-size:13.5px;width:100%;margin-right:0}
+  .dd{flex:1}
+  .dd-btn{width:100%;font-size:13px;padding:.4rem .5rem}
+  .dd-menu{right:auto;left:0;min-width:min(92vw,22rem)}
+}
+
+/* ---------- collapsible step-by-step help ---------- */
+.howto{margin:.7rem 0 1.1rem;border:1px solid var(--border);background:var(--off-white)}
+.howto>summary{cursor:pointer;padding:.6rem .9rem;font-family:var(--display);font-size:13px;font-weight:600;
+  letter-spacing:.08em;text-transform:uppercase;color:var(--magenta-dark);list-style:none}
+.howto>summary::-webkit-details-marker{display:none}
+.howto>summary:before{content:"\25B8  ";font-size:11px}
+.howto[open]>summary:before{content:"\25BE  "}
+.howto>summary:hover{background:var(--magenta-pale)}
+.howto-body{padding:.3rem 1.1rem 1rem;border-top:1px solid var(--border);background:#fff}
+.howto-body ol{margin:.7rem 0;padding-left:1.3rem}
+.howto-body li{margin-bottom:.45rem;font-size:16.5px;line-height:1.5}
+.howto-body p{font-size:16.5px;margin:.6rem 0}
+.kbd{font-family:ui-monospace,Menlo,monospace;font-size:.85em;background:var(--off-white);
+  border:1px solid var(--border);border-radius:2px;padding:.1em .35em;white-space:nowrap}
+.mac{display:inline-block;font-family:var(--display);font-size:10.5px;font-weight:600;letter-spacing:.1em;
+  text-transform:uppercase;background:var(--black);color:#fff;padding:.1rem .4rem;margin-right:.35rem}
+.stuck{border:1px solid var(--border);border-left:4px solid var(--black);background:var(--off-white);
+  padding:1rem 1.2rem;margin:2rem 0 0}
+.stuck strong:first-child{display:block;font-family:var(--display);font-size:12.5px;font-weight:600;
+  letter-spacing:.2em;text-transform:uppercase;color:var(--black);margin-bottom:.5rem}
+.stuck ol{margin:.5rem 0 0;padding-left:1.3rem}
+.stuck li{font-size:16.5px;margin-bottom:.35rem}
+
+/* ---------- AI traffic lights ---------- */
+.ailight{display:flex;gap:1rem;align-items:flex-start;border:1px solid var(--border);background:#fff;
+  padding:1rem 1.2rem;margin:1rem 0}
+.ailight .lamp{flex:0 0 auto;width:34px;background:#1c1c1a;border-radius:8px;padding:7px 0;
+  display:flex;flex-direction:column;align-items:center;gap:5px}
+.ailight .bulb{width:20px;height:20px;border-radius:50%;background:#2e2e2b;box-shadow:inset 0 2px 4px rgba(0,0,0,.6)}
+.ailight.g .bulb.b3{background:#2fae5f;box-shadow:0 0 10px rgba(47,174,95,.8),inset 0 -2px 3px rgba(0,0,0,.25)}
+.ailight.y .bulb.b2{background:#e6b93c;box-shadow:0 0 10px rgba(230,185,60,.8),inset 0 -2px 3px rgba(0,0,0,.25)}
+.ailight.r .bulb.b1{background:#d5453a;box-shadow:0 0 10px rgba(213,69,58,.8),inset 0 -2px 3px rgba(0,0,0,.25)}
+.ailight .lighttext{flex:1;min-width:0}
+.ailight .lighttext > strong:first-child{display:block;font-family:var(--display);font-size:13px;font-weight:600;
+  letter-spacing:.14em;text-transform:uppercase;margin-bottom:.3rem}
+.ailight.g .lighttext strong:first-child{color:#1e7c43}
+.ailight.y .lighttext strong:first-child{color:#a07a10}
+.ailight.r .lighttext strong:first-child{color:#a03434}
+.ailight p{margin:.2rem 0 0;font-size:16.5px;line-height:1.55}
+
+/* ---------- think-pair-share block ---------- */
+.tps{border:1px solid var(--black);background:#fff;margin:2.2rem 0}
+.tps-head{background:var(--black);color:#fff;padding:.6rem 1.1rem;font-family:var(--display);font-size:12.5px;
+  font-weight:600;letter-spacing:.2em;text-transform:uppercase;display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap}
+.tps-head .mins{color:rgba(255,255,255,.7);letter-spacing:.1em}
+.tps-body{padding:1.1rem 1.25rem}
+.tps-setup{font-size:17px;line-height:1.6;margin:0 0 1rem}
+.tps-q{border-left:4px solid var(--magenta);background:var(--magenta-pale);padding:.8rem 1rem;margin:0 0 1.1rem}
+.tps-q p{margin:0;font-size:17px;line-height:1.5;font-weight:500}
+.tps-steps{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--border);border:1px solid var(--border)}
+.tps-step{background:#fff;padding:.75rem .9rem}
+.tps-step .ph{font-family:var(--display);font-size:11.5px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;
+  color:var(--magenta);margin-bottom:.3rem;display:flex;justify-content:space-between}
+.tps-step .ph span{color:var(--text-light)}
+.tps-step p{margin:0;font-size:16px;line-height:1.45;color:var(--text-muted)}
+.tps-note{border-top:1px solid var(--border);margin-top:1.1rem;padding-top:.9rem;font-size:16px;color:var(--text-muted)}
+.tps-note strong{font-family:var(--display);font-size:11.5px;font-weight:600;letter-spacing:.14em;
+  text-transform:uppercase;color:var(--black);display:block;margin-bottom:.35rem}
+@media(max-width:700px){.tps-steps{grid-template-columns:1fr}}
+
+/* ---------- Monday session plan (instructor-facing) ---------- */
+.plan{border:1px solid var(--border);background:var(--off-white);margin:2rem 0}
+.plan-head{background:var(--off-white);border-bottom:1px solid var(--border);padding:.55rem 1.05rem;
+  font-family:var(--display);font-size:12px;font-weight:600;letter-spacing:.2em;text-transform:uppercase;color:var(--text-muted)}
+.plan table{width:100%;border-collapse:collapse;background:#fff}
+.plan td{border-bottom:1px solid var(--border);padding:.6rem .9rem;font-size:15.5px;vertical-align:top;line-height:1.45}
+.plan tr:last-child td{border-bottom:none}
+.plan td.t{width:5.5rem;font-family:var(--display);font-size:12px;font-weight:600;letter-spacing:.08em;
+  text-transform:uppercase;color:var(--magenta);white-space:nowrap}
+.plan td.w{width:8rem;font-weight:600}
+@media(max-width:640px){.plan td.w{width:auto}}
+
+/* ---------- chapter depth: stat strip, TOC, key concept, summary table ---------- */
+.statrow{display:flex;flex-wrap:wrap;gap:1px;background:var(--border);border:1px solid var(--border);margin:1.6rem 0}
+.stat{flex:1 1 8rem;background:#fff;padding:.85rem 1rem;text-align:center}
+.stat b{display:block;font-family:var(--display);font-size:22px;font-weight:600;color:var(--magenta);line-height:1.1}
+.stat span{font-size:12.5px;color:var(--text-muted);text-transform:uppercase;letter-spacing:.06em;font-family:var(--display)}
+.toc{border:1px solid var(--border);background:var(--off-white);padding:1rem 1.25rem;margin:1.6rem 0;font-family:var(--sans);font-size:14.5px;line-height:1.5}
+.toc strong{display:block;font-family:var(--display);font-size:12px;font-weight:600;letter-spacing:.2em;text-transform:uppercase;color:var(--text-muted);margin-bottom:.3rem}
+.toc .tnum{display:inline-block;min-width:1.5rem;color:var(--text-light);font-variant-numeric:tabular-nums}
+.toc a{display:block;color:var(--text-dark);text-decoration:none;border-bottom:1px solid var(--border);padding:.32rem 0;white-space:normal}
+.toc a:last-of-type{border-bottom:0;padding-bottom:0}
+@media (max-width:860px){.toc a{white-space:normal}}
+.toc a:hover{color:var(--magenta-dark);border-bottom-color:var(--magenta)}
+.kc{border:1px solid var(--border);border-left:4px solid var(--magenta);background:#fff;margin:1.4rem 0;padding:1rem 1.2rem}
+.kc .kc-tag{font-family:var(--display);font-size:11px;font-weight:600;letter-spacing:.22em;text-transform:uppercase;color:var(--magenta);display:block;margin-bottom:.15rem}
+.kc .kc-term{font-family:var(--display);font-size:17px;font-weight:600;display:block;margin-bottom:.45rem}
+.kc p{margin:0;font-size:17px;line-height:1.62}
+.sumtable{width:100%;border-collapse:collapse;margin:1.2rem 0;font-size:15.5px}
+.sumtable th{background:var(--black);color:#fff;font-family:var(--display);font-size:12px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;padding:.55rem .8rem;text-align:left}
+.sumtable td{border:1px solid var(--border);padding:.6rem .8rem;vertical-align:top;line-height:1.5}
+.sumtable tr:nth-child(even) td{background:var(--off-white)}
+
+/* ---------- IS concepts chip strip ---------- */
+.concepts{display:flex;flex-wrap:wrap;gap:.45rem;align-items:center;margin:1.1rem 0 0}
+.concepts .clabel{font-family:var(--display);font-size:11px;font-weight:600;letter-spacing:.2em;text-transform:uppercase;color:var(--text-muted);margin-right:.3rem}
+.concepts span:not(.clabel){font-family:var(--display);font-size:12.5px;font-weight:500;letter-spacing:.04em;border:1px solid var(--border);background:var(--off-white);padding:.22rem .6rem;color:var(--text-dark)}
+
+/* ported from ch2/ch3: check-yourself boxes, subheads, jump buttons, figures */
+.mcq{border-left:3px solid var(--magenta);background:var(--off-white);padding:.7rem 1rem;margin:1rem 0 1.6rem;font-family:var(--sans);font-size:.95rem}
+.mcq b{font-family:var(--display);font-size:11.5px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--magenta-dark);display:block;margin-bottom:.2rem}
+.jumprow{display:flex;flex-wrap:wrap;gap:.5rem;margin:.9rem 0 0}
+.jump{font-family:var(--display);font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;background:var(--magenta);color:#fff;border:1px solid var(--magenta);padding:.5rem .9rem;text-decoration:none;display:inline-block}
+.jump:hover{background:var(--magenta-dark);border-color:var(--magenta-dark);color:#fff}
+main h3{font-family:var(--display);font-weight:600;font-size:1.12rem;text-transform:none;letter-spacing:0;color:var(--off-black);margin:2.1rem 0 .55rem;padding-left:.7rem;border-left:3px solid var(--magenta)}
+.pairline{font-family:var(--sans);font-size:.9rem;color:var(--text-light);margin:.4rem 0 0}
+.diagram{margin:1.6rem 0;text-align:center}
+.diagram img{border:1px solid var(--border)}
+.diagram figcaption{text-align:left}
+
+/* narrow screens: wide prose comparison tables stack into labelled cards. */
+@media (max-width:640px){
+  main table.stack-sm{display:block;width:100%;overflow-x:visible;border-collapse:separate;border-spacing:0}
+  table.stack-sm tr:first-child{display:none}
+  table.stack-sm tr{display:block;width:100%;border:1px solid var(--border);margin:0 0 .85rem;background:#fff}
+  table.stack-sm td{display:block;width:100%;border:none;border-bottom:1px solid var(--border);padding:.6rem .85rem;background:#fff!important}
+  table.stack-sm td:last-child{border-bottom:none}
+  table.stack-sm td::before{content:attr(data-label);display:block;font-family:var(--display);font-size:10.5px;font-weight:600;letter-spacing:.11em;text-transform:uppercase;color:var(--text-light);margin-bottom:.28rem}
+  table.stack-sm td:first-child{background:var(--black)!important;color:#fff;font-family:var(--display);letter-spacing:.06em;white-space:normal}
+  table.stack-sm td:first-child::before{content:none}
+  table.stack-sm td:first-child strong{color:#fff}
+}
+
+.tryit{border:1px solid var(--border);background:var(--white);box-shadow:0 2px 12px rgba(0,0,0,.06);margin:2rem 0;padding:0 0 1rem}
+.tryit-head{font-family:var(--display);font-size:12.5px;font-weight:600;letter-spacing:.2em;text-transform:uppercase;color:#fff;background:var(--black);padding:.6rem 1rem}
+.tryit-intro{font-family:var(--sans);font-size:.97rem;color:var(--text-muted);margin:.9rem 1rem}
+.tryit-note{font-family:var(--sans);font-size:.9rem;color:var(--text-light);margin:.8rem 1rem 0;border-top:1px solid var(--border);padding-top:.7rem}
+.wrow{border-top:1px solid var(--border);padding:.75rem 1rem;display:grid;grid-template-columns:minmax(0,1fr);gap:.5rem 1rem;align-items:center}
+.wq{font-family:var(--sans);font-size:1rem;color:var(--text-dark)}
+.wbtns{display:flex;gap:.4rem;flex-wrap:wrap}
+.wbtns button{font-family:var(--display);font-size:10.5px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;background:var(--off-white);border:1px solid var(--border);padding:.35rem .55rem;cursor:pointer;color:var(--text-dark)}
+.wbtns button:hover:not(:disabled){background:var(--magenta-pale);border-color:var(--magenta);color:var(--magenta-dark)}
+.wbtns button:disabled{opacity:.4;cursor:default}
+.wbtns button.you{opacity:1}
+.wbtns button.you.right{background:var(--good-pale);border-color:var(--good);color:var(--good)}
+.wbtns button.you.wrong{background:var(--warn-pale);border-color:var(--warn);color:var(--warn)}
+.wout{grid-column:1/-1;font-family:var(--sans);font-size:.95rem;line-height:1.5;padding:.6rem .8rem;border-left:3px solid var(--good);background:var(--good-pale);color:var(--text-dark)}
+.wout.no{border-left-color:var(--warn);background:var(--warn-pale)}
+.objectives{border:1px solid var(--border);border-left:4px solid var(--black);background:var(--off-white);padding:1rem 1.3rem;margin:1.6rem 0}
+.objectives .obj-tag{font-family:var(--display);font-size:11px;font-weight:600;letter-spacing:.22em;text-transform:uppercase;color:var(--magenta);display:block;margin-bottom:.4rem}
+.objectives ol{margin:.2rem 0 0 1.2rem;padding:0}
+.objectives li{margin:.3rem 0;font-size:16.5px;line-height:1.55}
+.takeaways{border:1px solid var(--border);border-left:4px solid var(--magenta);background:#fff;padding:1rem 1.3rem;margin:1.8rem 0}
+.takeaways .obj-tag{font-family:var(--display);font-size:11px;font-weight:600;letter-spacing:.22em;text-transform:uppercase;color:var(--magenta);display:block;margin-bottom:.4rem}
+.takeaways ul{margin:.2rem 0 0 1.2rem;padding:0}
+.takeaways li{margin:.35rem 0;font-size:16.5px;line-height:1.55}
+@media (max-width:860px){main{padding-left:1.25rem;padding-right:1.25rem}}
+
+/* ---------- citations ---------- */
+.cite{font-size:.68em;line-height:0;margin-left:.1em}
+.cite a{color:var(--magenta-dark);text-decoration:none;font-weight:600}
+.srcnum{display:inline-block;min-width:1.6rem;font-weight:700;color:var(--magenta-dark)}
+
+/* ---------- collapsible sources ---------- */
+.srcbox{border:1px solid var(--border);border-radius:6px;background:#fff;margin:3.2rem 0 1.5rem;padding:0 1.25rem}
+.srcbox>summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:.9rem 0}
+.srcbox>summary::-webkit-details-marker{display:none}
+.srcbox>summary::after{content:"\25BE";color:var(--magenta);font-size:.75rem;line-height:1;flex:0 0 auto;transition:transform .15s ease}
+.srcbox[open]>summary::after{transform:rotate(180deg)}
+.srcbox>summary h2,.srcbox>summary h3{margin:0;padding:0;border:0;font-size:1.15rem;letter-spacing:.02em}
+.srcbox>summary:hover h2,.srcbox>summary:hover h3{color:var(--magenta-dark)}
+.srcbox>summary:focus-visible{outline:2px solid var(--magenta);outline-offset:3px}
+.srcbox .sources{margin-top:0;padding-top:0;border-top:0;padding-bottom:1.1rem}
+@media print{.srcbox{border:0;padding:0}.srcbox>summary::after{display:none}}
+
+/* ---------- ch7 toy styles (score line used by the ER toy) ---------- */
+.toy-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(15rem,1fr));gap:.5rem 1rem;margin:.4rem 1rem .8rem}
+.toy-field{display:flex;flex-direction:column;gap:.2rem;font-family:var(--sans);font-size:.95rem}
+.toy-field label{font-weight:600;color:var(--text-dark)}
+.toy-field select{font-family:var(--sans);font-size:.95rem;padding:.35rem .4rem;border:1px solid var(--border);background:#fff;color:var(--text-dark);max-width:100%}
+.toy-tables{display:grid;grid-template-columns:repeat(auto-fit,minmax(9.5rem,1fr));gap:.6rem;margin:.4rem 1rem .6rem}
+.toy-tbl{border:1px solid var(--border);background:#fff;font-family:var(--sans);font-size:.88rem}
+.toy-tbl b{display:block;background:var(--black);color:#fff;font-family:var(--display);font-size:11px;letter-spacing:.12em;padding:.35rem .6rem}
+.toy-tbl ul{list-style:none;margin:0;padding:.4rem .6rem}
+.toy-tbl li{padding:.15rem 0;border-bottom:1px solid var(--border)}
+.toy-tbl li:last-child{border-bottom:none}
+.toy-tbl li.key{color:var(--text-light);font-style:italic}
+.toy-run{font-family:var(--display);font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;background:var(--magenta);color:#fff;border:1px solid var(--magenta);padding:.55rem 1rem;cursor:pointer}
+.toy-run:hover{background:var(--magenta-dark);border-color:var(--magenta-dark)}
+.toy-out{margin:.6rem 1rem 0;font-family:var(--sans);font-size:.95rem;line-height:1.5}
+.toy-out ol{margin:.3rem 0 0 1.2rem;padding:0}
+.toy-out li{margin:.35rem 0;padding:.45rem .7rem;border-left:3px solid var(--good);background:var(--good-pale);color:var(--text-dark)}
+.toy-out li.fail{border-left-color:var(--warn);background:var(--warn-pale)}
+.toy-score{font-weight:600;margin:.4rem 0}
+.toy-stale{color:var(--text-light);font-style:italic;margin:.4rem 0}
+</style>
+<link rel="stylesheet" href="book.css">
+<style id="ux-mobile-nav">@media (max-width:700px){.topnav,nav.top{position:relative;z-index:200}.topnav .dd,nav.top .dd{position:static}.topnav .dd-menu,nav.top .dd-menu{left:.75rem;right:.75rem;min-width:0;top:calc(100% - .2rem);max-height:65vh;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}}@media (min-width:701px){.topnav-in{gap:.6rem}.nav-links{gap:.5rem}.topnav-brand{max-width:16rem;line-height:1.3}.topnav .dd-btn{padding-left:.7rem;padding-right:.7rem}}@media (min-width:701px) and (max-width:1100px){.topnav-brand{max-width:none;width:100%}.topnav .dd{position:static}.topnav .dd-menu{left:auto;right:1.5rem;top:calc(100% - .3rem)}}</style>
+<style id="ux-chapter">
+.pn{display:flex;gap:1rem;justify-content:space-between;margin:2.5rem 0 1rem;padding-top:1.4rem;border-top:1px solid var(--border,#ddd)}
+.pn a{flex:1;max-width:48%;display:block;padding:.8rem 1rem;border:1px solid var(--border,#ddd);background:#fff;text-decoration:none;color:inherit;line-height:1.35}
+.pn a:hover,.pn a:focus-visible{border-color:var(--magenta,#D61F69)}
+.pn .pn-k{display:block;font-family:var(--sans,system-ui);font-size:12px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--magenta,#D61F69);margin-bottom:.2rem}
+.pn .pn-t{font-family:var(--sans,system-ui);font-size:15px;font-weight:600}
+.pn .pn-next{margin-left:auto;text-align:right}
+.tocbtn{position:fixed;right:1rem;bottom:1rem;z-index:90;font-family:var(--sans,system-ui);font-size:14px;font-weight:600;background:#0e0e0d;color:#fff;border:1px solid rgba(255,255,255,.3);padding:.55rem .9rem;border-radius:999px;text-decoration:none;box-shadow:0 2px 10px rgba(0,0,0,.25)}
+.tocbtn:hover,.tocbtn:focus-visible{background:var(--magenta-dark,#B5185A)}
+.tocbtn[hidden]{display:none}
+@media print{.pn,.tocbtn{display:none!important}}
+</style>
+</head>
+<body>
+<div style="background:#1f2430;color:#fff;font-family:Inter,system-ui,sans-serif;font-size:.9rem;padding:.6rem 1rem;text-align:center">You are reading the <strong>Fall 2026 edition</strong> of this textbook, kept as it was taught. <a href="../../index.html" style="color:#ffd84d;font-weight:600">Go to the current edition</a> &middot; <a href="../../editions.html" style="color:#ffd84d">All editions</a></div>
+<a href="#main" class="skiplink">Skip to content</a>
+<style>.skiplink{position:absolute;left:-9999px;top:0;z-index:1000;background:#0e0e0d;color:#fff;padding:.6rem 1rem;font:600 15px/1.2 system-ui,sans-serif;text-decoration:none}.skiplink:focus{left:.5rem;top:.5rem;outline:3px solid #fff}</style>
+
+<nav class="topnav">
+  <div class="topnav-in">
+    <a class="topnav-brand" href="index.html">MIS 320 &middot; Principles of Management Information Systems</a>
+    <a class="dd-btn" href="syllabus.html" style="text-decoration:none">Syllabus</a>
+    <a class="dd-btn" href="schedule.html" style="text-decoration:none">Schedule</a>
+<a class="dd-btn" href="search.html" style="text-decoration:none">Search</a>
+    <div class="dd">
+      <button class="dd-btn" aria-expanded="false" aria-haspopup="true" data-dd="ddc">Chapters<span class="caret">&#9660;</span></button>
+      <div class="dd-menu" id="ddc">
+      <a href="preface.html"><span class="lbl">Start here</span>About this book</a>
+      <a href="glossary.html"><span class="lbl">Reference</span>Glossary, A to Z</a>
+      <a href="chapter1-what-is-mis.html"><span class="lbl">Chapter 1 &middot; Week 1</span>What Is MIS? &mdash; Spotify Wrapped</a>
+      <a href="chapter2-starbucks.html"><span class="lbl">Chapter 2 &middot; Week 2</span>The Value of Information &mdash; Starbucks</a>
+      <a href="chapter3-competitive-advantage.html"><span class="lbl">Chapter 3 &middot; Week 3</span>Technology &amp; Competitive Advantage &mdash; Zara</a>
+      <a href="chapter4-dominos.html"><span class="lbl">Chapter 4 &middot; Week 4</span>Business Processes &mdash; Domino's</a>
+      <a href="chapter5-healthcaregov.html"><span class="lbl">Chapter 5 &middot; Week 5</span>Systems Analysis &amp; the SDLC &mdash; Healthcare.gov</a>
+      <a href="chapter6-moneyball.html"><span class="lbl">Chapter 6 &middot; Week 6</span>Business Intelligence &mdash; Moneyball</a>
+      <a class="current" href="chapter7-walmart.html"><span class="lbl">Chapter 7 &middot; Week 7</span>What Data Is: Databases &mdash; Walmart</a>
+      <a href="chapter8-nike-sap.html"><span class="lbl">Chapter 8 &middot; Week 7</span>Enterprise Systems &mdash; Nike/SAP</a>
+      <a href="chapter9-changehealthcare.html"><span class="lbl">Chapter 9 &middot; Week 8</span>Cybersecurity &mdash; Change Healthcare</a>
+      <a href="chapter10-equifax.html"><span class="lbl">Chapter 10 &middot; Week 8</span>IT Governance &mdash; Equifax</a>
+      <a href="chapter11-software.html"><span class="lbl">Chapter 11 &middot; Week 9</span>Software Design &amp; Selection &mdash; Robles v. Domino's</a>
+      <a href="chapter12-ai-ml.html"><span class="lbl">Chapter 12 &middot; Week 10</span>What AI Is &mdash; Every Cure</a>
+      <a href="chapter13-cloud.html"><span class="lbl">Chapter 13 &middot; Week 10</span>The Cloud &amp; What Computing Costs &mdash; Netflix</a>
+      </div>
+    </div>
+    <div class="dd">
+      <button class="dd-btn" aria-expanded="false" aria-haspopup="true" data-dd="ddl">Labs<span class="caret">&#9660;</span></button>
+      <div class="dd-menu" id="ddl">
+      <a href="lab1-genai.html"><span class="lbl">Lab 1 &middot; Week 1</span>GenAI for Thinking</a>
+      <a href="lab2-excel-basics.html"><span class="lbl">Lab 2 &middot; Week 2</span>Excel Basics: Meeting the Client</a>
+      <a href="lab3-excel-dataprep.html"><span class="lbl">Lab 3 &middot; Week 3</span>Excel Functions: One Question, One Formula</a>
+      <a href="lab4-excel-dataviz.html"><span class="lbl">Lab 4 &middot; Week 4</span>Data Visualization: Charts That Tell the Truth</a>
+      <a href="lab5-excel-analysis.html"><span class="lbl">Lab 5 &middot; Week 5</span>Data Analysis &amp; Mini Project</a>
+      <a href="lab6-tableau.html"><span class="lbl">Lab 6 &middot; Week 6</span>Tableau: Worksheets to a Dashboard</a>
+      <a href="lab7-sql.html"><span class="lbl">Lab 7 &middot; Week 7</span>SQL Fundamentals</a>
+      <a href="lab8-security.html"><span class="lbl">Lab 8 &middot; Week 8</span>Security &amp; Data Governance: The Audit</a>
+      <a href="lab9-ux.html"><span class="lbl">Lab 9 &middot; Week 9</span>UX Design: The Heuristic Evaluation</a>
+      <a href="lab10-ia.html"><span class="lbl">Lab 10 &middot; Week 10</span>Information Architecture: Making Sense of a Mess</a>
+      <a href="resume.html"><span class="lbl">After the labs</span>Turning the labs into a resume</a>
+      </div>
+    </div>
+    <div class="dd">
+<button aria-expanded="false" aria-haspopup="true" class="dd-btn" data-dd="ddb">Bootcamps<span class="caret">&#9660;</span></button>
+<div class="dd-menu" id="ddb">
+<a href="bootcamps.html"><span class="lbl">Start here · how they work</span>All bootcamps</a>
+<a href="excel-bootcamp.html"><span class="lbl">Optional · Extra credit · builds on Labs 2 to 5</span>Excel for Business</a>
+<a href="sql-bootcamp.html"><span class="lbl">Optional · Extra credit · builds on Lab 7</span>SQL for Business</a>
+<a href="python-bootcamp.html"><span class="lbl">Optional · Extra credit · no install</span>Python for Business</a>
+<a href="tableau-bootcamp.html"><span class="lbl">Optional · Extra credit · builds on Lab 6</span>Tableau for Business</a>
+<a href="genai-bootcamp.html"><span class="lbl">Optional · Extra credit · builds on Lab 1</span>GenAI for Business</a>
+</div>
+</div>
+<div class="dd">
+      <button class="dd-btn" aria-expanded="false" aria-haspopup="true" data-dd="ddd">Data<span class="caret">&#9660;</span></button>
+      <div class="dd-menu" id="ddd">
+      <a href="cascadia-sales-2025.xlsx"><span class="lbl">Workbook</span>Cascadia sales, clean (.xlsx)</a>
+      <a href="cascadia-sales-2025-RAW.xlsx"><span class="lbl">Workbook</span>Cascadia sales, RAW export for Lab 7 (.xlsx)</a>
+      <a href="cascadia-sales-2025.csv"><span class="lbl">Data</span>Flat CSV for Tableau</a>
+      <a href="cascadia.db"><span class="lbl">Database</span>SQLite database for the SQL lab</a>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<main class="chapwrap" id="main">
+
+<header class="chaphead">
+  <p class="eyebrow">Chapter 7 &middot; Databases</p>
+  <h1>Databases: How <b>Walmart</b> Built a Company on the Shape of Its Own Records</h1>
+  <p class="anchor">Every register in ten thousand stores writes down what just happened. That is not
+  unusual; every retailer does it. What Walmart did was decide what to record, arrange it so questions
+  were cheap to ask, and then hand the answers to its own suppliers. This chapter is about why the
+  arrangement matters more than the facts.</p>
+  <div class="concepts"><span class="clabel">Key concepts</span><span>Facts vs. data</span><span>Quantitative vs. qualitative</span><span>Structured vs. unstructured data</span><span>Records, fields, and keys</span><span>Databases and the DBMS</span><span>The relational model</span><span>ER diagrams</span><span>SQL and AI</span><span>OLTP vs. analytics</span><span>Data sharing as strategy</span></div>
+</header>
+
+<div class="toc" id="toc"><strong>Contents</strong>
+<a href="#data"><span class="tnum">1.</span> What data actually is</a>
+<a href="#spreadsheet"><span class="tnum">2.</span> From one big spreadsheet to a database</a>
+<a href="#cases"><span class="tnum">3.</span> Mini-cases: two failures of shape</a>
+<a href="#walmart"><span class="tnum">4.</span> Main case. Walmart: a company built on a database</a>
+<a href="#other"><span class="tnum">5.</span> The downside: what the basket reveals</a>
+<a href="#vocab"><span class="tnum">6.</span> Vocabulary</a>
+<a href="#discussion"><span class="tnum">7.</span> Discussion questions</a>
+<a href="#lab"><span class="tnum">8.</span> From lecture to lab</a>
+<a href="#sources"><span class="tnum">9.</span> Sources and further reading</a>
+</div>
+<p class="printbox"><span>Wanna go analog?</span><button type="button" onclick="window.print()" aria-label="Print here: print this page or save it as a PDF">&#9113;&nbsp; Print here</button><span>or save it as a PDF; the navigation drops out</span></p>
+
+<p class="lede">Take the receipt from your last coffee or grocery run and count the facts on it. A store
+number, a date, a time, a register, a cashier. Then for every item a name, a quantity, a unit price, a
+line total. Then subtotal, tax, payment type, the last four digits of a card. A modest receipt easily
+holds thirty separate facts, and Walmart serves roughly 280 million customers a week, in its stores
+and online.<sup class="cite"><a href="#src-1" aria-label="Source 1">1</a></sup></p>
+
+<div class="objectives"><span class="obj-tag">Learning objectives</span>
+<p>By the end of this chapter you should be able to:</p>
+<ol>
+<li>Explain the difference between a fact and data, what it takes for a fact to become data, and why unrecorded facts cannot be managed.</li>
+<li>Distinguish quantitative from qualitative data, and structured, unstructured, and semi-structured data, and say which questions each makes cheap.</li>
+<li>Explain why one big spreadsheet breaks, what a database and a database management system add, and how primary keys and foreign keys split one spreadsheet into several connected tables.</li>
+<li>State the difference between operational (OLTP) and analytical use of data, and why the two are kept apart.</li>
+<li>Explain why SQL matters more, not less, now that AI can write it.</li>
+<li>Describe how Walmart turned its own data into a product for suppliers, and what that decision required of each component.</li>
+</ol>
+</div>
+
+<h2 id="data"><span class="num">1</span>What data actually is</h2>
+
+<p>Chapter 2 treated data as the raw material of information. Chapter 3 treated it as an advantage that
+builds up over time and that rivals cannot buy. Both chapters took the data itself for granted. This
+chapter does not, because before anyone can value data or compete on it, somebody has to decide what
+gets written down, in what form, and where it lives.</p>
+
+<p>Those decisions are usually made early, by people who do not think of them as decisions. Every
+report, dashboard, and AI model the organization builds later inherits them. That is why "what is
+data, exactly?" is a management question and not a technical one. A manager who cannot answer it will
+approve systems that record the wrong things and then wonder why the numbers disagree. A manager who
+can answer it knows where to look when they do.</p>
+
+<p>Notice where data sits among the five components. Data is the one component that is not bought and not
+built, but <em>accumulated</em>, one recorded fact at a time, according to rules somebody decided in
+advance. Hardware and software can be replaced over a weekend. The records cannot, because they are a
+history, and a history is the one thing money cannot buy in a hurry. That is Chapter 3's argument
+arriving from the other direction. Analytics and AI are things you do <em>to</em> data, so they inherit
+every decision made here.</p>
+
+<h3 id="s1-1">1.1 What turns a fact into data</h3>
+
+<p>Start with the word <strong>fact</strong>. A fact is something that is true about the world, whether
+or not anyone notices it. A customer bought two coffees at 8:14 this morning. A store in Bellingham is
+open until ten. A rain jacket weighs 900 grams. Facts happen constantly, and most of them are never
+written down.</p>
+
+<p><strong>Data</strong> is a recorded representation of a fact: a number, a piece of text, a date, a
+true/false flag, an image, a sound. Two properties turn a fact into data, and the rest of this chapter
+follows from them.</p>
+
+<p><strong>First, data is recorded.</strong> A fact that no system wrote down produces no data, no matter
+how real it was. Here is an example. A customer comes in for a medium rain jacket, finds the rack empty,
+and leaves. That lost sale really happened. But the register records sales, not requests, so the lost
+sale leaves no trace. A report on jacket demand will show only the jackets that were in stock to be
+sold, so it will understate demand exactly where the shortage was worst. What a system does not record,
+nobody can manage.</p>
+
+<p><strong>Second, data has a type.</strong> The type tells a system what kind of value it is holding,
+usually a number, text, a date, or true/false, and the type decides what the system will do with it.
+The same marks on a screen mean different things depending on their type. Here is an example. The ZIP
+code 02134 stored as a number becomes 2134, because numbers do not have leading zeros, and a Boston
+address now points nowhere. A more expensive example comes from genetics. Spreadsheet software reads the
+gene name MARCH1 as the date March 1 and quietly converts it. That conversion damaged so many research
+files that in 2020 the committee that names human genes renamed 27 of them, so MARCH1 became MARCHF1.<sup class="cite"><a href="#src-2" aria-label="Source 2">2</a></sup>
+Most data disasters begin with a type being wrong, and the software almost never says so.</p>
+
+<h3 id="s1-2">1.2 Kinds of data: quantitative and qualitative</h3>
+
+<p>Once a fact is recorded, the next question is what kind of value it is. There are two kinds, and they
+support completely different operations.</p>
+
+<p><strong>Quantitative</strong> data is numeric data you can do arithmetic on. You can add it, average
+it, and ask which value is bigger. Quantities, prices, temperatures, and durations are quantitative. For
+example, on a grocery receipt the quantity (2) and the unit price ($4.99) are quantitative, and
+multiplying them gives the line total.</p>
+
+<p><strong>Qualitative</strong> data describes a quality or a category. You cannot do arithmetic on it,
+but you can group, count, and filter by it. Product names, store names, payment types, colors, and
+customer complaints are qualitative. On the same receipt, the product name (oat milk) and the payment
+type (debit card) are qualitative. Nobody adds two payment types together, but you can count how many
+sales used each one.</p>
+
+<p>In the Cascadia workbook, revenue is quantitative and store name is qualitative, which is why a pivot
+table treats them so differently: you sum one and group by the other.</p>
+
+<p>The tricky case is a number that is not quantitative. A ZIP code, a store number, a phone number, and
+a student ID are all written in digits, but adding two of them produces nonsense. They are labels that
+happen to use numbers. Store one as a number and the software will happily total your ZIP codes. This is
+where the two properties in 1.1 meet: what kind of value something is decides which type it should be
+given.</p>
+
+<h3 id="s1-3">1.3 How data is organized: structured, unstructured, and semi-structured</h3>
+
+<p>Quantitative and qualitative describe a single value. Structure describes how many values are
+organized together, which this book calls the data's <strong>shape</strong>. These are two different
+questions, and a manager needs both.</p>
+
+<p><strong>Structured data</strong> fits a fixed grid of rows and columns, where every row has the same
+fields and every field has a type. Sales transactions, inventory counts, and an employee roster are
+structured. For example, every row in a sales table has a date, a store, a product, a quantity, and a
+price, in the same order. Structured data usually mixes both kinds of value: quantity and price are
+quantitative, while store and product are qualitative. It is the easiest data to ask questions of, and
+it is the kind databases were invented for.</p>
+
+<p><strong>Unstructured data</strong> has no fixed grid. Emails, product reviews, photos, call
+recordings, and social media posts are unstructured. For example, a review might say "Waited 40 minutes
+at pickup and the bag was missing an item." Unstructured data is mostly qualitative, and any numbers
+inside it are trapped. That review contains a quantity, 40 minutes, but you cannot average it across
+ten thousand reviews until something pulls it out and gives it a field of its own. Unstructured data is
+most of the data in the world by volume. It was historically the hardest to use, and modern AI matters
+to business largely because it made this kind usable.</p>
+
+<p><strong>Semi-structured data</strong> sits between the two. It has labels, but not a rigid grid. For example, a website might save each online order as a labeled file. Every order has an order number
+and a list of items. But one order also has a delivery note and a gift message, and the next has
+neither. The labels let software find things. The variation means no single table fits every record.</p>
+
+<p>Much of the work in a data-driven organization is moving facts in one direction: from unstructured, to
+labeled, to fully structured. Structure is what makes questions cheap to ask.</p>
+
+<div class="tryit" id="shape">
+  <div class="tryit-head">Quick quiz &middot; Structured, unstructured, or semi-structured?</div>
+  <p class="tryit-intro">Five things a business might store. Decide what shape each one has before you check.</p>
+  <div id="shaperows"></div>
+  <p class="tryit-note">Ask whether every item has the same fields. If yes, it is structured. If it is free text or an image, unstructured. If it has tags but the tags vary from item to item, semi-structured.</p>
+</div>
+
+<script>
+(function(){
+  var host=document.getElementById('shaperows');
+  if(!host)return;
+  var F=["Structured", "Unstructured", "Semi-structured"];
+  var R=[{"t": "Every sale at the register: date, store, product, quantity, price.", "a": "Structured", "why": "Fixed fields, every row the same shape, each field a known type. This is the kind of data databases were invented for."}, {"t": "The voicemail a customer left complaining about a late delivery.", "a": "Unstructured", "why": "Audio with no fields. A person can understand it; a database cannot query it until something has turned it into data."}, {"t": "A product page saved as a web file, with tags for name and price but different extra tags on every product.", "a": "Semi-structured", "why": "Tags give it some structure, but the tags vary between items, so no fixed grid fits it. Most of the web looks like this."}, {"t": "The employee roster: name, hire date, store, hourly rate.", "a": "Structured", "why": "Same fields for every person. That it is about people rather than sales does not change its shape."}, {"t": "Ten thousand photos customers posted of their purchases, each with a caption.", "a": "Unstructured", "why": "The photo is the content and the caption is free text. Counting them is easy; asking what is in them requires a model."}];
+  R.forEach(function(r){
+    var row=document.createElement('div'); row.className='wrow';
+    row.innerHTML='<div class="wq">'+r.t+'</div><div class="wbtns">'
+      +F.map(function(f){return '<button type="button" data-f="'+f+'">'+f+'</button>';}).join('')
+      +'</div><div class="wout" role="status" aria-live="polite" hidden></div>';
+    host.appendChild(row);
+    var bs=row.querySelectorAll('button'), out=row.querySelector('.wout');
+    bs.forEach(function(b){
+      b.addEventListener('click',function(){
+        if(!out.hidden)return;
+        var ok=b.getAttribute('data-f')===r.a;
+        bs.forEach(function(x){x.disabled=true;});
+        b.className='you '+(ok?'right':'wrong');
+        if(!ok) bs.forEach(function(x){ if(x.getAttribute('data-f')===r.a) x.className='you right'; });
+        out.hidden=false; out.className='wout '+(ok?'yes':'no');
+        out.innerHTML='<b>'+r.a+'.</b> '+r.why;
+      });
+    });
+  });
+})();
+</script>
+
+<h3 id="s1-4">1.4 Structured data: records, fields, and why format matters</h3>
+
+<p>Structured data has a standard anatomy, and you need three words for it, because you will use them in
+every lab from here on. A <strong>record</strong> is one complete bundle of facts about one thing: one
+sale, one member, one product. A <strong>field</strong> is one attribute inside it: the date, the
+quantity, the price. In a table, records are rows and fields are columns. The third word is
+<strong>format</strong>, the exact way a value is written: $18.00 or 18, "2025-03-03" or "3/3/25". This
+vocabulary sounds trivial until you watch it fail.</p>
+
+<p>Lab 7's RAW export shows what failure looks like. Prices are stored as text with dollar signs, so they
+will not sum. Quantities are blank instead of zero, which is not the same thing. And Washington is spelled
+fourteen different ways, so groups that should merge stay split. Every one of those is a format problem:
+the fact was fine, and the representation was wrong. "March 3, 2025," "3/3/25," and "2025-03-03" are one
+fact wearing three costumes. Software matches representations rather than facts, so it treats them as
+three different days.</p>
+
+<p>A database prevents most of this by enforcing rules at the moment data is written. A column declared
+as a date refuses "March-ish," and a column declared as a number refuses "$18.00." The mess in the RAW
+export exists because the data was born in a system without rules. The next section explains why
+that matters as the data grows, and what a system with rules looks like.</p>
+
+<h2 id="spreadsheet"><span class="num">2</span>From one big spreadsheet to a database</h2>
+
+<p>So far the data in this chapter has been one fact at a time, or a single list of facts. The natural
+next step is to put everything in one big spreadsheet. Every sale gets its own row, and the store's
+name, address, and phone number and the product's name, price, and supplier are repeated on every row.
+For a few hundred rows that works, and everyone in this course has built one. Then it breaks, in three
+ways that have textbook names and one that does not.</p>
+
+<p>First, here is why this is a management topic and not a technical one. The way data is organized
+decides which questions are cheap to ask and which are effectively impossible, and nobody downstream can
+undo it. An analyst with badly organized data cannot analyze their way out of it, and neither can a
+machine learning model. In five-component terms, a bad data design makes data the weakest component, and
+the weakest component rule from Chapter 1 says the whole system is then limited by it, however good the
+rest is.</p>
+
+<h3 id="s2-1">2.1 The three ways one big spreadsheet breaks</h3>
+
+<p>Database designers call these failures <strong>anomalies</strong>, meaning places where the data can
+end up contradicting itself. There are three.</p>
+
+<ul>
+<li><strong>Update anomaly:</strong> changing one fact means changing every copy of it. For example, the
+Bellingham store gets a new phone number. That number is written on every one of the store's thousands of
+sale rows. Miss one, and the spreadsheet now lists two phone numbers for the same store.</li>
+<li><strong>Insertion anomaly:</strong> you cannot record one fact until another one exists. For example,
+Cascadia starts carrying a new rain jacket. There is nowhere to write down its price and supplier until
+somebody buys one, because product facts only live inside sale rows.</li>
+<li><strong>Deletion anomaly:</strong> deleting one fact erases others by accident. For example, a new
+store has made exactly one sale, and that sale is refunded and deleted. The store's address and phone
+number disappear with it.</li>
+</ul>
+
+<p>The root problem is the same in all three. The single spreadsheet ties together facts that have
+different lifetimes, and those ties turn into errors.</p>
+
+<h3 id="s2-2">2.2 The fourth problem: size, sharing, and no rules</h3>
+
+<p>The fourth problem has no textbook name because it is physical. A spreadsheet is built to be edited by
+one person, or a few, at a time, and a modern Excel sheet stops at about a million rows. A large
+retailer's registers write new rows every second, from thousands of locations at once. And a spreadsheet
+will accept anything in any cell. It has no way to insist that a price is a number or that a sale belongs
+to a store that exists. When the data is small and one careful person owns it, that freedom is
+convenient. When the data is large and many people depend on it, that freedom is how errors get in.</p>
+
+<h3 id="s2-3">2.3 What a database adds</h3>
+
+<p>A <strong>database</strong> is an organized collection of related data, stored so that many people and
+programs can use it at once, under rules about what the data may contain. The software that stores the
+data, enforces the rules, and answers questions is called a <strong>database management system</strong>,
+or <strong>DBMS</strong>. Oracle, Microsoft SQL Server, PostgreSQL, and SQLite, which runs the Cascadia
+database, are all database management systems. Most of them answer questions written in
+<strong>SQL</strong>, short for Structured Query Language, which you will write in Lab 7.</p>
+
+<p>What makes a database different from a big spreadsheet is not mainly its size. It is the rules. A
+database knows that a column holds dates, so it refuses "March-ish." It knows that a sale must belong to a
+store that exists, so it refuses a sale for a store it has never heard of. And when it cannot store
+something, it says so instead of dropping it quietly.</p>
+
+<p>How does a database know that a column holds dates? Somebody told it, and it wrote that down. That
+description is called <strong>metadata</strong>, which simply means data about data: what each column is
+called, what type it holds, and what it means. Many companies also keep a plain-English version for people,
+called a <strong>data dictionary</strong>. When two departments disagree about what counts as a "customer,"
+the data dictionary is where the argument should end.</p>
+
+<p>Not every database is built from tables. A <strong>NoSQL database</strong> stores data in looser shapes,
+such as the labeled online orders in section 1.3, and trades away some of the rules for flexibility. But
+the records most businesses run on, such as sales, inventory, and payroll, live in tables, organized around
+one design: the relational model.</p>
+
+<h3 id="s2-4">2.4 Tables and keys: the relational database</h3>
+
+<p>The whole idea fits in one sentence: <strong>store each fact in exactly one place</strong>. In the big
+spreadsheet, the Bellingham store's phone number is written on every row that mentions Bellingham. In a
+relational database it is written once, and every sale points to it. Here is how that works.</p>
+
+<p>A <strong>relational database</strong> stores each kind of thing in its own <strong>table</strong>:
+one table for stores, one for products, one for sales. A table looks like a sheet in a spreadsheet, but
+it holds only one kind of thing. Every row is a record of that one thing, and every column is a field.
+For example, the stores table has one row per store, with columns for the store's id, name, city, and
+phone number.</p>
+
+<p>The tables are connected by keys. A <strong>primary key</strong> is a field whose value identifies
+exactly one record in its table and never repeats. For example, store_id 12 means the Bellingham store
+and nothing else. Even if two stores were both named "Downtown," their ids would still tell them apart. A
+<strong>foreign key</strong> is a field in one table that holds the primary key of a record in another
+table. For example, each row in the sales table carries a store_id and a product_id. The sale row does
+not repeat the store's phone number or the product's supplier. It holds two small numbers that point to
+where those facts live.</p>
+
+<p>Asking a question across tables by matching keys is called a <strong>join</strong>. For example, to
+list every sale with the store's city beside it, the database matches each sale's store_id to the row in
+the stores table with the same store_id, and reads the city from there. The join is the move that makes
+the whole model work: facts stored once, combined whenever someone asks.</p>
+
+<p>Run a receipt through that model and the one big spreadsheet becomes three tables. The sales table has
+thin rows: date, store_id, product_id, quantity, and price. The stores table has one row per store, with
+the phone number stored exactly once. The products table has one row per product, with its category and
+supplier. Each fact now lives in one place, updates happen once, and a new product can exist before it
+sells. The figure shows the whole move.</p>
+
+<figure class="diagram" style="margin:1.9rem auto;max-width:470px">
+<svg viewBox="0 0 470 396" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="nfT nfD"
+     style="width:100%;height:auto;font-family:var(--sans)">
+<title id="nfT">One big spreadsheet becoming three tables</title>
+<desc id="nfD">At the top, a single wide table with columns for date, store, store phone, product and
+quantity, and three rows of sales. The store phone column holds the same value on every row and is
+shaded to show the repetition. An arrow points down to three smaller tables: a sales table holding date,
+store id, product id and quantity; a stores table holding store id, name and phone; and a products table
+holding product id, name and supplier. Lines connect the store id and product id fields in the sales
+table to the matching fields in the other two. A note says the phone number now exists in exactly one
+place.</desc>
+<defs><marker id="nfa" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+  <path d="M0 0 L10 5 L0 10 z" fill="var(--muted)"/></marker></defs>
+
+<text x="10" y="14" font-size="11" font-weight="700" fill="var(--ink)">ONE BIG SHEET</text>
+<text x="115" y="14" font-size="10" fill="var(--muted)">the phone number is written on every row</text>
+
+<rect x="10" y="22" width="450" height="19" fill="var(--black)"/>
+<rect x="182" y="41" width="104" height="57" fill="var(--magenta-pale)"/>
+<g font-size="9" fill="#fff" font-weight="700">
+  <text x="18" y="35">DATE</text><text x="78" y="35">STORE</text><text x="190" y="35">STORE PHONE</text>
+  <text x="294" y="35">PRODUCT</text><text x="410" y="35">QTY</text>
+</g>
+<g font-size="9" fill="var(--ink)">
+  <text x="18" y="54">3 Mar</text><text x="78" y="54">Bellingham</text><text x="190" y="54">(360) 555-0100</text><text x="294" y="54">Rain jacket</text><text x="410" y="54">1</text>
+  <text x="18" y="73">3 Mar</text><text x="78" y="73">Bellingham</text><text x="190" y="73">(360) 555-0100</text><text x="294" y="73">Wool socks</text><text x="410" y="73">2</text>
+  <text x="18" y="92">4 Mar</text><text x="78" y="92">Bellingham</text><text x="190" y="92">(360) 555-0100</text><text x="294" y="92">Rain jacket</text><text x="410" y="92">1</text>
+</g>
+<g stroke="var(--border)" stroke-width="1" fill="none">
+  <rect x="10" y="41" width="450" height="57"/><path d="M10 60 H460 M10 79 H460"/>
+  <path d="M70 41 V98 M182 41 V98 M286 41 V98 M400 41 V98"/>
+</g>
+
+<path d="M235 106 V132" fill="none" stroke="var(--muted)" stroke-width="1.6" marker-end="url(#nfa)"/>
+<text x="245" y="124" font-size="10" font-weight="600" fill="var(--magenta-dark)">split it up</text>
+
+<rect x="10" y="196" width="140" height="94" fill="#fff" stroke="var(--ink)" stroke-width="1.2"/>
+<rect x="10" y="196" width="140" height="18" fill="var(--black)"/>
+<text x="18" y="209" font-size="9.5" font-weight="700" fill="#fff">SALES</text>
+<g font-size="9" fill="var(--ink)">
+  <text x="18" y="228">date</text>
+  <text x="18" y="247">store_id</text>
+  <text x="18" y="266">product_id</text>
+  <text x="18" y="285">quantity</text>
+</g>
+
+<rect x="248" y="150" width="212" height="75" fill="#fff" stroke="var(--ink)" stroke-width="1.2"/>
+<rect x="248" y="150" width="212" height="18" fill="var(--black)"/>
+<text x="256" y="163" font-size="9.5" font-weight="700" fill="#fff">STORES</text>
+<g font-size="9" fill="var(--ink)">
+  <text x="256" y="182">store_id</text><text x="330" y="182" fill="var(--muted)">primary key</text>
+  <text x="256" y="199">name</text><text x="330" y="199">Bellingham</text>
+</g>
+<rect x="250" y="205" width="208" height="18" fill="var(--magenta-pale)"/>
+<g font-size="9" fill="var(--ink)"><text x="256" y="218">phone</text><text x="330" y="218">(360) 555-0100</text></g>
+
+<rect x="248" y="248" width="212" height="75" fill="#fff" stroke="var(--ink)" stroke-width="1.2"/>
+<rect x="248" y="248" width="212" height="18" fill="var(--black)"/>
+<text x="256" y="261" font-size="9.5" font-weight="700" fill="#fff">PRODUCTS</text>
+<g font-size="9" fill="var(--ink)">
+  <text x="256" y="280">product_id</text><text x="340" y="280" fill="var(--muted)">primary key</text>
+  <text x="256" y="297">name</text><text x="340" y="297">Rain jacket</text>
+  <text x="256" y="314">supplier</text><text x="340" y="314">Cascade Gear</text>
+</g>
+
+<path d="M150 243 C 195 243, 205 180, 246 180" fill="none" stroke="var(--magenta)" stroke-width="1.5"/>
+<circle cx="150" cy="243" r="2.6" fill="var(--magenta)"/><circle cx="246" cy="180" r="2.6" fill="var(--magenta)"/>
+<path d="M150 262 C 195 262, 205 278, 246 278" fill="none" stroke="var(--magenta)" stroke-width="1.5"/>
+<circle cx="150" cy="262" r="2.6" fill="var(--magenta)"/><circle cx="246" cy="278" r="2.6" fill="var(--magenta)"/>
+<text x="196" y="232" text-anchor="middle" font-size="8.5" fill="var(--magenta-dark)">foreign key</text>
+
+<text x="10" y="352" font-size="10.5" font-weight="600" fill="var(--magenta-dark)">The phone number now exists in exactly one place.</text>
+<text x="10" y="368" font-size="10" fill="var(--muted)">Change it once and every sale that ever referred to it is correct, including the ones from 2019.</text>
+<text x="10" y="384" font-size="10" fill="var(--muted)">A new store can also exist before it has sold anything, which the sheet above made impossible.</text>
+</svg>
+<figcaption style="font-family:var(--sans);font-size:.95rem;color:var(--muted);margin-top:.55rem;line-height:1.55">
+The shaded column is the whole argument. In the sheet, one fact about the Bellingham store is copied
+onto every row that mentions it, so the sheet can disagree with itself and there is no way to stop it.
+Below, the same fact sits in one row of one table, and the sales point at it. The three anomalies are not
+patched. They become impossible to express.
+</figcaption>
+</figure>
+
+
+<p>Before anyone builds tables, a designer usually draws a simple sketch called an
+<strong>entity-relationship diagram</strong>, or <strong>ERD</strong>. Each box is an <strong>entity</strong>, a
+kind of thing the business keeps facts about, such as a store, a product, or a sale. Each line between two
+boxes is a <strong>relationship</strong>, labeled with how many of each are involved. One store has many
+sales, and each sale happens at one store. That single question, how many on each side, decides where the
+id goes: it goes on the "many" side, which is why each sale row carries a store_id. An ERD is the part of
+database design a manager can read, and it is where a wrong design is cheapest to fix. The toy below lets
+you try it.</p>
+
+<div class="tryit" id="ertoy">
+  <div class="tryit-head">Try it &middot; Which table gets the pointer?</div>
+  <p class="tryit-intro">Quick recap. Every table has one column that names each row, like store_id. That
+  is its <b>primary key</b>. To connect two tables, you copy one table's key into the other table, where it
+  works as a pointer back. That copy is a <b>foreign key</b>.</p>
+  <p class="tryit-intro">Below are four pairs. For each one, read how many are on each side, then answer
+  one question: <b>which table gets the pointer?</b> One of the four pairs breaks the rule from the
+  paragraph above. See if you can spot it.</p>
+  <div id="errows"></div>
+  <p class="toy-score" id="erscore" role="status" aria-live="polite"></p>
+  <p class="tryit-note">When you finish, pick a business you know, such as a gym or a coffee shop. List four
+  things it keeps facts about and say where each id goes. Then paste your list into an AI model and ask it
+  to find one connection you got wrong, and to argue for its answer. Decide for yourself whether it is
+  right.</p>
+</div>
+
+<script>
+(function(){
+  var host=document.getElementById('errows'); if(!host)return;
+  var P=[
+   {a:'Store',b:'Sale',facts:'One store has many sales. Each sale happens at one store.',
+    opts:['Put a store_id in each sale row','Put a sale_id in each store row','Neither: add a table in the middle'],ans:0,
+    why:['Right. A sale has exactly one store, so the sale row can hold that one store_id. The id goes on the &ldquo;many&rdquo; side.',
+         'A store has thousands of sales, but its row has room for one sale_id. Either the store forgets every sale but one, or it needs thousands of columns.',
+         'A middle table would work, but it is extra work for no reason. Each sale has only one store, so the sale row can simply hold its store_id.']},
+   {a:'Supplier',b:'Product',facts:'One supplier makes many products. In this store, each product comes from one supplier.',
+    opts:['Put a product_id in each supplier row','Put a supplier_id in each product row','Neither: add a table in the middle'],ans:1,
+    why:['A supplier makes many products, but its row has room for one product_id. The id has to go on the side where there is only one of the other thing.',
+         'Right. Each product has one supplier, so the product row holds that supplier_id. Same rule as before: the id goes on the &ldquo;many&rdquo; side.',
+         'A middle table is extra work here. Each product has only one supplier, so the product row can hold the supplier_id directly.']},
+   {a:'Student',b:'Class',facts:'A student takes many classes. A class has many students.',
+    opts:['Put a class_id in each student row','Put a student_id in each class row','Neither: add a table in the middle'],ans:2,
+    why:['Each student row has room for one class_id, so a student could only ever take one class. The rule breaks here because there are &ldquo;many&rdquo; on both sides.',
+         'Each class row has room for one student_id, so a class of 40 would have room for 1 student. There are &ldquo;many&rdquo; on both sides, so neither side can hold the id.',
+         'Right. When there are many on both sides, neither table can hold the other&rsquo;s id. A middle table, call it enrollments, gets one row per student per class, holding a student_id and a class_id.']},
+   {a:'Receipt',b:'Product',facts:'One receipt lists many products. One product shows up on many receipts.',
+    opts:['Put a product_id in each receipt row','Put a receipt_id in each product row','Neither: add a table in the middle'],ans:2,
+    why:['A receipt row has room for one product_id, so every receipt could list only one item. Many on both sides means neither side can hold the id.',
+         'A product row has room for one receipt_id, so a rain jacket could be sold only once, ever. Many on both sides means neither side can hold the id.',
+         'Right, and look at what the middle table is: one row per line on a receipt, holding the product, the quantity and the price paid. That is the sales table you have been looking at all section.']}
+  ];
+  var right=0, done=0;
+  function box(x,y,w,label,fields,hi){
+    var h=30+fields.length*19, r='<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="'+(hi?'var(--magenta-pale)':'var(--off-white)')+'" stroke="var(--ink)" stroke-width="1.1"/>'
+      +'<text x="'+(x+w/2)+'" y="'+(y+20)+'" text-anchor="middle" font-size="14.5" font-weight="700" fill="var(--ink)">'+label+'</text>';
+    fields.forEach(function(f,i){ r+='<text x="'+(x+8)+'" y="'+(y+41+i*19)+'" font-size="13.5" fill="'+(f.k?'var(--magenta-dark)':'var(--muted)')+'"'+(f.k?' font-weight="600"':'')+'>'+f.t+'</text>'; });
+    return r;
+  }
+  function svgFor(p,i){
+    var la=p.a.toLowerCase()+'_id', lb=p.b.toLowerCase()+'_id', t, d, body;
+    if(p.ans!==2){
+      var one=p.a, many=p.b, idf=one.toLowerCase()+'_id';
+      body=box(20,20,150,one,[{t:idf}])+box(290,20,170,many,[{t:many.toLowerCase()+'_id'},{t:idf,k:1}],1)
+        +'<line x1="170" y1="40" x2="290" y2="40" stroke="var(--ink)" stroke-width="1.3"/>'
+        +'<text x="178" y="34" font-size="13" font-weight="700" fill="var(--ink)">1</text><text x="282" y="34" text-anchor="end" font-size="13" font-weight="700" fill="var(--ink)">many</text>';
+      t='How '+one.toLowerCase()+'s and '+many.toLowerCase()+'s connect';
+      d='Two boxes. '+one+' on the left, '+many+' on the right, joined by a line marked 1 on the '+one.toLowerCase()+' side and many on the '+many.toLowerCase()+' side. The '+many.toLowerCase()+' box holds a '+idf+' that points back to the '+one.toLowerCase()+'.';
+    } else {
+      var mid=p.a==='Student'?'Enrollment':'Receipt line';
+      body=box(10,20,120,p.a,[{t:la}])+box(350,20,120,p.b,[{t:lb}])+box(165,20,150,mid,[{t:la,k:1},{t:lb,k:1}].concat(p.a==='Receipt'?[{t:'quantity, price'}]:[]),1)
+        +'<line x1="130" y1="40" x2="165" y2="40" stroke="var(--ink)" stroke-width="1.3"/><line x1="315" y1="40" x2="350" y2="40" stroke="var(--ink)" stroke-width="1.3"/>';
+      t='Two many-sided tables joined by a middle table';
+      d=p.a+' and '+p.b+' boxes sit on the left and right. Between them is a highlighted middle table called '+mid.toLowerCase()+', which holds a '+la+' and a '+lb+', one row for each pairing.';
+    }
+    return '<svg viewBox="0 0 480 120" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="erT'+i+' erD'+i+'" style="width:100%;max-width:480px;height:auto;font-family:var(--sans);margin-top:.6rem">'
+      +'<title id="erT'+i+'">'+t+'</title><desc id="erD'+i+'">'+d+'</desc>'+body+'</svg>';
+  }
+  P.forEach(function(p,i){
+    var row=document.createElement('div'); row.className='wrow';
+    row.innerHTML='<div class="wq"><b>'+p.a+' and '+p.b+'.</b> '+p.facts+' Which table gets the pointer?</div><div class="wbtns">'
+      +p.opts.map(function(o,k){return '<button type="button" data-k="'+k+'">'+o+'</button>';}).join('')
+      +'</div><div class="wout" role="status" aria-live="polite" hidden></div>';
+    host.appendChild(row);
+    var bs=row.querySelectorAll('button'), out=row.querySelector('.wout');
+    bs.forEach(function(b){
+      b.addEventListener('click',function(){
+        if(!out.hidden)return;
+        var k=+b.getAttribute('data-k'), ok=k===p.ans;
+        bs.forEach(function(x){x.disabled=true;});
+        b.className='you '+(ok?'right':'wrong');
+        if(!ok) bs[p.ans].className='you right';
+        out.hidden=false; out.className='wout '+(ok?'yes':'no');
+        out.innerHTML=(ok?'':'<b>Not quite.</b> '+p.why[k]+' <b>The answer:</b> '+p.opts[p.ans]+'. ')+(ok?p.why[k]:'')+svgFor(p,i);
+        if(ok) right++; done++;
+        if(done===P.length){
+          document.getElementById('erscore').textContent='You got '+right+' of 4 on the first try. '
+            +(right===4?'The last two are the ones most people miss, because the rule from the first two stops working.'
+              :'Look at which ones you missed. If it was students and classes, you applied a rule that works only when one side has &ldquo;one&rdquo;.').replace(/&ldquo;|&rdquo;/g,'"');
+        }
+      });
+    });
+  });
+  window.__ch7erP=P;
+})();
+</script>
+
+
+<p>This is not an abstraction you have to take on faith, because you will build it yourself. The <a href="join-builder.html">join
+builder</a> lets you draw these key connections against the real Cascadia database, and Lab 7's
+final checkpoints, finding a supplier's products and a store's real problem, are joins you will
+write yourself.</p>
+
+<h3 id="s2-5">2.5 Running the business and understanding it: OLTP and analytics</h3>
+
+<p>Two very different jobs use the same data. The first job is recording what happens. An
+<strong>operational</strong> system, formally called <strong>OLTP</strong> (online transaction
+processing), records events as they happen: a register writing sale rows, a website placing orders, a
+warehouse confirming a delivery. It handles millions of tiny writes, and it must never lose one. For
+example, when you tap your card at a register, an OLTP system writes your sale in a fraction of a second
+and moves on to the next customer.</p>
+
+<p>The second job is understanding what happened. An <strong>analytical</strong> system, sometimes called
+<strong>OLAP</strong> (online analytical processing), reads huge sweeps of history to answer questions
+such as revenue by region by month, or which stores sell the most rain jackets per customer. For example,
+a regional manager asking how last winter compared with the winter before needs two years of sales at
+once, not the latest one.</p>
+
+<p>The two jobs pull the design in opposite directions, so companies usually keep them apart. They copy
+data from the operational system into a separate <strong>data warehouse</strong>, a store of historical
+data shaped for analytical questions. That way a query scanning two years of sales never slows down the
+registers recording today's.</p>
+
+<p>Many companies also keep a <strong>data lake</strong>, a cheaper store that holds raw data in whatever
+shape it arrived. That includes unstructured data such as reviews and call recordings, which can be
+structured later when somebody has a question for it. A warehouse is organized before anyone asks. A lake
+is organized when somebody does. When you pivot in Excel, chart in Tableau, or write a GROUP BY in SQL, you
+are doing analytics. The database underneath did the transaction processing first.</p>
+
+<h3 id="s2-6">2.6 Why SQL matters more now that AI can write it</h3>
+
+<p><strong>SQL</strong>, short for Structured Query Language, is the language you use to ask a relational
+database questions, and it is what you will write in Lab 7. Its central idea is that you describe
+<em>what</em> you want, such as every sale in Bellingham last week, and the database works out <em>how</em>
+to find it. SQL is about fifty years old, which in technology is ancient. You might expect AI to have replaced it by
+now. The opposite has happened. In Stack Overflow's 2025 survey of tens of thousands of developers, SQL was
+one of the four most used languages, alongside JavaScript, HTML/CSS, and Python.<sup class="cite"><a href="#src-3" aria-label="Source 3">3</a></sup></p>
+
+<p>Part of the reason is AI itself. A chatbot can now take a plain-English question, such as "which stores
+sold the most rain jackets last October?", turn it into a SQL query, and run it. This is called
+<strong>text-to-SQL</strong>, and many business data tools now offer it. Notice what the AI actually
+writes, though. It does not invent a new way to ask a database questions. It writes SQL, against tables and
+keys that somebody designed, because that is still how business data is stored. Describing what you want in plain
+words turns out to be exactly the kind of request a language model is good at.</p>
+
+<p>The catch is that a query can be wrong and still run. A research test called BIRD asks AI systems to
+answer questions against real databases, messy data included. When it launched in 2023, the best model got
+the right answer about 55 percent of the time. Data engineers and database students got about 93 percent.
+The same study found that giving the model short notes on what the data meant raised its score by about 20
+points, which is the idea behind the data dictionary in section 2.3.<sup class="cite"><a href="#src-4" aria-label="Source 4">4</a></sup> Models have improved quickly
+since, and in 2026 one research team reported matching the human score on a cleaned-up version of the
+test.<sup class="cite"><a href="#src-5" aria-label="Source 5">5</a></sup> But even a good model sometimes writes a query that returns a neat table of the wrong
+numbers, with no error message. You will see that same kind of quiet failure in the next section.</p>
+
+<p>So the skill has shifted rather than disappeared. Writing SQL from memory matters less than it used to.
+Reading it matters more: knowing which tables a question needs, which key connects them, and whether the
+answer makes sense. That is why Lab 7 still has you write queries yourself. You cannot check an AI's join
+if you have never written one.</p>
+
+<h2 id="cases"><span class="num">3</span>Mini-cases: two failures of shape</h2>
+<p>Before the main case, here are two short mini-cases. In each one the facts existed, somebody needed an
+answer from them, and the answer was blocked by the <em>shape</em> of the data, meaning how it was
+structured and stored, rather than by the facts themselves. The two are separated by 130 years, which is
+the point. This is not a modern problem, and it did not stop being a problem when computers got fast.</p>
+
+<h3 id="s3-1">3.1 Mini-case 1 &middot; 1890: the census that might not have finished in time</h3>
+
+<p>The United States Constitution requires a population count every ten years, and by the 1880s the
+counting had stopped working. The 1880 census was recorded on paper schedules and tallied by hand by
+hundreds of clerks, and the full tabulation took about seven years.<sup class="cite"><a href="#src-6" aria-label="Source 6">6</a></sup> The population was growing faster
+than the clerks could count it. Officials worried that the 1890 census, counted the same way, might not
+be finished before the 1900 census began.</p>
+
+<p>Herman Hollerith, who had worked on the 1880 count, proposed something that sounds obvious now and
+was not. Give every person a card, and give the card a fixed set of positions, where a hole in a
+particular place means a particular fact. Sex here. Age there. Occupation there. A machine passes pins
+through the card, the holes complete electrical circuits, and counters advance.</p>
+
+<figure class="diagram" style="margin:1.9rem auto;max-width:560px">
+<img src="census-1890-tabulator.jpg" width="622" height="480" loading="lazy" style="width:100%;height:auto"
+ alt="A black-and-white engraving from Scientific American, 1890. A woman in a long dress sits at a wooden desk operating a Hollerith tabulating machine. Above the desk is a tall cabinet with rows of round dials. She holds a sheet of paper in one hand and works a small press on the desk with the other. Tall stacks of bundled cards sit on the floor beside the desk, and other clerks work at machines in the background. The caption on the engraving reads Electrical Counting Machines.">
+<figcaption style="font-family:var(--sans);font-size:.95rem;color:var(--muted);margin-top:.55rem;line-height:1.55">
+A census clerk at one of Hollerith's machines, from <em>Scientific American</em>'s coverage of the 1890
+count. The rows of dials above the desk are the counters. Each dial could only count a fact that sat in
+the same position on every card, which is why the bundles stacked beside the desk had to share one
+layout. The machine did not make the census fast. The fixed positions did.
+<br><br>Engraving, <em>Scientific American</em>, August 1890. Public domain, via Wikimedia Commons.
+</figcaption>
+</figure>
+
+
+<p>Look at what Hollerith's card actually is, in this chapter's terms. One card is a <strong>record</strong>.
+Each position on it is a <strong>field</strong>. Every card carries the same fields in the same order,
+which is what lets a machine handle them at all. Hollerith invented the row of a table decades before
+there was a computer to put it in.</p>
+
+<p>The Census Bureau ran a competition in 1888 to decide who got the contract. Capturing the test data
+took the two other entrants 144.5 and 100.5 hours; it took Hollerith 72.5. Preparing that data for
+tabulation took them 44.5 and 55.5 hours; it took Hollerith 5.5.<sup class="cite"><a href="#src-6" aria-label="Source 6">6</a></sup> The gap on the second task is roughly
+tenfold, and the second task is the one this chapter is about, because it is not recording facts, it is
+getting answers out of them. A rough national count for 1890 came back in about six weeks. The company
+Hollerith founded eventually became part of IBM.</p>
+
+<p><strong>What the data's shape decided: whether the question could be answered at all. The component:
+data, at the level of the field.</strong> The 1880 data was not wrong. It was unstructured, and an
+unstructured fact is one that a person has to read.</p>
+
+<div class="mcq"><b>Check yourself</b>The census facts were identical in 1880 and 1890. Name the specific
+thing Hollerith changed, in the vocabulary of section 1, and explain why that change is what made the
+counting fast rather than the electricity.
+<details style="margin-top:.6rem"><summary style="cursor:pointer;font-family:var(--sans);font-size:.85rem;font-weight:600">Show the answer</summary><p>The facts did not change; the shape did. In 1880 each answer was a mark on a paper schedule, readable by a person and countable only by a person. In 1890 each answer became a hole in a fixed position on a card: a field, with a type, in a record. That is the change. Once a fact has a position, a machine can find it, and once every record has the same positions, the machine can count across millions of them. Every database in this chapter is Hollerith's card with the paper removed.</p></details></div>
+
+<h3 id="s3-2">3.2 Mini-case 2 &middot; 2020: the rows that fell off the bottom</h3>
+
+<p>During the pandemic, positive coronavirus test results in England traveled from testing laboratories
+to the contact tracing service through Public Health England (PHE). The laboratories sent results as text
+files. An automatic process at PHE pulled those files into Excel templates, which were then uploaded to
+the system the contact tracers used.</p>
+
+<p>The process used the old .xls file format, which has a hard limit of 65,536 rows. Each test result
+took up several rows, so in practice each template could hold only about 1,400 cases.<sup class="cite"><a href="#src-7" aria-label="Source 7">7</a></sup> When a file reached the limit, the additional
+rows were not rejected with an error. They were silently left out.</p>
+
+<p>Between 25 September and 2 October 2020, 15,841 positive cases were not passed to contact tracers on
+time.<sup class="cite"><a href="#src-7" aria-label="Source 7">7</a></sup> The people who tested positive were told. Their contacts were not, and referrals to contact tracing
+were delayed by up to a week, during a fast-growing second wave. Reporting at the time put the number of
+close contacts who were not reached near 48,000.<sup class="cite"><a href="#src-7" aria-label="Source 7">7</a></sup> A later study by two economists estimated that the delay
+was associated with more than a hundred thousand additional infections.<sup class="cite"><a href="#src-8" aria-label="Source 8">8</a></sup> Treat that figure as an estimate
+rather than a count, because it is modeled rather than observed.</p>
+
+<figure class="diagram" style="margin:1.9rem auto;max-width:520px">
+<svg viewBox="0 0 500 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="xlT xlD"
+     style="width:100%;height:auto;font-family:var(--sans)">
+<title id="xlT">Rows falling off the bottom of an .xls file</title>
+<desc id="xlD">On the left, a tall column of spreadsheet rows numbered 1, 2, 3, then 65,534, 65,535 and
+65,536. A thick line under row 65,536 is labelled row limit of the .xls format. Below the line, three
+faded rows numbered 65,537, 65,538 and onward are drawn with dashed outlines, labelled discarded, with no
+error, no warning and no count of what was lost. On the right, a box labelled a database at the same point
+says it either stores the row or refuses it and reports an error.</desc>
+<g font-size="10" fill="var(--ink)">
+  <rect x="20" y="20" width="200" height="22" fill="var(--black)"/>
+  <text x="30" y="35" fill="#fff" font-weight="700">ROW</text><text x="90" y="35" fill="#fff" font-weight="700">LAB RESULT</text>
+  <g stroke="var(--border)" fill="#fff"><rect x="20" y="42" width="200" height="20"/><rect x="20" y="62" width="200" height="20"/><rect x="20" y="82" width="200" height="20"/></g>
+  <text x="30" y="56">1</text><text x="90" y="56">result data</text>
+  <text x="30" y="76">2</text><text x="90" y="76">result data</text>
+  <text x="30" y="96">3</text><text x="90" y="96">result data</text>
+  <text x="30" y="118" fill="var(--muted)">...</text>
+  <g stroke="var(--border)" fill="#fff"><rect x="20" y="124" width="200" height="20"/><rect x="20" y="144" width="200" height="20"/><rect x="20" y="164" width="200" height="20"/></g>
+  <text x="30" y="138">65,534</text><text x="90" y="138">result data</text>
+  <text x="30" y="158">65,535</text><text x="90" y="158">result data</text>
+  <text x="30" y="178">65,536</text><text x="90" y="178">result data</text>
+</g>
+<path d="M14 186 H226" stroke="var(--magenta)" stroke-width="3"/>
+<text x="20" y="201" font-size="10" font-weight="700" fill="var(--magenta-dark)">row limit of the .xls format</text>
+<g opacity=".4" font-size="10" fill="var(--muted)">
+  <g fill="none" stroke="var(--muted)" stroke-dasharray="4 3"><rect x="20" y="210" width="200" height="20"/><rect x="20" y="234" width="200" height="20"/><rect x="20" y="258" width="200" height="20"/></g>
+  <text x="30" y="224">65,537</text><text x="90" y="224">result data</text>
+  <text x="30" y="248">65,538</text><text x="90" y="248">result data</text>
+  <text x="30" y="272">...</text>
+</g>
+<text x="236" y="226" font-size="10.5" font-weight="700" fill="var(--ink)">Discarded.</text>
+<text x="236" y="242" font-size="10" fill="var(--muted)">No error. No warning.</text>
+<text x="236" y="257" font-size="10" fill="var(--muted)">No count of what was lost.</text>
+<rect x="262" y="40" width="222" height="110" fill="var(--off-white)" stroke="var(--border)"/>
+<rect x="262" y="40" width="222" height="22" fill="var(--black)"/>
+<text x="272" y="55" font-size="10" font-weight="700" fill="#fff">A DATABASE AT THE SAME POINT</text>
+<g font-size="10" fill="var(--ink)">
+  <text x="272" y="82">Stores the row,</text>
+  <text x="272" y="100">or refuses it and reports</text>
+  <text x="272" y="118">an error that someone sees.</text>
+  <text x="272" y="140" fill="var(--muted)">Either way, nothing disappears quietly.</text>
+</g>
+</svg>
+<figcaption style="font-family:var(--sans);font-size:.95rem;color:var(--muted);margin-top:.55rem;line-height:1.55">
+The line is not the failure. Every container has a limit, including every database. The failure is what
+happened below the line: nothing at all. The rows past the limit were simply not there, and no part of
+the process announced it, so the gap was found days later.
+</figcaption>
+</figure>
+
+
+<p>This is section 2's argument about the single spreadsheet, played out at national scale, in a week.
+A spreadsheet is one big table. It has a row limit, no rules about what a column may contain, no way to
+enforce that a result belongs to a person, and, most important here, no obligation to complain when it
+drops something. A database would have stored the row or refused it and said so.</p>
+
+<p><strong>What the container decided: whether anyone found out. The component: software.</strong> The
+failure was not that data was lost. It was that data was lost <em>quietly</em>, and a tool with rules is a
+tool that objects.</p>
+
+<div class="mcq"><b>Check yourself</b>You will spend this quarter working in spreadsheets, and this
+chapter is about databases. Name two properties a database has that a spreadsheet does not, and then
+name one situation where a spreadsheet is still the right choice.
+<details style="margin-top:.6rem"><summary style="cursor:pointer;font-family:var(--sans);font-size:.85rem;font-weight:600">Show the answer</summary><p>First, a database enforces rules: a column has a type, a key must be unique, and a sale must point to a store that exists, so bad values are refused when they are written. Second, a database reports what it cannot do. When a write fails, it returns an error instead of quietly dropping the row, which is exactly what the .xls file did not do. Databases also let many people work at once and hold far more rows, which also counts. A spreadsheet is still the right choice for a small amount of data that one person owns and reads, such as a budget, a quick analysis, or a list of a few hundred items. Public Health England's mistake was not using a spreadsheet. It was using one for a national count that grew every day.</p></details></div>
+
+<h3 id="s3-3">3.3 What the two have in common</h3>
+
+<p>Put the two mini-cases side by side. In 1890 the facts had no structure, so no one could count them. In
+2020 the facts were put in the wrong container for their volume, and it failed without saying so.
+Different centuries, different technologies, one finding: <strong>the facts were never the problem</strong>.</p>
+
+<p>There is a second thing the two share, and it matters more for your career than the first. In both cases
+the decision that caused the failure was made by a person, early, for a reason that was sound at the time,
+and it was made long before anyone could see the consequence. Somebody chose the fields. Somebody chose
+the file format. Those are not technical decisions that happen to have management consequences. They are
+management decisions that happen to be expressed in technology, and the chapter you are reading is about
+how to make them well.</p>
+<h2 id="walmart"><span class="num">4</span>Main case &middot; Walmart: a company built on a database</h2>
+
+<p>Imagine being a supplier in the early 1990s and being given access to a new system. Behind it is what
+sold, of your products, in every Walmart store, yesterday. Almost no retailer shared that kind of data
+with suppliers at the time, and Walmart provided it free.<sup class="cite"><a href="#src-9" aria-label="Source 9">9</a></sup> Walmart's founding advantages were about trucks
+and locations. Its modern advantage was built on the ideas in this chapter, and the pivotal move was one
+most companies would have considered unthinkable: it gave its data away.</p>
+
+<p>Four numbers set the scale of what that decision produced:<sup class="cite"><a href="#src-1" aria-label="Source 1">1</a></sup></p>
+
+<div class="stats">
+  <div class="stat"><b>~10,900</b><span>stores worldwide</span></div>
+  <div class="stat"><b>~280M</b><span>customers served each week</span></div>
+  <div class="stat"><b>200+</b><span>data streams in the Data Caf&eacute; (2017)</span></div>
+  <div class="stat"><b>30 min</b><span>to analyze a problem, down from 2.5 weeks (2017)</span></div>
+</div>
+
+<figure class="diagram" style="margin:1.9rem auto;max-width:600px">
+<img src="walmart-checkout-lanes.jpg" width="960" height="720" loading="lazy" style="width:100%;height:auto"
+ alt="Checkout lanes inside a Walmart store in Vegreville, Alberta, in 2021. Numbered signs marked 4, 6 and 7 hang above the lanes. A customer in a plaid jacket stands at a counter with a shopping cart, and racks of candy and snacks line each lane. A sign on the back wall thanks customers for choosing the Vegreville Walmart Supercentre.">
+<figcaption style="font-family:var(--sans);font-size:.95rem;color:var(--muted);margin-top:.55rem;line-height:1.55">
+Checkout lanes at a Walmart in Vegreville, Alberta, in 2021. Every sale scanned here is written as a
+record that carries the store, the register, the time, and each item, which is how a sale in Alberta
+can be compared with one in Arkansas the next morning. Multiply these lanes by about 10,900 stores and
+you have the operational side of this case.
+<br><br>Photograph: Rowanswiki, via Wikimedia Commons, CC0 (public domain dedication).
+</figcaption>
+</figure>
+
+
+<h3 id="s4-1">4.1 The problem: a supply chain that ran on guesses</h3>
+
+<p>Walmart's data story starts at the register. In 1983 the company began scanning Universal Product
+Codes, the barcodes printed on packages, at its checkouts.<sup class="cite"><a href="#src-10" aria-label="Source 10">10</a></sup> Each scan turned a sale into a
+record: this item, this store, this day. By the end of the 1980s a private satellite network linked every
+store to the home office in Bentonville, Arkansas, so those records reached headquarters quickly instead
+of traveling as paperwork.<sup class="cite"><a href="#src-10" aria-label="Source 10">10</a></sup> Walmart, in other words, knew what had sold.</p>
+
+<p>Its suppliers did not. A supplier saw Walmart's orders, not Walmart's sales, and an order is not a
+record of what customers bought. It is somebody's guess about what customers will buy, plus a safety
+margin from someone worried about running out. The supplier then guessed about that order, added a margin
+of its own, and passed a bigger order to its own suppliers. This pattern has a name: the
+<strong>bullwhip effect</strong>, demand distortion that grows larger at each step up the chain, because
+each company guesses at what the next one will need and adds a margin for safety.</p>
+
+<figure class="diagram" style="margin:1.9rem auto;max-width:600px">
+<svg viewBox="0 0 600 330" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="bwT bwD"
+     style="width:100%;height:auto;font-family:var(--sans)">
+<title id="bwT">The bullwhip effect, with and without shared sales data</title>
+<desc id="bwD">Two rows of four small line charts, read left to right: what customers buy, what the store orders, what the supplier orders, and what the supplier's own suppliers order. In the top row, labelled each step sees only the orders below it, the customer line wobbles gently and each chart to the right swings harder, until the last one swings several times as far as the first. In the bottom row, labelled with shared sales data, a dashed pink arrow carries the customer sales line straight to the supplier, and the swings stay close to the size of the first chart all the way along. A note says the numbers are illustrative.</desc>
+<defs><marker id="bwA" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="var(--ink)"/></marker></defs>
+<g font-size="11" fill="var(--ink)" text-anchor="middle">
+<text x="82.5" y="20" font-weight="700">Customers buy</text><text x="227.5" y="20" font-weight="700">Store orders</text><text x="372.5" y="20" font-weight="700">Supplier orders</text><text x="517.5" y="20" font-weight="700">Supplier&#8217;s suppliers</text>
+</g>
+<text x="20" y="40" font-size="10.5" font-weight="700" fill="var(--magenta-dark)">EACH STEP SEES ONLY THE ORDERS BELOW IT</text>
+<rect x="20" y="48" width="125" height="78" fill="var(--off-white)" stroke="var(--border)"/>
+<line x1="28" x2="137" y1="87" y2="87" stroke="var(--border)" stroke-dasharray="2 3"/>
+<polyline points="28.0,87.0 29.8,85.5 31.6,84.1 33.5,83.0 35.3,82.2 37.1,82.0 38.9,82.2 40.7,83.0 42.5,84.1 44.4,85.5 46.2,87.0 48.0,88.5 49.8,89.9 51.6,91.0 53.4,91.8 55.2,92.0 57.1,91.8 58.9,91.0 60.7,89.9 62.5,88.5 64.3,87.0 66.2,85.5 68.0,84.1 69.8,83.0 71.6,82.2 73.4,82.0 75.2,82.2 77.0,83.0 78.9,84.1 80.7,85.5 82.5,87.0 84.3,88.5 86.1,89.9 88.0,91.0 89.8,91.8 91.6,92.0 93.4,91.8 95.2,91.0 97.0,89.9 98.8,88.5 100.7,87.0 102.5,85.5 104.3,84.1 106.1,83.0 107.9,82.2 109.8,82.0 111.6,82.2 113.4,83.0 115.2,84.1 117.0,85.5 118.8,87.0 120.7,88.5 122.5,89.9 124.3,91.0 126.1,91.8 127.9,92.0 129.7,91.8 131.6,91.0 133.4,89.9 135.2,88.5 137.0,87.0" fill="none" stroke="var(--magenta)" stroke-width="1.8"/>
+<path d="M147 87 L161 87" stroke="var(--ink)" stroke-width="1.3" marker-end="url(#bwA)"/>
+<rect x="165" y="48" width="125" height="78" fill="var(--off-white)" stroke="var(--border)"/>
+<line x1="173" x2="282" y1="87" y2="87" stroke="var(--border)" stroke-dasharray="2 3"/>
+<polyline points="173.0,87.0 174.8,83.6 176.6,80.5 178.4,78.1 180.3,76.5 182.1,76.0 183.9,76.5 185.7,78.1 187.5,80.5 189.3,83.6 191.2,87.0 193.0,90.4 194.8,93.5 196.6,95.9 198.4,97.5 200.2,98.0 202.1,97.5 203.9,95.9 205.7,93.5 207.5,90.4 209.3,87.0 211.2,83.6 213.0,80.5 214.8,78.1 216.6,76.5 218.4,76.0 220.2,76.5 222.1,78.1 223.9,80.5 225.7,83.6 227.5,87.0 229.3,90.4 231.1,93.5 232.9,95.9 234.8,97.5 236.6,98.0 238.4,97.5 240.2,95.9 242.0,93.5 243.8,90.4 245.7,87.0 247.5,83.6 249.3,80.5 251.1,78.1 252.9,76.5 254.8,76.0 256.6,76.5 258.4,78.1 260.2,80.5 262.0,83.6 263.8,87.0 265.6,90.4 267.5,93.5 269.3,95.9 271.1,97.5 272.9,98.0 274.7,97.5 276.6,95.9 278.4,93.5 280.2,90.4 282.0,87.0" fill="none" stroke="var(--ink)" stroke-width="1.8"/>
+<path d="M292 87 L306 87" stroke="var(--ink)" stroke-width="1.3" marker-end="url(#bwA)"/>
+<rect x="310" y="48" width="125" height="78" fill="var(--off-white)" stroke="var(--border)"/>
+<line x1="318" x2="427" y1="87" y2="87" stroke="var(--border)" stroke-dasharray="2 3"/>
+<polyline points="318.0,87.0 319.8,81.1 321.6,75.8 323.4,71.6 325.3,68.9 327.1,68.0 328.9,68.9 330.7,71.6 332.5,75.8 334.4,81.1 336.2,87.0 338.0,92.9 339.8,98.2 341.6,102.4 343.4,105.1 345.2,106.0 347.1,105.1 348.9,102.4 350.7,98.2 352.5,92.9 354.3,87.0 356.1,81.1 358.0,75.8 359.8,71.6 361.6,68.9 363.4,68.0 365.2,68.9 367.1,71.6 368.9,75.8 370.7,81.1 372.5,87.0 374.3,92.9 376.1,98.2 377.9,102.4 379.8,105.1 381.6,106.0 383.4,105.1 385.2,102.4 387.0,98.2 388.9,92.9 390.7,87.0 392.5,81.1 394.3,75.8 396.1,71.6 397.9,68.9 399.8,68.0 401.6,68.9 403.4,71.6 405.2,75.8 407.0,81.1 408.8,87.0 410.6,92.9 412.5,98.2 414.3,102.4 416.1,105.1 417.9,106.0 419.7,105.1 421.6,102.4 423.4,98.2 425.2,92.9 427.0,87.0" fill="none" stroke="var(--ink)" stroke-width="1.8"/>
+<path d="M437 87 L451 87" stroke="var(--ink)" stroke-width="1.3" marker-end="url(#bwA)"/>
+<rect x="455" y="48" width="125" height="78" fill="var(--off-white)" stroke="var(--border)"/>
+<line x1="463" x2="572" y1="87" y2="87" stroke="var(--border)" stroke-dasharray="2 3"/>
+<polyline points="463.0,87.0 464.8,77.7 466.6,69.4 468.4,62.7 470.3,58.5 472.1,57.0 473.9,58.5 475.7,62.7 477.5,69.4 479.4,77.7 481.2,87.0 483.0,96.3 484.8,104.6 486.6,111.3 488.4,115.5 490.2,117.0 492.1,115.5 493.9,111.3 495.7,104.6 497.5,96.3 499.3,87.0 501.1,77.7 503.0,69.4 504.8,62.7 506.6,58.5 508.4,57.0 510.2,58.5 512.0,62.7 513.9,69.4 515.7,77.7 517.5,87.0 519.3,96.3 521.1,104.6 523.0,111.3 524.8,115.5 526.6,117.0 528.4,115.5 530.2,111.3 532.0,104.6 533.9,96.3 535.7,87.0 537.5,77.7 539.3,69.4 541.1,62.7 542.9,58.5 544.8,57.0 546.6,58.5 548.4,62.7 550.2,69.4 552.0,77.7 553.8,87.0 555.6,96.3 557.5,104.6 559.3,111.3 561.1,115.5 562.9,117.0 564.7,115.5 566.5,111.3 568.4,104.6 570.2,96.3 572.0,87.0" fill="none" stroke="var(--ink)" stroke-width="1.8"/>
+<text x="20" y="146" font-size="10" fill="var(--muted)">Every step adds a sensible safety margin, and the margins stack.</text>
+<text x="20" y="172" font-size="10.5" font-weight="700" fill="var(--magenta-dark)">WITH SHARED SALES DATA</text>
+<rect x="20" y="213" width="125" height="78" fill="var(--off-white)" stroke="var(--border)"/>
+<line x1="28" x2="137" y1="252" y2="252" stroke="var(--border)" stroke-dasharray="2 3"/>
+<polyline points="28.0,252.0 29.8,250.5 31.6,249.1 33.5,248.0 35.3,247.2 37.1,247.0 38.9,247.2 40.7,248.0 42.5,249.1 44.4,250.5 46.2,252.0 48.0,253.5 49.8,254.9 51.6,256.0 53.4,256.8 55.2,257.0 57.1,256.8 58.9,256.0 60.7,254.9 62.5,253.5 64.3,252.0 66.2,250.5 68.0,249.1 69.8,248.0 71.6,247.2 73.4,247.0 75.2,247.2 77.0,248.0 78.9,249.1 80.7,250.5 82.5,252.0 84.3,253.5 86.1,254.9 88.0,256.0 89.8,256.8 91.6,257.0 93.4,256.8 95.2,256.0 97.0,254.9 98.8,253.5 100.7,252.0 102.5,250.5 104.3,249.1 106.1,248.0 107.9,247.2 109.8,247.0 111.6,247.2 113.4,248.0 115.2,249.1 117.0,250.5 118.8,252.0 120.7,253.5 122.5,254.9 124.3,256.0 126.1,256.8 127.9,257.0 129.7,256.8 131.6,256.0 133.4,254.9 135.2,253.5 137.0,252.0" fill="none" stroke="var(--magenta)" stroke-width="1.8"/>
+<path d="M147 252 L161 252" stroke="var(--ink)" stroke-width="1.3" marker-end="url(#bwA)"/>
+<rect x="165" y="213" width="125" height="78" fill="var(--off-white)" stroke="var(--border)"/>
+<line x1="173" x2="282" y1="252" y2="252" stroke="var(--border)" stroke-dasharray="2 3"/>
+<polyline points="173.0,252.0 174.8,249.8 176.6,247.9 178.4,246.3 180.3,245.3 182.1,245.0 183.9,245.3 185.7,246.3 187.5,247.9 189.3,249.8 191.2,252.0 193.0,254.2 194.8,256.1 196.6,257.7 198.4,258.7 200.2,259.0 202.1,258.7 203.9,257.7 205.7,256.1 207.5,254.2 209.3,252.0 211.2,249.8 213.0,247.9 214.8,246.3 216.6,245.3 218.4,245.0 220.2,245.3 222.1,246.3 223.9,247.9 225.7,249.8 227.5,252.0 229.3,254.2 231.1,256.1 232.9,257.7 234.8,258.7 236.6,259.0 238.4,258.7 240.2,257.7 242.0,256.1 243.8,254.2 245.7,252.0 247.5,249.8 249.3,247.9 251.1,246.3 252.9,245.3 254.8,245.0 256.6,245.3 258.4,246.3 260.2,247.9 262.0,249.8 263.8,252.0 265.6,254.2 267.5,256.1 269.3,257.7 271.1,258.7 272.9,259.0 274.7,258.7 276.6,257.7 278.4,256.1 280.2,254.2 282.0,252.0" fill="none" stroke="var(--ink)" stroke-width="1.8"/>
+<path d="M292 252 L306 252" stroke="var(--ink)" stroke-width="1.3" marker-end="url(#bwA)"/>
+<rect x="310" y="213" width="125" height="78" fill="var(--off-white)" stroke="var(--border)"/>
+<line x1="318" x2="427" y1="252" y2="252" stroke="var(--border)" stroke-dasharray="2 3"/>
+<polyline points="318.0,252.0 319.8,249.5 321.6,247.3 323.4,245.5 325.3,244.4 327.1,244.0 328.9,244.4 330.7,245.5 332.5,247.3 334.4,249.5 336.2,252.0 338.0,254.5 339.8,256.7 341.6,258.5 343.4,259.6 345.2,260.0 347.1,259.6 348.9,258.5 350.7,256.7 352.5,254.5 354.3,252.0 356.1,249.5 358.0,247.3 359.8,245.5 361.6,244.4 363.4,244.0 365.2,244.4 367.1,245.5 368.9,247.3 370.7,249.5 372.5,252.0 374.3,254.5 376.1,256.7 377.9,258.5 379.8,259.6 381.6,260.0 383.4,259.6 385.2,258.5 387.0,256.7 388.9,254.5 390.7,252.0 392.5,249.5 394.3,247.3 396.1,245.5 397.9,244.4 399.8,244.0 401.6,244.4 403.4,245.5 405.2,247.3 407.0,249.5 408.8,252.0 410.6,254.5 412.5,256.7 414.3,258.5 416.1,259.6 417.9,260.0 419.7,259.6 421.6,258.5 423.4,256.7 425.2,254.5 427.0,252.0" fill="none" stroke="var(--ink)" stroke-width="1.8"/>
+<path d="M437 252 L451 252" stroke="var(--ink)" stroke-width="1.3" marker-end="url(#bwA)"/>
+<rect x="455" y="213" width="125" height="78" fill="var(--off-white)" stroke="var(--border)"/>
+<line x1="463" x2="572" y1="252" y2="252" stroke="var(--border)" stroke-dasharray="2 3"/>
+<polyline points="463.0,252.0 464.8,249.2 466.6,246.7 468.4,244.7 470.3,243.4 472.1,243.0 473.9,243.4 475.7,244.7 477.5,246.7 479.4,249.2 481.2,252.0 483.0,254.8 484.8,257.3 486.6,259.3 488.4,260.6 490.2,261.0 492.1,260.6 493.9,259.3 495.7,257.3 497.5,254.8 499.3,252.0 501.1,249.2 503.0,246.7 504.8,244.7 506.6,243.4 508.4,243.0 510.2,243.4 512.0,244.7 513.9,246.7 515.7,249.2 517.5,252.0 519.3,254.8 521.1,257.3 523.0,259.3 524.8,260.6 526.6,261.0 528.4,260.6 530.2,259.3 532.0,257.3 533.9,254.8 535.7,252.0 537.5,249.2 539.3,246.7 541.1,244.7 542.9,243.4 544.8,243.0 546.6,243.4 548.4,244.7 550.2,246.7 552.0,249.2 553.8,252.0 555.6,254.8 557.5,257.3 559.3,259.3 561.1,260.6 562.9,261.0 564.7,260.6 566.5,259.3 568.4,257.3 570.2,254.8 572.0,252.0" fill="none" stroke="var(--ink)" stroke-width="1.8"/>
+<path d="M82 212 C 82 183, 372 183, 372 211" fill="none" stroke="var(--magenta)" stroke-width="1.6" stroke-dasharray="5 4" marker-end="url(#bwA)"/>
+<text x="227" y="185" font-size="10" font-weight="600" fill="var(--magenta-dark)" text-anchor="middle">shared point-of-sale records</text>
+<text x="20" y="318" font-size="10" fill="var(--muted)">Illustrative numbers, not Walmart&#8217;s data</text>
+</svg>
+<figcaption style="font-family:var(--sans);font-size:.95rem;color:var(--muted);margin-top:.55rem;line-height:1.55">
+Nobody in the top row is behaving badly. Each step adds a sensible margin, and the margins stack, so the
+biggest swing sits furthest from the customer. The bottom row changes only one thing, who can see the
+sales, and the swing shrinks. The fix is not a better guess. It is a shared record.
+</figcaption>
+</figure>
+
+<p>Read that in this chapter's terms and it is a data problem, not a trucking problem. The fact that
+mattered, what customers actually bought, existed as a clean record in exactly one company. Everyone
+further up the chain worked from a copy of a copy, and each copy had been distorted on purpose by somebody
+being careful. The fix was the one almost nobody tried: let the suppliers see the sales.</p>
+
+<h3 id="s4-2">4.2 The key that crossed company lines</h3>
+
+<p>Sharing sales data sounds simple until you ask how a supplier would read it. Walmart's records and a
+supplier's records lived in different databases, built by different people, with different internal ids.
+A join only works when both tables carry the same key. Before the two companies could share anything
+useful, they had to agree on which product a sale was about.</p>
+
+<p>The barcode was that key. The first part of the number under a barcode identifies the company that
+made the product, and a standards organization makes sure no two companies get the same one. The rest
+identifies the product itself.<sup class="cite"><a href="#src-11" aria-label="Source 11">11</a></sup> So the number on a box of cereal is
+unique across every company in the supply chain, not just inside one. In this chapter's terms, it is a
+primary key that no single company owns.</p>
+
+<p>That is what makes sharing work at the level of the tables. A sale record can carry the UPC as a
+foreign key, and a supplier's own product table can use the same UPC as its primary key. Hand the supplier
+its slice of the sales, and it can join them to its own costs, factories, and shipments without a
+translation table and without a phone call. Every promise from section 2 now has to hold across two
+companies at once. The same number has to mean the same product in both places, every time, or the join
+will quietly match the wrong rows.</p>
+
+<h3 id="s4-3">4.3 Giving the data away: Retail Link</h3>
+
+<p>In the early 1990s Walmart introduced <strong>Retail Link</strong>, a system that shares
+Walmart's own point-of-sale data with its suppliers.<sup class="cite"><a href="#src-9" aria-label="Source 9">9</a></sup>
+A supplier like Procter &amp; Gamble can see how its products are selling, store by store, day by day,
+and manage its own inventory against real demand instead of guesses. Retail Link attacks the bullwhip at the root by replacing the guesses with shared records. Suppliers plan against
+actual sales, Walmart's shelves stay stocked without warehouses of padding, and the whole chain runs on
+one version of the truth. Whether giving away your most valuable data is genius or madness is an open
+question, and worth arguing from both sides.</p>
+
+<h3 id="s4-4">4.4 The Data Caf&eacute;: from weeks to minutes</h3>
+
+<p>Whatever you decide about that, the scale of what grew from it is not in question. By 2017 Walmart's
+analytics hub, the Data Caf&eacute;, drew on more than 200 streams of internal and external data,
+including transactions, weather, and social media, and was reported to be processing about 2.5
+petabytes of data an hour.<sup class="cite"><a href="#src-12" aria-label="Source 12">12</a></sup> Walmart said the hub had cut the time to analyze a problem from about two and
+a half weeks to about 30 minutes. Those numbers are nearly a decade old and certainly bigger now; the
+design principle has not changed: <em>every register is a sensor, and the database is the instrument the
+whole company reads.</em></p>
+
+<p>One story from the Data Caf&eacute; makes the point better than the petabytes do. A grocery team
+watched sales in one product category decline and could not explain it. Working through the Data
+Caf&eacute;'s data, the team found a pricing error: products were priced too high in some regions.<sup class="cite"><a href="#src-12" aria-label="Source 12">12</a></sup> The
+fix was simple once someone could see the problem. Walmart's own reason for wanting speed was lost sales.
+An answer that arrives weeks late arrives after the customers have already shopped somewhere else. That is
+Chapter 2's timeliness dimension, operating at Walmart scale: the same information, weeks late, is worth a
+fraction as much.</p>
+
+<h3 id="s4-5">4.5 From records to answers: analytics at Walmart</h3>
+
+<p>Section 2.5 drew a line between systems that record the business and systems that help people
+understand it. Walmart's history follows that line. The registers in every store are the operational
+side: they write each sale the moment it happens. Retail Link's reports and the Data Caf&eacute; are the
+analytical side: they read years of those sales to answer questions. Keeping the two apart is why a
+supplier's heavy report never slows down a checkout lane.</p>
+
+<p>This is also where the remaining four components arrive. A well-designed database is useless sitting
+still. The <strong>networks</strong> carry every register's writes to the center and carry Retail Link's
+answers back out to thousands of suppliers. The <strong>people</strong> are the ones who think of the
+question. The Data Caf&eacute; did not notice the pricing error. A grocery team did, and then had
+somewhere to look.</p>
+
+<p>Seen through this lens, the labs in this course are one continuous story. Business intelligence asks
+what to measure; this chapter supplies the machinery those measurements come from. Your Tableau dashboard
+and your SQL queries are analytics running on structured, joined data, and the reason your
+questions are cheap to ask is that someone designed the tables so they would be. Analytics is not a
+separate world from databases. It is what databases are for.</p>
+
+<h3 id="s4-6">4.6 The five components at Walmart</h3>
+
+<p>Now that you have seen the whole system, here it is as five components, the way this course maps every case. Look at which row the advantage lives in, and notice that it is the row Walmart chose to give away.</p>
+
+<table class="sumtable stack-sm">
+<tr><th>Component</th><th>At Walmart</th><th>What breaks if it fails</th></tr>
+<tr><td data-label="Component"><strong>Hardware</strong></td><td data-label="At Walmart">Registers and scanners in ~10,900 stores; the servers behind the Data Caf&eacute;</td><td data-label="What breaks if it fails">A store goes dark: no sales recorded, shelves restocked on guesswork</td></tr>
+<tr><td data-label="Component"><strong>Software</strong></td><td data-label="At Walmart">The transaction systems, Retail Link, and the Data Caf&eacute;&#8217;s analytics platforms</td><td data-label="What breaks if it fails">Suppliers plan against stale numbers; the bullwhip returns</td></tr>
+<tr><td data-label="Component"><strong>Data</strong></td><td data-label="At Walmart">Structured transaction records from every register, plus 200+ outside data streams</td><td data-label="What breaks if it fails">A type error or bad key spreads into every report downstream</td></tr>
+<tr><td data-label="Component"><strong>Networks</strong></td><td data-label="At Walmart">Every register sending to the center; Retail Link reaching thousands of suppliers</td><td data-label="What breaks if it fails">The shared version of the truth stops being shared</td></tr>
+<tr><td data-label="Component"><strong>People</strong></td><td data-label="At Walmart">Analysts in the Data Caf&eacute;; the grocery team that chased the decline; suppliers reading the reports</td><td data-label="What breaks if it fails">Data nobody investigates is a cost, not an asset: the pricing error runs for months</td></tr>
+</table>
+
+<h3 id="s4-7">4.7 What's next: where this has gone since</h3>
+
+<p>Retail Link has run for about three decades and still does, as the portal suppliers sign in through.
+What Walmart retired was the reporting inside it. In October 2023 Walmart told suppliers it was phasing
+out the Decision Support System inside Retail Link, which it shut off on 1 March 2024, and moved supplier
+reporting onto a newer platform.<sup class="cite"><a href="#src-13" aria-label="Source 13">13</a></sup> That platform launched in September 2021 as Walmart Luminate and was
+renamed Scintilla in 2025. It is run by Walmart Data Ventures, a division created in February 2021.<sup class="cite"><a href="#src-14" aria-label="Source 14">14</a></sup> The
+name changes are not the interesting part. Three things about the move are.</p>
+
+<p><strong>First, the data became a business.</strong> In the early 1990s sharing point-of-sale records was
+a supply-chain decision that happened to involve data. There is now a division whose job is to create value
+from Walmart's records. A basic tier of Scintilla is free, and the fuller tier is a paid subscription.<sup class="cite"><a href="#src-13" aria-label="Source 13">13</a></sup>
+Chapter 3 argued that accumulated data is the component nobody can buy. Walmart's answer, three decades
+later, is to sell carefully chosen views of it while keeping the accumulation.</p>
+
+<p><strong>Second, the question a supplier asks changed from "how did I do" to "what should I do."</strong>
+That is how the head of Walmart Data Ventures described the change in 2024.<sup class="cite"><a href="#src-15" aria-label="Source 15">15</a></sup> The old reports showed what had
+happened. The new platform adds recommendations. In late 2025 Walmart announced AI tools on top: a
+conversational tool to help suppliers understand the data, automatic summaries of customer survey results,
+and suggested marketing actions.<sup class="cite"><a href="#src-16" aria-label="Source 16">16</a></sup> The conversational tool is section 2.6 at
+Walmart's scale: a supplier asks a question in plain English, and the system answers from Walmart's
+records. Everything that section said about checking the answer applies here too. That is Chapter 2's progression from data to information to knowledge,
+happening in public. None of those tools would have anything to work with if somebody had not decided,
+decades ago, what to record.</p>
+
+<p><strong>Third, the scope widened.</strong> The platform now covers how customers shop and what they say
+in surveys, not just what moved off a shelf. It launched in Mexico and Canada in 2024,<sup class="cite"><a href="#src-14" aria-label="Source 14">14</a></sup> and in August 2026 Walmart
+announced it would extend Scintilla to Sam's Club starting in 2027.<sup class="cite"><a href="#src-17" aria-label="Source 17">17</a></sup></p>
+
+<p>Hold all of that beside section 5 before you decide how you feel about it. The same joins that let a
+supplier see which stores are underperforming let somebody infer what a household is going through. The
+capability is identical; only the question differs. And notice that nothing in this subsection required a
+new invention. It required three decades of somebody deciding, correctly, what was worth writing down.</p>
+
+<h3 id="s4-8">4.8 What a business technology manager takes from this case</h3>
+
+<p>Strip the Walmart case down to what you can reuse in any company. Four decisions came up in it, and each one is a decision you will be in the room for.</p>
+
+<p><strong>Decide the shape of the data before you decide anything else.</strong> A fact recorded as a field with a type can be counted, joined, and questioned; the same fact typed into a note cannot. Hollerith's census and Public Health England's spreadsheet failed for the same reason at opposite ends of history: the facts existed and the container was wrong. When somebody proposes to collect something, ask what the record will look like, because that decides which questions will be cheap for the next twenty years.</p>
+
+<p><strong>Put each fact in one place, and connect the places with keys.</strong> One big spreadsheet corrupts itself in three predictable ways, and the relational model exists to stop that. You will not design databases for a living, but you will approve them. The question to ask is whether the same fact is stored twice anywhere. If it is, the two copies will eventually disagree, and nobody will know which is right.</p>
+
+<p><strong>Sharing data can be worth more than hoarding it.</strong> Walmart's most valuable move was handing suppliers access to their own sales data, which almost no retailer did at the time. The information was worth more in the suppliers' hands than locked in Bentonville, because the suppliers used it to stop guessing. Before you treat data as a secret, ask who could make a better decision with it and what that decision would be worth to you.</p>
+
+<p><strong>Remember that the shape is a management decision, not a technical one.</strong> Somebody chose the fields. Somebody chose the file format. Those choices were made early, for reasons that were sound at the time, by people who could not see the consequence, and every one of them is the kind of choice a manager signs off on. Chapter 6 was about what analytics does with data, and Chapter 12 will do the same for AI; none of it works if the decisions in this chapter were made badly.</p>
+
+<h2 id="other"><span class="num">5</span>The downside: what the basket reveals</h2>
+
+<p>A store's transaction database looks like the least sensitive data imaginable: no health records,
+no messages, just groceries. The discomfort arrives when you understand what joins and history do to
+innocent-looking records.</p>
+
+<p>A single basket says little. A year of baskets, linked to one customer, says a great deal: a
+household's size, schedule, budget, and diet, and sometimes its religion by what is never bought or its
+health by what suddenly is. Retail analytics openly works this way, and the industry's most famous
+cautionary tale is about exactly this. In 2012 the <em>New York Times</em> reported that Target's
+statisticians had built a model that guessed, from purchases like unscented lotion and supplements, which
+shoppers were pregnant, so the company could send them baby coupons. According to the <em>Times</em>, a
+father near Minneapolis complained to a store manager that his teenage daughter was receiving them, and
+later learned she was pregnant.<sup class="cite"><a href="#src-18" aria-label="Source 18">18</a></sup> Nothing in that story required surveillance in the spy-movie sense. It
+required exactly what this chapter teaches: clean records, a stable key per customer, and a join across
+time.</p>
+
+<p>Walmart's version of this question is current, not historical. Scintilla lets brands aim ads at
+groups of Walmart shoppers. In 2025 the head of Walmart Data Ventures gave an example of how the
+targeting works: a brand could aim a health product at customers who had shopped for natural or
+gluten-free foods.<sup class="cite"><a href="#src-16" aria-label="Source 16">16</a></sup> In December 2024 Walmart also completed its $2.3 billion purchase of the TV maker
+Vizio, saying the deal would help advertisers reach customers through Walmart Connect, its advertising
+business.<sup class="cite"><a href="#src-19" aria-label="Source 19">19</a></sup> A smart TV records what a household watches. In 2017, years before Walmart owned it, Vizio
+paid $2.2 million to settle charges from the Federal Trade Commission and New Jersey that it had collected
+viewing data from 11 million TVs without viewers' consent.<sup class="cite"><a href="#src-20" aria-label="Source 20">20</a></sup></p>
+
+<p>None of this shows that Walmart has done anything wrong, and this chapter takes no side on whether
+advertising built on purchase data is good or bad for shoppers. The systems question is the one this
+chapter can answer. Once viewing records and purchase records can be matched to the same household, what
+can the join reveal, and who decides which joins are allowed?</p>
+
+<p>The lesson of this section is not that databases are sinister. It is that <strong>the power to join is
+the power to reveal</strong>, and the same design choices that make honest questions cheap make invasive
+ones cheap too. A company that holds well-structured data about people holds a capability, and somebody
+has to decide who may use it, for what, and what happens when it leaks. The second question of this
+course, what does the system make easier, and for whom, applies to a database design as much as to an
+algorithm.</p>
+
+<div class="takeaways"><span class="obj-tag">Key takeaways</span>
+<ul>
+<li>A fact becomes data only when it is recorded and given a type. What nobody records, nobody can manage, and a wrong type corrupts data quietly.</li>
+<li>Data is not collected, it is designed. The shape you record facts in decides which questions are cheap, which contradictions are possible, and who can answer without asking you.</li>
+<li>One big spreadsheet works for a few hundred rows and breaks at scale, because every repeated fact is a place for two copies to disagree. Good design puts each fact in exactly one place, and keys connect the places.</li>
+<li>A key is a promise: this value identifies exactly one thing. Most data failures in this chapter were broken promises about keys and formats, not broken software.</li>
+<li>AI can now write SQL, but a wrong query still runs. Someone still has to be able to read it and say whether the answer makes sense.</li>
+<li>Registers write data; analysts read a copy of it. Keeping the two apart is why a heavy query never slows a sale.</li>
+<li>Walmart's data became a business because a supplier could answer its own questions from Walmart's records without asking anyone. The data component carried the load; the other four made it deliverable.</li>
+</ul>
+</div>
+
+<h2 id="vocab"><span class="num">6</span>Vocabulary</h2>
+
+<dl class="vocab">
+<div><dt>Fact</dt><dd>Something true about the world, whether or not anyone records it.</dd></div>
+<div><dt>Data</dt><dd>A recorded representation of a fact, with a type.</dd></div>
+<div><dt>Quantitative / qualitative</dt><dd>Numeric data you can do math on; descriptive data you group by.</dd></div>
+<div><dt>Structured data</dt><dd>Facts in a fixed grid of typed fields; what databases were built for.</dd></div>
+<div><dt>Unstructured data</dt><dd>Text, images, audio: no fixed grid; most of the world's data.</dd></div>
+<div><dt>Semi-structured data</dt><dd>Labeled data whose labels vary from record to record.</dd></div>
+<div><dt>Record / field</dt><dd>One complete fact-bundle; one attribute within it.</dd></div>
+<div><dt>Database</dt><dd>An organized collection of related data, shared by many users, with rules about what it may contain.</dd></div>
+<div><dt>Database management system (DBMS)</dt><dd>The software that stores a database, enforces its rules, and answers questions.</dd></div>
+<div><dt>Metadata / data dictionary</dt><dd>Data about data: what each column is called, what it holds, and what it means; the data dictionary is the plain-English version.</dd></div>
+<div><dt>NoSQL database</dt><dd>A database that stores data in flexible shapes, such as labeled documents, instead of fixed tables.</dd></div>
+<div><dt>Table</dt><dd>A grid of records about one kind of thing, one record per row.</dd></div>
+<div><dt>Primary key</dt><dd>The field that uniquely identifies each record in a table.</dd></div>
+<div><dt>Foreign key</dt><dd>A field holding another table's primary key; how tables connect.</dd></div>
+<div><dt>Entity-relationship diagram (ERD)</dt><dd>A sketch of the things a business keeps facts about (entities) and how they connect (relationships).</dd></div>
+<div><dt>SQL</dt><dd>Structured Query Language: the language for asking a relational database questions by describing what you want.</dd></div>
+<div><dt>Text-to-SQL</dt><dd>Using AI to turn a plain-English question into a SQL query; useful, and still needs a person who can read the result.</dd></div>
+<div><dt>Join</dt><dd>Answering a question across tables by matching keys.</dd></div>
+<div><dt>Update / insertion / deletion anomaly</dt><dd>The three ways one big spreadsheet contradicts itself.</dd></div>
+<div><dt>OLTP</dt><dd>Systems that record events as they happen; many tiny writes.</dd></div>
+<div><dt>OLAP / analytical system</dt><dd>Systems that read large amounts of history to answer questions.</dd></div>
+<div><dt>Data warehouse</dt><dd>A copy of operational data shaped for analytical questions.</dd></div>
+<div><dt>Data lake</dt><dd>A cheaper store of raw data kept in whatever shape it arrived, organized later when someone asks a question.</dd></div>
+<div><dt>Analytics</dt><dd>Asking recorded facts questions; what databases are for.</dd></div>
+</dl>
+
+<div class="ailight g">
+  <div class="lamp"><div class="bulb b1"></div><div class="bulb b2"></div><div class="bulb b3"></div></div>
+  <div class="lighttext"><strong>Green light for this chapter's questions.</strong> Use AI freely to
+  test your understanding: ask it to quiz you on keys and joins, or to walk a table design with
+  you. For the discussion questions below, form your own position first, then use AI as a sparring
+  partner against it, per the Lab 1 rules.</div>
+</div>
+
+<h2 id="discussion"><span class="num">7</span>Discussion questions</h2>
+<p>None of these get handed in. On Wednesday you run the discussion and I steer it, which means the
+class is only as good as what you walk in with. Read the chapter, pick the question you have the
+strongest opinion about, and be ready to say it first.</p>
+
+<ol class="dq">
+  <li>Take a receipt from your own wallet or phone and design the tables. What belongs in the sales
+  table, what belongs somewhere else keyed by an id, and which fact on the receipt is hardest to place?
+  Defend that last one. <span class="tag">Apply</span></li>
+
+  <li>Explain to someone who has never used a database why storing a store's phone number on every sale
+  row eventually produces a spreadsheet that disagrees with itself. Then explain what the relational model does
+  about it, in plain words. <span class="tag">Analyze</span></li>
+
+  <li>Retail Link gives Walmart's demand data to its suppliers. Chapter 3 argued that advantage comes
+  from what rivals cannot copy, and Walmart handed its most valuable records away, yet the advantage held
+  for three decades. What exactly did the suppliers get, what did they still not have, and which of the
+  five components was the part nobody could take? <span class="tag">Systems</span></li>
+
+  <li>The Data Caf&eacute; found a pricing error in minutes that had been costing sales for a while
+  before that. List everything that had to already exist, across all five components, for that question
+  to be answerable quickly, and name the one component whose absence would have hidden the problem
+  longest. <span class="tag">Apply</span></li>
+
+  <li>Section 5 claims the power to join is the power to reveal. Construct a concrete example: two
+  harmless-looking tables that, joined on a shared key, produce something a person would not want known.
+  Then say who inside a company should have to approve that join, and what they would need to know to
+  decide. <span class="tag tag-hard">Ethics</span></li>
+</ol>
+
+<h2 id="lab"><span class="num">8</span>From lecture to lab</h2><div class="callout callout-bridge"><strong>Week 7 &middot; Lab 7</strong>
+<p><strong>Monday</strong> covered what data is, why one big spreadsheet breaks, and how a database's tables and keys replace it.
+<strong>Wednesday</strong> is Walmart, and Chapter 8's Nike case runs the same week.</p>
+<p>This week's lab, <a href="lab7-sql.html"><strong>Lab 7: SQL Fundamentals</strong></a>, is this chapter
+with your hands on it. The Cascadia database has the tables this chapter describes, with the keys this
+chapter defines, and the joins you write are the operation that makes the relational model worth having.
+The final checkpoints, finding a supplier's products and finding one store's real problem, are questions
+that would be impossible in one big spreadsheet and are three lines of SQL against a well-designed database.</p>
+  <a class="lablink" href="lab7-sql.html">Go to Lab 7 &#8594;</a>
+</div>
+
+<details class="srcbox">
+<summary><h2 id="sources"><span class="num">9</span>Sources and further reading</h2></summary>
+<ul class="sources">
+<li id="src-1"><span class="srcnum">1</span> Walmart Inc., <a href="https://www.sec.gov/Archives/edgar/data/104169/000010416926000055/wmt-20260131.htm" target="_blank" rel="noopener">Form 10-K for fiscal 2026</a> (filed 2026), Item 1, for the roughly 280 million customers served each week and the more than 10,900 stores in 19 countries. The same figures appear in Walmart's <a href="https://corporate.walmart.com/news/2026/04/23/walmart-releases-2026-annual-report-and-proxy-statement" target="_blank" rel="noopener">2026 annual report release</a>, 23 April 2026. Lede and section 4.</li>
+<li id="src-2"><span class="srcnum">2</span> <a href="https://www.theverge.com/2020/8/6/21355674/human-genes-rename-microsoft-excel-misreading-dates" target="_blank" rel="noopener">"Scientists rename human genes to stop Microsoft Excel from misreading them as dates,"</a> <em>The Verge</em>, 6 August 2020, for the 27 renamed genes and MARCH1 becoming MARCHF1 (section 1.1).</li>
+<li id="src-3"><span class="srcnum">3</span> Stack Overflow, <a href="https://survey.stackoverflow.co/2025/technology/" target="_blank" rel="noopener">2025 Developer Survey, Technology</a>, for SQL ranking among the four most used languages. Secondary reports give slightly different percentages depending on which respondents they count, so the chapter gives the ranking only. Section 2.6.</li>
+<li id="src-4"><span class="srcnum">4</span> Jinyang Li and others, <a href="https://arxiv.org/abs/2305.03111v2" target="_blank" rel="noopener">&ldquo;Can LLM Already Serve as a Database Interface? A BIg Bench for Large-Scale Database Grounded Text-to-SQLs&rdquo;</a>, NeurIPS 2023, for the BIRD benchmark, GPT-4&rsquo;s 54.89 percent execution accuracy against 92.96 percent for human data engineers and database students, and the rise from 34.88 to 54.89 percent when the model was given notes on what the data meant. Section 2.6.</li>
+<li id="src-5"><span class="srcnum">5</span> &ldquo;Human-Level Text-to-SQL via Reinforcement Learning on Verified Data, Without Pipeline Engineering&rdquo; (<a href="https://arxiv.org/pdf/2603.20004" target="_blank" rel="noopener">arXiv preprint 2603.20004</a>, 2026), for the reported human-level score on an expert-verified version of BIRD. A preprint, not yet peer reviewed when checked; the public BIRD leaderboard&rsquo;s top systems were still in the low 80s in mid-2026. Recheck each term. Section 2.6.</li>
+<li id="src-6"><span class="srcnum">6</span> U.S. Census Bureau, <a href="https://www.census.gov/about/history/bureau-history/census-innovations/technology/hollerith-machine.html" target="_blank" rel="noopener">"The Hollerith Machine,"</a> for the 1888 competition timings. The roughly seven-year tabulation of 1880 and the six-week rough count for 1890 are from <a href="https://www.americanscientist.org/node/5144" target="_blank" rel="noopener">"How Herman Hollerith Counted America and the World,"</a> <em>American Scientist</em>, November to December 2023. Mini-case 1.</li>
+<li id="src-7"><span class="srcnum">7</span> Leo Kelion, <a href="https://www.bbc.com/news/technology-54423988" target="_blank" rel="noopener">"Excel: Why using Microsoft's tool caused Covid-19 results to be lost,"</a> BBC News, 5 October 2020, for the automatic process that loaded lab files into Excel templates, the old .xls format and its row limit, and each result taking several rows, so each template held about 1,400 cases. <a href="https://www.theregister.com/2020/10/05/excel_england_coronavirus_contact_error/" target="_blank" rel="noopener"><em>The Register</em>, 5 October 2020</a>, for Public Health England's statement on the 15,841 cases and the estimate of up to 48,000 untraced contacts. Mini-case 2.</li>
+<li id="src-8"><span class="srcnum">8</span> Thiemo Fetzer and Thomas Graeber, <a href="https://doi.org/10.1073/pnas.2100814118" target="_blank" rel="noopener">"Measuring the scientific effectiveness of contact tracing: Evidence from a natural experiment,"</a> <em>Proceedings of the National Academy of Sciences</em> 118(33), 2021. Their earlier working paper gives the estimate of more than 125,000 additional infections. These are modeled estimates, not counts. Mini-case 2.</li>
+<li id="src-9"><span class="srcnum">9</span> For Retail Link's origins: <a href="https://supplychainbrain.com/articles/17724-the-second-wave-of-retail-data-sharing-everyone-wins" target="_blank" rel="noopener">"The Second Wave of Retail Data-Sharing: Everyone Wins,"</a> in <em>SupplyChainBrain</em>, notes that Walmart introduced the system in the early 1990s and provided the data free of charge. Accounts disagree on the exact launch year, so this chapter says "early 1990s." Sections 4 and 4.3.</li>
+<li id="src-10"><span class="srcnum">10</span> Walmart Museum, <a href="https://walmartmuseum.com/content/walmartmuseum/en_us/timeline/decades/1980.html" target="_blank" rel="noopener">"1980s" timeline</a>, for barcodes at checkout registers in 1983 and the Walmart Satellite Network linking every store and the home office; and Walmart, <a href="https://corporate.walmart.com/news/2014/11/05/6-ways-walmart-made-its-mark-in-retail-history" target="_blank" rel="noopener">"6 Ways Walmart Made its Mark in Retail History"</a> (5 November 2014), for the 1983 barcode date. Accounts put the satellite network's completion in 1987 or 1988, so the chapter says "by the end of the 1980s." Section 4.1.</li>
+<li id="src-11"><span class="srcnum">11</span> GS1 US, <a href="https://www.sdcexec.com/software-technology/press-release/21131543/gs1-upc-barcodes-do-not-reveal-where-products-are-manufactured" target="_blank" rel="noopener">"U.P.C. Barcodes Do Not Reveal Where Products Are Manufactured"</a>, press release as published by <em>Supply &amp; Demand Chain Executive</em>, for what the number on a UPC barcode holds: a company prefix assigned by GS1 US plus a product number the brand assigns, which together identify a product uniquely across the supply chain. Section 4.2.</li>
+<li id="src-12"><span class="srcnum">12</span> Kim Souza, <a href="https://talkbusiness.net/2017/08/wal-mart-works-to-use-big-data-to-improve-checkout-process-manage-supply-chain/" target="_blank" rel="noopener">"Wal-Mart works to use big data to improve checkout process, manage supply chain,"</a> <em>Talk Business &amp; Politics</em>, 10 August 2017, for the Data Caf&eacute; (Collaborative Analytics Facilities for Enterprise), its 200+ data streams, the 2.5 petabytes an hour, the cut in analysis time from 2.5 weeks to about 30 minutes, and the grocery pricing story. The article draws on a Walmart blog post from the same week. Sections 4 and 4.4.</li>
+<li id="src-13"><span class="srcnum">13</span> <a href="https://talkbusiness.net/2023/10/walmart-requiring-all-suppliers-to-move-to-luminate-data-service/" target="_blank" rel="noopener">"Walmart requiring all suppliers to move to Luminate data service,"</a> <em>Talk Business &amp; Politics</em>, October 2023, for the phase-out of the Decision Support System inside Retail Link as of 1 March 2024, and the free Basic and paid Charter tiers. Section 4.7.</li>
+<li id="src-14"><span class="srcnum">14</span> Walmart Data Ventures, <a href="https://www.walmartdataventures.com/insights/articles/introducing-scintilla" target="_blank" rel="noopener">"Introducing Scintilla"</a> (2025), the company's own timeline: Walmart Data Ventures formed February 2021, Walmart Luminate launched September 2021, launches in Mexico and Canada in 2024, renamed Scintilla in 2025. Section 4.7.</li>
+<li id="src-15"><span class="srcnum">15</span> <a href="https://www.retailtouchpoints.com/topics/data-analytics/how-walmarts-data-insights-are-helping-its-suppliers-make-the-right-moves-in-tough-times" target="_blank" rel="noopener">"How Walmart's Data Insights are Helping its Suppliers,"</a> <em>Retail TouchPoints</em>, 3 October 2024, for the rename and for Mark Hardy's description of the shift from "how did I do" to "what should I do." Section 4.7.</li>
+<li id="src-16"><span class="srcnum">16</span> Mitchell Parton, <a href="https://www.modernretail.co/technology/walmart-develops-ai-tools-to-help-suppliers-better-understand-customer-data/" target="_blank" rel="noopener">"Walmart develops AI tools to help suppliers better understand customer data,"</a> <em>Modern Retail</em>, 29 October 2025, for the conversational tool, the AI survey summaries, the marketing recommendations, and Hardy's example of targeting customers who shopped for natural or gluten-free foods. Sections 4.7 and 5.</li>
+<li id="src-17"><span class="srcnum">17</span> Walmart, <a href="https://corporate.walmart.com/about/samsclub/news/2026/08/20/walmart-to-bring-scintilla-to-sams-club" target="_blank" rel="noopener">"Walmart to Bring Scintilla to Sam's Club"</a> (20 August 2026), for the announcement and the 2027 start date; and <a href="https://www.modernretail.co/technology/walmart-extends-scintilla-data-platform-to-sams-club/" target="_blank" rel="noopener">"Walmart extends Scintilla data platform to Sam's Club,"</a> <em>Modern Retail</em>, August 2026. Section 4.7.</li>
+<li id="src-18"><span class="srcnum">18</span> Charles Duhigg, <a href="https://www.nytimes.com/2012/02/19/magazine/shopping-habits.html" target="_blank" rel="noopener">"How Companies Learn Your Secrets,"</a> <em>The New York Times Magazine</em>, 16 February 2012, for the Target pregnancy-prediction story. The father's story is as the <em>Times</em> reported it. Section 5.</li>
+<li id="src-19"><span class="srcnum">19</span> Walmart, <a href="https://corporate.walmart.com/news/2024/12/03/walmart-completes-acquisition-of-vizio" target="_blank" rel="noopener">"Walmart Completes Acquisition of VIZIO,"</a> 3 December 2024, for the acquisition and its link to Walmart Connect. The $2.3 billion price is reported in <a href="https://talkbusiness.net/2024/12/walmart-completes-2-3-billion-acquisition-of-vizio/" target="_blank" rel="noopener"><em>Talk Business &amp; Politics</em></a>, December 2024. Section 5.</li>
+<li id="src-20"><span class="srcnum">20</span> Federal Trade Commission, <a href="https://ftc.gov/news-events/news/press-releases/2017/02/vizio-pay-22-million-ftc-state-new-jersey-settle-charges-it-collected-viewing-histories-11-million" target="_blank" rel="noopener">"VIZIO to Pay $2.2 Million to FTC, State of New Jersey to Settle Charges It Collected Viewing Histories on 11 Million Smart Televisions without Users' Consent,"</a> February 2017. Section 5.</li>
+<li>Images. The 1890 census engraving is from <em>Scientific American</em>, August 1890, public domain, via <a href="https://commons.wikimedia.org/wiki/File:1890_Census_Hollerith_Electrical_Counting_Machines_Sci_Amer.jpg" target="_blank" rel="noopener">Wikimedia Commons</a>. The Vegreville checkout photograph is by Rowanswiki, CC0, via <a href="https://commons.wikimedia.org/wiki/File:Checkouts_Walmart_Vegreville_2021.jpg" target="_blank" rel="noopener">Wikimedia Commons</a>.</li>
+<li><strong>Verification note, 29 October 2026 (structure pass).</strong> Sections 2 and 3 were merged, the main case was reordered to run in chronological order, and each claim now carries a numbered marker pointing to its entry above. Added on this pass and checked against the entries cited: section 4.1 on Walmart in the 1980s; section 4.2 on the barcode as a shared key; section 2.6 on SQL and AI; and short passages on metadata and the data dictionary, NoSQL databases, entity-relationship diagrams, and data lakes. Cut on this pass to keep the chapter at an intro level: the subsection on normalization and its toy, and the history of the relational model (Codd, System R, Oracle and DB2), with their two sources. The Sam&rsquo;s Club date is now an August 2026 announcement with a 2027 start, checked against Walmart&rsquo;s own release, and the 10-K figures were rechecked against the filing. Section 2.6 is the most perishable passage in the chapter; recheck the text-to-SQL claims each term.</li>
+<li><strong>Verification note, October 2026.</strong> Checked against sources in October 2026. Corrected in this pass: Retail Link's launch is now "early 1990s" rather than 1991, because sources disagree on the year; the claim that no retailer had shared such data is softened to "almost no retailer"; Codd's paper is eleven pages, not six; the 1890 "thirteen years" estimate is replaced by the better-supported worry that the count would not finish before 1900; the Oracle and IBM history no longer says Ellison read Codd's paper specifically; the PHE delay is described as up to a week. Removed because no reliable source confirms it: the "40 petabytes" figure and the "roughly 140 million households" figure for Scintilla. The Data Caf&eacute; figures date from 2017 and are labeled that way. Walmart's platform names and scale figures change yearly; check them before teaching from them.</li>
+</ul>
+</details>
+
+<nav class="pn" aria-label="Chapters"><a class="pn-prev" href="chapter6-moneyball.html"><span class="pn-k">&larr; Chapter 6</span><span class="pn-t">Business Intelligence: Moneyball</span></a><a class="pn-next" href="chapter8-nike-sap.html"><span class="pn-k">Chapter 8 &rarr;</span><span class="pn-t">Enterprise Systems: Nike/SAP</span></a></nav>
+</main>
+<a href="#toc" class="tocbtn" id="tocbtn" hidden>Contents &uarr;</a>
+<script>(function(){var t=document.getElementById('toc'),b=document.getElementById('tocbtn');if(!t||!b)return;function u(){b.hidden=t.getBoundingClientRect().bottom>0;}window.addEventListener('scroll',u,{passive:true});u();})();</script>
+
+<script>
+(function(){
+  function openFor(h){
+    if(!h||h.indexOf('#src-')!==0)return;
+    var box=document.querySelector('details.srcbox'); if(box) box.open=true;
+    var t=document.getElementById(h.slice(1)); if(t) t.scrollIntoView();
+  }
+  document.addEventListener('click',function(e){
+    var a=e.target.closest&&e.target.closest('.cite a'); if(!a)return;
+    e.preventDefault(); var h=a.getAttribute('href'); history.replaceState(null,'',h); openFor(h);
+  });
+  openFor(location.hash);
+})();
+</script>
+
+<!--NAVJS-->
+<script>
+(function(){
+  var btns=[].slice.call(document.querySelectorAll('.dd-btn'));
+  function closeAll(except){
+    btns.forEach(function(b){
+      var m=document.getElementById(b.getAttribute('data-dd'));
+      if(m&&m!==except){m.classList.remove('open');b.setAttribute('aria-expanded','false');}
+    });
+  }
+  btns.forEach(function(b){
+    b.addEventListener('click',function(e){
+      e.stopPropagation();
+      var m=document.getElementById(b.getAttribute('data-dd'));
+      var open=m.classList.contains('open');
+      closeAll();
+      if(!open){m.classList.add('open');b.setAttribute('aria-expanded','true');}
+    });
+  });
+  document.addEventListener('click',function(){closeAll();});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape')closeAll();});
+  document.querySelectorAll('.dd-menu').forEach(function(m){
+    m.addEventListener('click',function(e){e.stopPropagation();});
+  });
+})();
+</script>
+
+<script>
+/* a collapsed <details> does not print; open them all first */
+(function(){
+  function openAll(){ document.querySelectorAll('details').forEach(function(d){ d.open = true; }); }
+  window.addEventListener('beforeprint', openAll);
+  if (window.matchMedia) {
+    var mq = window.matchMedia('print');
+    if (mq.addEventListener) mq.addEventListener('change', function(e){ if (e.matches) openAll(); });
+  }
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,632 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta name="robots" content="noindex">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Join Builder | MIS 320</title>
+<meta name="description" content="Draw arrows between Cascadia's tables and watch the JOIN happen against the live database.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=Space+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --black:#0e0e0d; --off-black:#1a1a18;
+  --magenta:#e8197d; --magenta-dark:#c0146a; --magenta-pale:#fdeaf3;
+  --white:#ffffff; --off-white:#f6f4f1;
+  --text-dark:#0e0e0d; --text-muted:#3a3a38; --text-light:#6b6b68;
+  --border:#e0ddd8;
+  --warn:#b3261e; --warn-pale:#fdeceb;
+  --good:#1f7a53; --good-pale:#e8f4ee;
+  --sans:'Space Grotesk',sans-serif; --display:'Oswald',sans-serif;
+  --wrap:1180px; --col:46rem;
+  /* legacy aliases so existing markup keeps working */
+  --navy:#0e0e0d; --navy-soft:#1a1a18; --accent:#e8197d; --accent-deep:#c0146a;
+  --accent-pale:#fdeaf3; --cream:#ffffff; --cream-deep:#f6f4f1; --paper:#ffffff;
+  --ink:#0e0e0d; --muted:#6b6b68; --rule:#e0ddd8; --serif:'Space Grotesk',sans-serif;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{animation:none!important;transition:none!important}}
+body{margin:0;background:var(--white);color:var(--text-dark);
+  font-family:var(--sans);font-size:18.5px;line-height:1.7;-webkit-font-smoothing:antialiased}
+
+/* ---------- shell ---------- */
+.shell{max-width:var(--wrap);margin:0 auto;display:grid;grid-template-columns:15rem minmax(0,1fr);gap:3.5rem;padding:0 1.5rem 6rem}
+main{max-width:var(--col);padding-top:2.5rem}
+
+/* ---------- sidebar ---------- */
+.rail{position:sticky;top:0;align-self:start;height:100vh;overflow-y:auto;padding:2.5rem 0 3rem;border-right:1px solid var(--border)}
+.rail .book{font-family:var(--display);font-size:15px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--magenta);margin:0 0 .2rem}
+.rail .course{font-size:13.5px;color:var(--text-light);margin:0 0 1.75rem}
+.rail nav a{display:block;font-size:15px;line-height:1.35;color:var(--text-muted);text-decoration:none;padding:.42rem .8rem .42rem .85rem;border-left:2px solid transparent;margin-left:-.85rem}
+.rail nav a:hover{color:var(--magenta);border-left-color:var(--magenta)}
+.rail nav a.sub{font-size:14px;color:var(--text-light);padding-left:1.7rem}
+.rail .back{display:inline-block;margin-top:2rem;font-size:14px;color:var(--text-light);text-decoration:none}
+.rail .back:hover{color:var(--magenta)}
+.railtoggle{display:none}
+
+/* ---------- chapter head ---------- */
+.chaphead{border-bottom:3px solid var(--black);padding-bottom:1.6rem;margin-bottom:2.5rem}
+.eyebrow{font-family:var(--display);font-size:13px;font-weight:600;letter-spacing:.2em;text-transform:uppercase;color:var(--magenta-dark);margin:0 0 .7rem}
+.chaphead h1{font-family:var(--display);font-weight:600;font-size:clamp(1.9rem,4.4vw,2.7rem);line-height:1.12;text-transform:uppercase;letter-spacing:.01em;margin:0 0 .6rem;color:var(--black)}
+.chaphead .anchor{font-size:16px;color:var(--text-light);margin:0}
+.chaphead .anchor strong{color:var(--text-muted);font-weight:500}
+.meta-row{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:1.2rem}
+.meta-row span{font-size:13px;letter-spacing:.03em;background:var(--off-white);border:1px solid var(--border);padding:.32rem .65rem;color:var(--text-muted)}
+.meta-row span.alt{background:var(--magenta-pale);border-color:#f6cfe1;color:var(--magenta-dark)}
+
+/* ---------- type ---------- */
+h2{font-family:var(--display);font-weight:600;font-size:1.72rem;line-height:1.22;text-transform:uppercase;letter-spacing:.01em;color:var(--black);margin:3.2rem 0 .9rem}
+h2 .num{font-family:var(--display);font-size:12.5px;font-weight:600;letter-spacing:.2em;color:var(--magenta);display:block;margin-bottom:.4rem;text-transform:uppercase}
+h3{font-family:var(--display);font-weight:600;font-size:1.18rem;text-transform:uppercase;letter-spacing:.03em;color:var(--off-black);margin:2rem 0 .55rem}
+p{margin:0 0 1.05rem}
+a{color:var(--magenta-dark)}
+strong{font-weight:600;color:var(--black)}
+.lede{font-size:1.24rem;line-height:1.55;color:var(--text-muted)}
+code.inline{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.86em;background:var(--off-white);padding:.1em .35em;border:1px solid var(--border)}
+ul,ol{margin:0 0 1.15rem;padding-left:1.3rem}
+li{margin-bottom:.45rem}
+
+/* ---------- pull quote ---------- */
+.pull{margin:2.2rem 0;padding:0 0 0 1.4rem;border-left:3px solid var(--magenta)}
+.pull p{font-family:var(--display);font-weight:400;font-size:1.32rem;line-height:1.3;color:var(--black);margin:0 0 .5rem}
+.pull cite{font-style:normal;font-size:12.5px;color:var(--text-light)}
+
+/* ---------- callouts ---------- */
+.callout{border:1px solid var(--border);border-left:4px solid var(--magenta);background:var(--off-white);padding:1.15rem 1.3rem;margin:1.9rem 0}
+.callout strong:first-child{display:block;font-family:var(--display);font-size:12.5px;font-weight:600;letter-spacing:.2em;text-transform:uppercase;color:var(--magenta-dark);margin-bottom:.5rem}
+.callout p:last-child{margin-bottom:0}
+.callout-caution{border-left-color:var(--warn);background:var(--warn-pale)}
+.callout-caution strong:first-child{color:var(--warn)}
+.callout-bridge{border-left-color:var(--black);background:var(--off-white)}
+.callout-bridge strong:first-child{color:var(--black)}
+.callout-good{border-left-color:var(--good);background:var(--good-pale)}
+.callout-good strong:first-child{color:var(--good)}
+
+/* ---------- signature: value chain rail ---------- */
+.vc{margin:2.4rem 0;border:1px solid var(--border);background:var(--white);overflow:hidden;box-shadow:0 2px 16px rgba(0,0,0,.07)}
+.vc-head{font-family:var(--display);font-size:12.5px;font-weight:600;letter-spacing:.2em;text-transform:uppercase;color:#fff;background:var(--black);padding:.7rem 1rem}
+.vc-strip{display:grid;grid-template-columns:repeat(5,1fr)}
+.vc-cell{padding:.85rem .7rem;border-right:1px solid var(--border);border-bottom:1px solid var(--border)}
+.vc-cell:last-child{border-right:none}
+.vc-stage{font-family:var(--display);font-size:12.5px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--text-light);display:block;margin-bottom:.3rem}
+.vc-cell p{font-size:15.5px;line-height:1.4;margin:0;color:var(--text-muted)}
+.vc-cell.broke{background:var(--magenta-pale)}
+.vc-cell.broke .vc-stage{color:var(--magenta)}
+.vc-cell.broke p{color:#8a1450}
+.vc-note{padding:.8rem 1rem;font-size:14px;color:var(--text-light);background:var(--off-white);border-top:1px solid var(--border)}
+.vc-note b{color:var(--magenta);font-weight:600}
+
+/* ---------- stat band ---------- */
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(8.5rem,1fr));gap:1px;background:var(--border);border:1px solid var(--border);margin:2rem 0}
+.stat{background:var(--white);padding:1rem .9rem}
+.stat b{display:block;font-family:var(--display);font-weight:700;font-size:1.8rem;color:var(--magenta);line-height:1.1}
+.stat span{display:block;font-size:13px;line-height:1.3;color:var(--text-light);margin-top:.3rem}
+
+/* ---------- timeline ---------- */
+.tl{list-style:none;padding:0;margin:1.8rem 0;border-left:2px solid var(--border)}
+.tl li{position:relative;padding:0 0 1.1rem 1.3rem;margin:0}
+.tl li:before{content:"";position:absolute;left:-5px;top:.55em;width:8px;height:8px;border-radius:50%;background:var(--magenta)}
+.tl li.bad:before{background:var(--warn)}
+.tl .when{font-family:var(--display);font-size:13px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--magenta);display:block}
+.tl li.bad .when{color:var(--warn)}
+
+/* ---------- vocabulary ---------- */
+.vocab{display:grid;grid-template-columns:repeat(auto-fit,minmax(13rem,1fr));gap:1px;background:var(--border);border:1px solid var(--border);margin:1.8rem 0}
+.vocab div{background:var(--white);padding:.95rem 1rem}
+.vocab dt{font-family:var(--display);font-weight:600;font-size:15px;text-transform:uppercase;letter-spacing:.03em;color:var(--black);margin-bottom:.3rem}
+.vocab dd{margin:0;font-size:16.5px;line-height:1.5;color:var(--text-muted)}
+
+/* ---------- discussion questions ---------- */
+.dq{counter-reset:dq;margin:1.6rem 0 0;padding:0;list-style:none}
+.dq li{counter-increment:dq;position:relative;padding:1rem 0 1rem 2.6rem;border-top:1px solid var(--border)}
+.dq li:last-child{border-bottom:1px solid var(--border)}
+.dq li:before{content:counter(dq,decimal-leading-zero);position:absolute;left:0;top:1.05rem;font-family:var(--display);font-size:14.5px;font-weight:600;color:var(--magenta)}
+.tag{display:inline-block;font-family:var(--display);font-size:11.5px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;padding:.2rem .5rem;margin-left:.5rem;vertical-align:.12em}
+.tag-hard{background:var(--warn);color:#fff}
+.tag-open{background:var(--black);color:#fff}
+.tag-warm{background:var(--magenta-pale);color:var(--magenta-dark)}
+
+/* ---------- sources ---------- */
+.sources{margin-top:3.5rem;padding-top:1.2rem;border-top:1px solid var(--border);font-size:14.5px;color:var(--text-light)}
+.sources h3{font-family:var(--display);font-size:12.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--text-muted);margin:0 0 .6rem}
+.sources li{margin-bottom:.35rem;line-height:1.5}
+
+/* ---------- responsive ---------- */
+@media (max-width:860px){
+  .shell{grid-template-columns:1fr;gap:0;padding:0 1.15rem 4rem}
+  .rail{position:static;height:auto;border-right:none;border-bottom:1px solid var(--border);padding:1.5rem 0 1rem;margin-bottom:.5rem}
+  .rail nav{display:none}
+  .rail nav.open{display:block;margin-top:.8rem}
+  .railtoggle{display:inline-block;font-family:var(--display);font-size:12.5px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--magenta);background:none;border:1px solid var(--border);padding:.4rem .7rem;cursor:pointer}
+  main{padding-top:1.2rem}
+  .vc-strip{grid-template-columns:repeat(2,1fr)}
+}
+:focus-visible{outline:2px solid var(--magenta);outline-offset:2px}
+
+/* ---------- prominent lab link ---------- */
+.lablink{display:inline-block;margin-top:.9rem;font-family:var(--display);font-size:14.5px;font-weight:600;
+  letter-spacing:.06em;text-transform:uppercase;text-decoration:none;background:var(--magenta);color:#fff;
+  padding:.6rem 1.15rem;border:none}
+.lablink:hover{background:var(--magenta-dark);color:#fff}
+.callout .lablink{margin-top:1rem}
+
+/* ---------- global top navigation with dropdowns ---------- */
+.topnav{position:sticky;top:0;z-index:100;background:var(--black);border-bottom:1px solid rgba(255,255,255,.14)}
+.topnav-in{max-width:var(--wrap);margin:0 auto;padding:.7rem 1.5rem;display:flex;align-items:center;gap:1.4rem;flex-wrap:wrap}
+.topnav-brand{font-family:var(--display);font-size:16px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:#f2559f;text-decoration:none;margin-right:auto}
+.topnav-brand:hover{color:#fff}
+.dd{position:relative}
+.dd-btn{font-family:var(--display);font-size:14.5px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;
+  color:#fff;background:none;border:1px solid rgba(255,255,255,.3);padding:.42rem .85rem;cursor:pointer}
+.dd-btn:hover,.dd-btn[aria-expanded="true"]{background:var(--magenta);border-color:var(--magenta)}
+.dd-btn .caret{font-size:11px;margin-left:.35rem}
+.dd-menu{display:none;position:absolute;right:0;top:calc(100% + .4rem);min-width:20rem;background:#fff;
+  border:1px solid var(--border);box-shadow:0 8px 30px rgba(0,0,0,.22);padding:.4rem 0;max-height:75vh;overflow-y:auto}
+.dd-menu.open{display:block}
+.dd-menu a{display:block;padding:.55rem 1rem;text-decoration:none;color:var(--text-dark);font-size:14.5px;line-height:1.35}
+.dd-menu a:hover{background:var(--magenta-pale);color:var(--magenta-dark)}
+.dd-menu a .lbl{display:block;font-family:var(--display);font-size:11px;font-weight:600;letter-spacing:.14em;
+  text-transform:uppercase;color:var(--magenta);margin-bottom:.1rem}
+.dd-menu a.current{background:var(--off-white);border-left:3px solid var(--magenta)}
+.dd-menu a.soon{color:var(--text-light);pointer-events:none}
+.dd-menu a.soon .lbl{color:var(--text-light)}
+.dd-sep{margin:.35rem 0;border-top:1px solid var(--border)}
+@media (max-width:700px){
+  .topnav-in{padding:.6rem 1.15rem;gap:.6rem}
+  .topnav-brand{font-size:13.5px;width:100%;margin-right:0}
+  .dd{flex:1}
+  .dd-btn{width:100%;font-size:13px;padding:.4rem .5rem}
+  .dd-menu{right:auto;left:0;min-width:min(92vw,22rem)}
+}
+
+/* ---------- collapsible step-by-step help ---------- */
+.howto{margin:.7rem 0 1.1rem;border:1px solid var(--border);background:var(--off-white)}
+.howto>summary{cursor:pointer;padding:.6rem .9rem;font-family:var(--display);font-size:13px;font-weight:600;
+  letter-spacing:.08em;text-transform:uppercase;color:var(--magenta-dark);list-style:none}
+.howto>summary::-webkit-details-marker{display:none}
+.howto>summary:before{content:"\25B8  ";font-size:11px}
+.howto[open]>summary:before{content:"\25BE  "}
+.howto>summary:hover{background:var(--magenta-pale)}
+.howto-body{padding:.3rem 1.1rem 1rem;border-top:1px solid var(--border);background:#fff}
+.howto-body ol{margin:.7rem 0;padding-left:1.3rem}
+.howto-body li{margin-bottom:.45rem;font-size:16.5px;line-height:1.5}
+.howto-body p{font-size:16.5px;margin:.6rem 0}
+.kbd{font-family:ui-monospace,Menlo,monospace;font-size:.85em;background:var(--off-white);
+  border:1px solid var(--border);border-radius:2px;padding:.1em .35em;white-space:nowrap}
+.mac{display:inline-block;font-family:var(--display);font-size:10.5px;font-weight:600;letter-spacing:.1em;
+  text-transform:uppercase;background:var(--black);color:#fff;padding:.1rem .4rem;margin-right:.35rem}
+.stuck{border:1px solid var(--border);border-left:4px solid var(--black);background:var(--off-white);
+  padding:1rem 1.2rem;margin:2rem 0 0}
+.stuck strong:first-child{display:block;font-family:var(--display);font-size:12.5px;font-weight:600;
+  letter-spacing:.2em;text-transform:uppercase;color:var(--black);margin-bottom:.5rem}
+.stuck ol{margin:.5rem 0 0;padding-left:1.3rem}
+.stuck li{font-size:16.5px;margin-bottom:.35rem}
+
+/* ---------- AI traffic lights ---------- */
+.ailight{display:flex;gap:1rem;align-items:flex-start;border:1px solid var(--border);background:#fff;
+  padding:1rem 1.2rem;margin:1rem 0}
+.ailight .lamp{flex:0 0 auto;width:34px;background:#1c1c1a;border-radius:8px;padding:7px 0;
+  display:flex;flex-direction:column;align-items:center;gap:5px}
+.ailight .bulb{width:20px;height:20px;border-radius:50%;background:#2e2e2b;box-shadow:inset 0 2px 4px rgba(0,0,0,.6)}
+.ailight.g .bulb.b3{background:#2fae5f;box-shadow:0 0 10px rgba(47,174,95,.8),inset 0 -2px 3px rgba(0,0,0,.25)}
+.ailight.y .bulb.b2{background:#e6b93c;box-shadow:0 0 10px rgba(230,185,60,.8),inset 0 -2px 3px rgba(0,0,0,.25)}
+.ailight.r .bulb.b1{background:#d5453a;box-shadow:0 0 10px rgba(213,69,58,.8),inset 0 -2px 3px rgba(0,0,0,.25)}
+.ailight .lighttext{flex:1;min-width:0}
+.ailight .lighttext strong:first-child{display:block;font-family:var(--display);font-size:13px;font-weight:600;
+  letter-spacing:.14em;text-transform:uppercase;margin-bottom:.3rem}
+.ailight.g .lighttext strong:first-child{color:#1e7c43}
+.ailight.y .lighttext strong:first-child{color:#a07a10}
+.ailight.r .lighttext strong:first-child{color:#a03434}
+.ailight p{margin:.2rem 0 0;font-size:16.5px;line-height:1.55}
+
+/* ---------- think-pair-share block ---------- */
+.tps{border:1px solid var(--black);background:#fff;margin:2.2rem 0}
+.tps-head{background:var(--black);color:#fff;padding:.6rem 1.1rem;font-family:var(--display);font-size:12.5px;
+  font-weight:600;letter-spacing:.2em;text-transform:uppercase;display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap}
+.tps-head .mins{color:rgba(255,255,255,.7);letter-spacing:.1em}
+.tps-body{padding:1.1rem 1.25rem}
+.tps-setup{font-size:17px;line-height:1.6;margin:0 0 1rem}
+.tps-q{border-left:4px solid var(--magenta);background:var(--magenta-pale);padding:.8rem 1rem;margin:0 0 1.1rem}
+.tps-q p{margin:0;font-size:17px;line-height:1.5;font-weight:500}
+.tps-steps{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--border);border:1px solid var(--border)}
+.tps-step{background:#fff;padding:.75rem .9rem}
+.tps-step .ph{font-family:var(--display);font-size:11.5px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;
+  color:var(--magenta);margin-bottom:.3rem;display:flex;justify-content:space-between}
+.tps-step .ph span{color:var(--text-light)}
+.tps-step p{margin:0;font-size:16px;line-height:1.45;color:var(--text-muted)}
+.tps-note{border-top:1px solid var(--border);margin-top:1.1rem;padding-top:.9rem;font-size:16px;color:var(--text-muted)}
+.tps-note strong{font-family:var(--display);font-size:11.5px;font-weight:600;letter-spacing:.14em;
+  text-transform:uppercase;color:var(--black);display:block;margin-bottom:.35rem}
+@media(max-width:700px){.tps-steps{grid-template-columns:1fr}}
+
+/* ---------- Monday session plan (instructor-facing) ---------- */
+.plan{border:1px solid var(--border);background:var(--off-white);margin:2rem 0}
+.plan-head{background:var(--off-white);border-bottom:1px solid var(--border);padding:.55rem 1.05rem;
+  font-family:var(--display);font-size:12px;font-weight:600;letter-spacing:.2em;text-transform:uppercase;color:var(--text-muted)}
+.plan table{width:100%;border-collapse:collapse;background:#fff}
+.plan td{border-bottom:1px solid var(--border);padding:.6rem .9rem;font-size:15.5px;vertical-align:top;line-height:1.45}
+.plan tr:last-child td{border-bottom:none}
+.plan td.t{width:5.5rem;font-family:var(--display);font-size:12px;font-weight:600;letter-spacing:.08em;
+  text-transform:uppercase;color:var(--magenta);white-space:nowrap}
+.plan td.w{width:8rem;font-weight:600}
+@media(max-width:640px){.plan td.w{width:auto}}
+
+/* ---------- chapter depth: stat strip, TOC, key concept, summary table ---------- */
+.statrow{display:flex;flex-wrap:wrap;gap:1px;background:var(--border);border:1px solid var(--border);margin:1.6rem 0}
+.stat{flex:1 1 8rem;background:#fff;padding:.85rem 1rem;text-align:center}
+.stat b{display:block;font-family:var(--display);font-size:22px;font-weight:600;color:var(--magenta);line-height:1.1}
+.stat span{font-size:12.5px;color:var(--text-muted);text-transform:uppercase;letter-spacing:.06em;font-family:var(--display)}
+.toc{border:1px solid var(--border);background:var(--off-white);padding:1rem 1.25rem;margin:1.6rem 0;font-family:var(--sans);font-size:14.5px;line-height:2}
+.toc strong{display:block;font-family:var(--display);font-size:12px;font-weight:600;letter-spacing:.2em;text-transform:uppercase;color:var(--text-muted);margin-bottom:.3rem}
+.toc a{color:var(--text-dark);text-decoration:none;border-bottom:1px solid var(--border);margin-right:1rem;white-space:nowrap}
+.toc a:hover{color:var(--magenta-dark);border-bottom-color:var(--magenta)}
+.kc{border:1px solid var(--border);border-left:4px solid var(--magenta);background:#fff;margin:1.4rem 0;padding:1rem 1.2rem}
+.kc .kc-tag{font-family:var(--display);font-size:11px;font-weight:600;letter-spacing:.22em;text-transform:uppercase;color:var(--magenta);display:block;margin-bottom:.15rem}
+.kc .kc-term{font-family:var(--display);font-size:17px;font-weight:600;display:block;margin-bottom:.45rem}
+.kc p{margin:0;font-size:17px;line-height:1.62}
+.sumtable{width:100%;border-collapse:collapse;margin:1.2rem 0;font-size:15.5px}
+.sumtable th{background:var(--black);color:#fff;font-family:var(--display);font-size:12px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;padding:.55rem .8rem;text-align:left}
+.sumtable td{border:1px solid var(--border);padding:.6rem .8rem;vertical-align:top;line-height:1.5}
+.sumtable tr:nth-child(even) td{background:var(--off-white)}
+
+/* ---------- IS concepts chip strip ---------- */
+.concepts{display:flex;flex-wrap:wrap;gap:.45rem;align-items:center;margin:1.1rem 0 0}
+.concepts .clabel{font-family:var(--display);font-size:11px;font-weight:600;letter-spacing:.2em;text-transform:uppercase;color:var(--text-muted);margin-right:.3rem}
+.concepts span:not(.clabel){font-family:var(--display);font-size:12.5px;font-weight:500;letter-spacing:.04em;border:1px solid var(--border);background:var(--off-white);padding:.22rem .6rem;color:var(--text-dark)}
+
+/* ---------- join builder ---------- */
+.jbwrap{max-width:72rem;margin:0 auto;padding:2.5rem 1.5rem 6rem}
+.jb-intro{max-width:46rem}
+#board{position:relative;border:1px solid var(--border);background:
+  repeating-linear-gradient(0deg,transparent,transparent 23px,#f3f1ee 23px,#f3f1ee 24px),
+  repeating-linear-gradient(90deg,transparent,transparent 23px,#f3f1ee 23px,#f3f1ee 24px),#fff;
+  margin:1.6rem 0;padding:1.5rem;display:flex;flex-wrap:wrap;gap:2.2rem 3rem;align-items:flex-start;min-height:24rem}
+#wires{position:absolute;inset:0;pointer-events:none;z-index:5}
+.tbl{background:#fff;border:1px solid var(--border);box-shadow:0 2px 12px rgba(0,0,0,.08);min-width:13rem;z-index:2}
+.tbl-head{font-family:var(--display);font-size:13px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;
+  background:var(--black);color:#fff;padding:.5rem .85rem}
+.col{display:flex;align-items:center;gap:.45rem;padding:.42rem .85rem;font-family:var(--sans);font-size:14px;
+  border-top:1px solid var(--border);cursor:pointer;user-select:none}
+.col:hover{background:var(--magenta-pale)}
+.col.armed{background:var(--magenta);color:#fff}
+.col.joined{background:var(--good-pale)}
+.col .key{font-size:11px;color:var(--magenta-dark)}
+.col.armed .key{color:#fff}
+.col .typ{margin-left:auto;font-size:11px;color:var(--text-light)}
+.col.armed .typ{color:rgba(255,255,255,.8)}
+#msg{font-family:var(--sans);font-size:15px;min-height:1.6em;margin:.4rem 0 0}
+#msg.good{color:var(--good)} #msg.bad{color:var(--warn)}
+.jb-panel{border:1px solid var(--border);margin:1.4rem 0}
+.jb-panel-head{display:flex;justify-content:space-between;align-items:center;gap:1rem;
+  font-family:var(--display);font-size:12.5px;font-weight:600;letter-spacing:.18em;text-transform:uppercase;
+  background:var(--off-white);border-bottom:1px solid var(--border);padding:.55rem .9rem;color:var(--text-muted)}
+#sqlout{font-family:ui-monospace,Menlo,monospace;font-size:.92rem;line-height:1.55;padding:1rem 1.1rem;
+  white-space:pre;overflow-x:auto;background:#fff;margin:0}
+#sqlout .kw{color:var(--magenta-dark);font-weight:600}
+#rows{overflow-x:auto;padding: .6rem .9rem 1rem;background:#fff}
+#rows table{border-collapse:collapse;font-family:var(--sans);font-size:13.5px}
+#rows th{border:1px solid var(--border);background:var(--off-white);padding:.35rem .6rem;text-align:left;white-space:nowrap}
+#rows td{border:1px solid var(--border);padding:.35rem .6rem;white-space:nowrap}
+.jb-btn{font-family:var(--display);font-size:13px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;
+  background:var(--magenta);color:#fff;border:none;padding:.45rem .95rem;cursor:pointer}
+.jb-btn.ghost{background:none;color:var(--text-muted);border:1px solid var(--border)}
+.jb-btn.ghost:hover{color:var(--magenta-dark);border-color:var(--magenta)}
+.challenges{border:1px solid var(--border);border-left:4px solid var(--magenta);background:var(--off-white);padding:1rem 1.2rem;margin:1.8rem 0}
+.challenges strong:first-child{display:block;font-family:var(--display);font-size:12.5px;font-weight:600;letter-spacing:.2em;text-transform:uppercase;color:var(--magenta-dark);margin-bottom:.5rem}
+.challenges li{font-size:15px;margin-bottom:.4rem}
+.challenges li.done{color:var(--good);text-decoration:line-through}
+@media(max-width:760px){#board{gap:1.4rem}}
+</style>
+<style id="ux-mobile-nav">@media (max-width:700px){.topnav,nav.top{position:relative;z-index:200}.topnav .dd,nav.top .dd{position:static}.topnav .dd-menu,nav.top .dd-menu{left:.75rem;right:.75rem;min-width:0;top:calc(100% - .2rem);max-height:65vh;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}}@media (min-width:701px){.topnav-in{gap:.6rem}.nav-links{gap:.5rem}.topnav-brand{max-width:16rem;line-height:1.3}.topnav .dd-btn{padding-left:.7rem;padding-right:.7rem}}@media (min-width:701px) and (max-width:1100px){.topnav-brand{max-width:none;width:100%}.topnav .dd{position:static}.topnav .dd-menu{left:auto;right:1.5rem;top:calc(100% - .3rem)}}</style>
+</head>
+<body>
+<div style="background:#1f2430;color:#fff;font-family:Inter,system-ui,sans-serif;font-size:.9rem;padding:.6rem 1rem;text-align:center">You are reading the <strong>Fall 2026 edition</strong> of this textbook, kept as it was taught. <a href="../../index.html" style="color:#ffd84d;font-weight:600">Go to the current edition</a> &middot; <a href="../../editions.html" style="color:#ffd84d">All editions</a></div>
+<a href="#main" class="skiplink">Skip to content</a>
+<style>.skiplink{position:absolute;left:-9999px;top:0;z-index:1000;background:#0e0e0d;color:#fff;padding:.6rem 1rem;font:600 15px/1.2 system-ui,sans-serif;text-decoration:none}.skiplink:focus{left:.5rem;top:.5rem;outline:3px solid #fff}</style>
+
+<nav class="topnav">
+  <div class="topnav-in">
+    <a class="topnav-brand" href="index.html">MIS 320 &middot; Principles of Management Information Systems</a>
+    <a class="dd-btn" href="schedule.html" style="text-decoration:none">Schedule</a>
+<a class="dd-btn" href="search.html" style="text-decoration:none">Search</a>
+    <div class="dd">
+      <button class="dd-btn" aria-expanded="false" aria-haspopup="true" data-dd="ddc">Chapters<span class="caret">&#9660;</span></button>
+      <div class="dd-menu" id="ddc">
+      <a href="chapter1-what-is-mis.html"><span class="lbl">Chapter 1 &middot; Week 1</span>What Is MIS? &mdash; Spotify Wrapped</a>
+      <a href="chapter2-starbucks.html"><span class="lbl">Chapter 2 &middot; Week 2</span>The Value of Information &mdash; Starbucks</a>
+      <a href="chapter3-competitive-advantage.html"><span class="lbl">Chapter 3 &middot; Week 3</span>Technology &amp; Competitive Advantage &mdash; Zara</a>
+      <a href="chapter4-dominos.html"><span class="lbl">Chapter 4 &middot; Week 4</span>Business Processes &mdash; Domino's</a>
+      <a href="chapter5-healthcaregov.html"><span class="lbl">Chapter 5 &middot; Week 5</span>Systems Analysis &amp; the SDLC &mdash; Healthcare.gov</a>
+      <a href="chapter6-moneyball.html"><span class="lbl">Chapter 6 &middot; Week 6</span>Business Intelligence &mdash; Moneyball</a>
+      <a href="chapter7-walmart.html"><span class="lbl">Chapter 7 &middot; Week 7</span>What Data Is: Databases &mdash; Walmart</a>
+      <a href="chapter8-nike-sap.html"><span class="lbl">Chapter 8 &middot; Week 7</span>Enterprise Systems &mdash; Nike/SAP</a>
+      <a href="chapter9-changehealthcare.html"><span class="lbl">Chapter 9 &middot; Week 8</span>Cybersecurity &mdash; Change Healthcare</a>
+      <a href="chapter10-equifax.html"><span class="lbl">Chapter 10 &middot; Week 8</span>IT Governance &mdash; Equifax</a>
+      <a href="chapter11-software.html"><span class="lbl">Chapter 11 &middot; Week 9</span>Software Design &amp; Selection &mdash; Robles v. Domino's</a>
+      <a href="chapter12-ai-ml.html"><span class="lbl">Chapter 12 &middot; Week 10</span>What AI Is &mdash; Every Cure</a>
+      <a href="chapter13-cloud.html"><span class="lbl">Chapter 13 &middot; Week 10</span>The Cloud &amp; What Computing Costs &mdash; Netflix</a>
+      </div>
+    </div>
+    <div class="dd">
+      <button class="dd-btn" aria-expanded="false" aria-haspopup="true" data-dd="ddl">Labs<span class="caret">&#9660;</span></button>
+      <div class="dd-menu" id="ddl">
+      <a href="lab1-genai.html"><span class="lbl">Lab 1 &middot; Week 1</span>GenAI for Thinking</a>
+      <a href="lab2-excel-basics.html"><span class="lbl">Lab 2 &middot; Week 2</span>Excel Basics: Meeting the Client</a>
+      <a href="lab3-excel-dataprep.html"><span class="lbl">Lab 3 &middot; Week 3</span>Excel Functions: One Question, One Formula</a>
+      <a href="lab4-excel-dataviz.html"><span class="lbl">Lab 4 &middot; Week 4</span>Data Visualization: Charts That Tell the Truth</a>
+      <a href="lab5-excel-analysis.html"><span class="lbl">Lab 5 &middot; Week 5</span>Data Analysis &amp; Mini Project</a>
+      <a href="lab6-tableau.html"><span class="lbl">Lab 6 &middot; Week 6</span>Tableau: Worksheets to a Dashboard</a>
+      <a href="lab7-sql.html"><span class="lbl">Lab 7 &middot; Week 7</span>SQL Fundamentals</a>
+      <a href="lab8-security.html"><span class="lbl">Lab 8 &middot; Week 8</span>Security &amp; Data Governance: The Audit</a>
+      <div class="dd-sep"></div>
+      <a class="soon" href="#"><span class="lbl">Labs 9&ndash;10</span>UX Design, Information Architecture (in progress)</a>
+      </div>
+    </div>
+    <div class="dd">
+      <button class="dd-btn" aria-expanded="false" aria-haspopup="true" data-dd="ddd">Data<span class="caret">&#9660;</span></button>
+      <div class="dd-menu" id="ddd">
+      <a href="cascadia-sales-2025.xlsx"><span class="lbl">Workbook</span>Cascadia sales, clean (.xlsx)</a>
+      <a href="cascadia-sales-2025-RAW.xlsx"><span class="lbl">Workbook</span>Cascadia sales, RAW export for Lab 7 (.xlsx)</a>
+      <a href="cascadia-sales-2025.csv"><span class="lbl">Data</span>Flat CSV for Tableau</a>
+      <a href="cascadia.db"><span class="lbl">Database</span>SQLite database for the SQL lab</a>
+      </div>
+    </div>
+  </div>
+</nav>
+
+
+
+<main class="jbwrap" id="main">
+
+<header class="chaphead">
+  <p class="eyebrow">MIS 320 · Interactive</p>
+  <h1>Join Builder</h1>
+  <p class="anchor">Draw the connection between two tables and watch the JOIN run against the real database.</p>
+</header>
+
+<div class="jb-intro">
+<p class="lede">Cascadia's data lives in separate tables that point at each other with keys. A JOIN
+follows the pointer. Click a key column in one table, then the matching key column in another, and the
+arrow you draw becomes real SQL, run live against the co-op's database.</p>
+<p id="dbstatus" style="font-family:var(--sans);font-size:14px;color:var(--text-light)">Loading database&hellip;</p>
+</div>
+
+<div id="board">
+  <svg id="wires"></svg>
+  <!-- tables injected by script -->
+</div>
+<p id="msg"></p>
+
+<div class="jb-panel">
+  <div class="jb-panel-head"><span>The SQL your arrows wrote</span>
+    <span><button class="jb-btn ghost" onclick="undoJoin()">Undo last</button>
+    <button class="jb-btn ghost" onclick="resetJoins()">Start over</button></span></div>
+  <pre id="sqlout">Click a key column to begin.</pre>
+</div>
+
+<div class="jb-panel">
+  <div class="jb-panel-head"><span>Live result, first 8 rows</span><span id="rowcount"></span></div>
+  <div id="rows"><p style="font-family:var(--sans);font-size:14px;color:var(--text-light);padding:.4rem 0">No join yet.</p></div>
+</div>
+
+<div class="challenges">
+<strong>Try these</strong>
+<ol id="chlist">
+  <li data-ch="stores">Connect sales to stores. Which columns hold the same identifiers?</li>
+  <li data-ch="products">Add products, so every sale shows what was sold.</li>
+  <li data-ch="suppliers">Reach suppliers. Notice you cannot get there from sales directly; the path runs through products.</li>
+  <li data-ch="members">Connect members, then look at the member_name column in the result. Some rows show NULL. You know which store those cluster at.</li>
+</ol>
+</div>
+
+<div class="callout">
+<strong>What the arrow means</strong>
+<p>Every arrow you draw connects a <strong>foreign key</strong>, a column holding pointers, to the
+<strong>primary key</strong> it points at, the column that uniquely identifies each row of the other
+table. That pairing is the entire idea of a relational database, and it is why the sales table can stay
+small and clean: names, regions, and prices live once, in their own tables, and JOINs bring them
+together when a question needs them. In Lab 7 you write these same JOINs by hand.</p>
+</div>
+
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.8.0/sql-wasm.js"></script>
+<script>
+// ---------------- schema ----------------
+var SCHEMA = {
+  sales:    {cols:[['sale_id','pk'],['sale_date',''],['store_id','fk'],['product_id','fk'],['member_id','fk'],['quantity',''],['unit_price','']]},
+  stores:   {cols:[['store_id','pk'],['store_name',''],['region',''],['square_feet','']]},
+  products: {cols:[['product_id','pk'],['product_name',''],['category',''],['supplier_id','fk'],['unit_cost','']]},
+  suppliers:{cols:[['supplier_id','pk'],['supplier_name',''],['country','']]},
+  members:  {cols:[['member_id','pk'],['first_name',''],['last_name',''],['member_type','']]}
+};
+// legal arrows: fk table.col -> pk table.col (either click order accepted)
+var LEGAL = {
+  'sales.store_id>stores.store_id':1,
+  'sales.product_id>products.product_id':1,
+  'sales.member_id>members.member_id':1,
+  'products.supplier_id>suppliers.supplier_id':1
+};
+// columns to show in the preview once a table is joined
+var SHOW = {
+  sales:['sale_id','sale_date','quantity','unit_price'],
+  stores:['store_name','region'],
+  products:['product_name','category'],
+  suppliers:['supplier_name'],
+  members:["first_name || ' ' || last_name AS member_name"]
+};
+
+var DB=null, armed=null, joins=[];
+
+// ---------------- build the board ----------------
+var board=document.getElementById('board');
+Object.keys(SCHEMA).forEach(function(t){
+  var d=document.createElement('div'); d.className='tbl'; d.id='tbl-'+t;
+  var h='<div class="tbl-head">'+t+'</div>';
+  SCHEMA[t].cols.forEach(function(c){
+    var mark=c[1]==='pk'?'<span class="key">&#128273; PK</span>':(c[1]==='fk'?'<span class="key">&#8618; FK</span>':'');
+    h+='<div class="col" data-t="'+t+'" data-c="'+c[0]+'" data-k="'+c[1]+'">'+mark+'<span>'+c[0]+'</span></div>';
+  });
+  d.innerHTML=h; board.appendChild(d);
+});
+
+document.querySelectorAll('.col').forEach(function(el){
+  el.addEventListener('click',function(){ pick(el); });
+});
+
+function say(t,cls){var m=document.getElementById('msg');m.textContent=t;m.className=cls||'';}
+
+function pick(el){
+  var t=el.dataset.t,c=el.dataset.c,k=el.dataset.k;
+  if(!k){ say("That column holds data, not keys. Arrows connect keys: look for the PK and FK marks.","bad"); return; }
+  if(!armed){ armed=el; el.classList.add('armed'); say("Now click the matching key in another table."); return; }
+  if(armed===el){ armed.classList.remove('armed'); armed=null; say(""); return; }
+  var a=armed.dataset, b=el.dataset;
+  armed.classList.remove('armed');
+  var k1=a.t+'.'+a.c+'>'+b.t+'.'+b.c, k2=b.t+'.'+b.c+'>'+a.t+'.'+a.c;
+  if(LEGAL[k1]||LEGAL[k2]){
+    var legal = LEGAL[k1]? {fk:[a.t,a.c],pk:[b.t,b.c]} : {fk:[b.t,b.c],pk:[a.t,a.c]};
+    if(joins.some(function(j){return j.fk[0]===legal.fk[0]&&j.fk[1]===legal.fk[1];})){
+      say("That connection is already drawn.","bad"); armed=null; return;
+    }
+    // must connect to the growing join graph (sales is the root once >1 join)
+    joins.push(legal);
+    armed=null;
+    say("Connected: "+legal.fk.join('.')+" \u2192 "+legal.pk.join('.')+". That is a foreign key finding its primary key.","good");
+    render();
+  } else if(a.t===b.t){
+    armed=null; say("Both columns are in the same table. A JOIN connects two different tables.","bad");
+  } else {
+    armed=null;
+    say("Those columns do not hold the same identifiers, so a join on them would match nothing (or nonsense). Keys join to the keys they point at: "+a.c+" and "+b.c+" have no such relationship.","bad");
+  }
+}
+
+function undoJoin(){ joins.pop(); say(""); render(); }
+function resetJoins(){ joins=[]; armed=null; document.querySelectorAll('.col.armed').forEach(function(e){e.classList.remove('armed')}); say(""); render(); }
+
+// ---------------- SQL generation ----------------
+function buildSQL(){
+  if(!joins.length) return null;
+  var tables=['sales']; joins.forEach(function(j){ [j.fk[0],j.pk[0]].forEach(function(t){ if(tables.indexOf(t)<0) tables.push(t); }); });
+  var sel=[]; tables.forEach(function(t){ (SHOW[t]||[]).forEach(function(c){ sel.push(c.indexOf('AS')>=0? t+'.'+c : t+'.'+c); }); });
+  var sql='SELECT '+sel.join(',\n       ')+'\nFROM sales';
+  // order joins so each new table connects to one already present
+  var placed={sales:1}, remaining=joins.slice(), guard=0;
+  while(remaining.length && guard++<20){
+    for(var i=0;i<remaining.length;i++){
+      var j=remaining[i], nt=null;
+      if(placed[j.fk[0]]&&!placed[j.pk[0]]) nt=j.pk[0];
+      else if(placed[j.pk[0]]&&!placed[j.fk[0]]) nt=j.fk[0];
+      else if(placed[j.fk[0]]&&placed[j.pk[0]]) nt='';
+      if(nt!==null){
+        if(nt!=='') { sql+='\nJOIN '+nt+' ON '+j.fk.join('.')+' = '+j.pk.join('.'); placed[nt]=1; }
+        remaining.splice(i,1); break;
+      }
+    }
+    if(guard>=20) break;
+  }
+  if(remaining.length){ return {sql:null, orphan:remaining[0]}; }
+  return {sql:sql+'\nLIMIT 8;', display:sql+'\nLIMIT 8;'};
+}
+
+function highlight(sql){
+  return sql.replace(/\b(SELECT|FROM|JOIN|ON|LIMIT|AS)\b/g,'<span class="kw">$1</span>');
+}
+
+// ---------------- render ----------------
+function render(){
+  drawWires();
+  document.querySelectorAll('.col.joined').forEach(function(e){e.classList.remove('joined')});
+  joins.forEach(function(j){
+    [j.fk,j.pk].forEach(function(p){
+      var el=document.querySelector('.col[data-t="'+p[0]+'"][data-c="'+p[1]+'"]'); if(el)el.classList.add('joined');
+    });
+  });
+  var out=document.getElementById('sqlout'), rows=document.getElementById('rows'), rc=document.getElementById('rowcount');
+  if(!joins.length){ out.textContent='Click a key column to begin.'; rows.innerHTML='<p style="font-family:var(--sans);font-size:14px;color:var(--text-light);padding:.4rem 0">No join yet.</p>'; rc.textContent=''; markChallenges(); return; }
+  var b=buildSQL();
+  if(!b.sql){ out.textContent='That join does not connect to the rest yet. Joins chain: each new table must link to one already in the query.'; return; }
+  out.innerHTML=highlight(b.display);
+  if(!DB){ rows.innerHTML='<p style="font-family:var(--sans);font-size:14px;color:var(--text-light);padding:.4rem 0">Database still loading&hellip;</p>'; return; }
+  try{
+    var res=DB.exec(b.sql);
+    if(!res.length){ rows.innerHTML='<p style="font-family:var(--sans);font-size:14px;padding:.4rem 0">No rows.</p>'; rc.textContent=''; }
+    else{
+      var r=res[0], h='<table><tr>';
+      r.columns.forEach(function(c){h+='<th>'+c+'</th>'});h+='</tr>';
+      r.values.forEach(function(row){h+='<tr>';row.forEach(function(v){h+='<td>'+(v===null?'<em style="color:#a03434">NULL</em>':String(v))+'</td>'});h+='</tr>'});
+      rows.innerHTML=h+'</table>';
+      // total count without limit
+      var countSql=b.sql.replace(/SELECT[\s\S]*?FROM/,'SELECT COUNT(*) FROM').replace(/\nLIMIT 8;/,';');
+      rc.textContent=DB.exec(countSql)[0].values[0][0].toLocaleString()+' rows total';
+    }
+  }catch(e){ rows.innerHTML='<p style="color:var(--warn);font-family:var(--sans);font-size:14px;padding:.4rem 0">'+e.message+'</p>'; }
+  markChallenges();
+}
+
+function markChallenges(){
+  var t={}; joins.forEach(function(j){t[j.pk[0]]=1;t[j.fk[0]]=1;});
+  document.querySelectorAll('#chlist li').forEach(function(li){
+    li.classList.toggle('done', !!t[li.dataset.ch]);
+  });
+}
+
+function drawWires(){
+  var svg=document.getElementById('wires'), br=board.getBoundingClientRect();
+  svg.setAttribute('width',board.clientWidth); svg.setAttribute('height',board.clientHeight);
+  var h='<defs><marker id="arr" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0,0 L9,4.5 L0,9 z" fill="#e8197d"/></marker></defs>';
+  joins.forEach(function(j){
+    var a=document.querySelector('.col[data-t="'+j.fk[0]+'"][data-c="'+j.fk[1]+'"]');
+    var b=document.querySelector('.col[data-t="'+j.pk[0]+'"][data-c="'+j.pk[1]+'"]');
+    if(!a||!b)return;
+    var ra=a.getBoundingClientRect(), rb=b.getBoundingClientRect();
+    var ax=ra.left-br.left+(ra.left<rb.left?ra.width:0), ay=ra.top-br.top+ra.height/2;
+    var bx=rb.left-br.left+(rb.left<ra.left?rb.width:0), by=rb.top-br.top+rb.height/2;
+    var mx=(ax+bx)/2;
+    h+='<path d="M'+ax+','+ay+' C'+mx+','+ay+' '+mx+','+by+' '+bx+','+by+'" fill="none" stroke="#e8197d" stroke-width="2.5" marker-end="url(#arr)"/>';
+  });
+  svg.innerHTML=h;
+}
+window.addEventListener('resize',drawWires);
+
+// ---------------- database ----------------
+initSqlJs({locateFile:function(f){return 'https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.8.0/'+f}})
+.then(function(SQL){return fetch('cascadia.db').then(function(r){if(!r.ok)throw new Error('fetch '+r.status);return r.arrayBuffer()}).then(function(buf){
+  DB=new SQL.Database(new Uint8Array(buf));
+  document.getElementById('dbstatus').textContent='Database loaded. Click any column marked PK or FK.';
+  render();
+})}).catch(function(e){
+  document.getElementById('dbstatus').innerHTML='Could not load the database ('+e.message+'). This page needs to be served over http, so it works on the course site but not from a locally opened file.';
+});
+</script>
+<!--NAVJS-->
+<script>
+(function(){
+  var btns=[].slice.call(document.querySelectorAll('.dd-btn'));
+  function closeAll(except){
+    btns.forEach(function(b){
+      var m=document.getElementById(b.getAttribute('data-dd'));
+      if(m&&m!==except){m.classList.remove('open');b.setAttribute('aria-expanded','false');}
+    });
+  }
+  btns.forEach(function(b){
+    b.addEventListener('click',function(e){
+      e.stopPropagation();
+      var m=document.getElementById(b.getAttribute('data-dd'));
+      var open=m.classList.contains('open');
+      closeAll();
+      if(!open){m.classList.add('open');b.setAttribute('aria-expanded','true');}
+    });
+  });
+  document.addEventListener('click',function(){closeAll();});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape')closeAll();});
+  document.querySelectorAll('.dd-menu').forEach(function(m){
+    m.addEventListener('click',function(e){e.stopPropagation();});
+  });
+})();
+</script>
+</body>
+</html>
