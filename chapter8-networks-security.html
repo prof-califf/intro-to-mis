@@ -1,0 +1,1326 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chapter 8 · Networks &amp; Security: The AI Patch Flood | MIS 320</title>
+<meta name="description" content="The 2024 Change Healthcare ransomware attack: how one missing control halted a third of US healthcare, what it cost, and what business people actually do in security.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,400&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --black:#0e0e0d; --off-black:#1a1a18;
+  --magenta:#cc146d; --magenta-onblack:#f0348e; --magenta-dark:#c0146a; --magenta-pale:#fdeaf3;
+  --white:#ffffff; --off-white:#f6f4f1;
+  --text-dark:#0e0e0d; --text-muted:#3a3a38; --text-light:#6b6b68;
+  --border:#e0ddd8;
+  --warn:#b3261e; --warn-pale:#fdeceb;
+  --good:#1f7a53; --good-pale:#e8f4ee;
+  --sans:'Space Grotesk',sans-serif; --display:'Oswald',sans-serif;
+  --wrap:1180px; --col:46rem;
+  /* legacy aliases so existing markup keeps working */
+  --navy:#0e0e0d; --navy-soft:#1a1a18; --accent:#cc146d; --accent-deep:#c0146a;
+  --accent-pale:#fdeaf3; --cream:#ffffff; --cream-deep:#f6f4f1; --paper:#ffffff;
+  --ink:#0e0e0d; --muted:#6b6b68; --rule:#e0ddd8; --serif:'Space Grotesk',sans-serif;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{animation:none!important;transition:none!important}}
+body{margin:0;background:var(--white);color:var(--text-dark);
+  font-family:var(--sans);font-size:18.5px;line-height:1.7;-webkit-font-smoothing:antialiased}
+
+/* ---------- shell ---------- */
+.shell{max-width:var(--wrap);margin:0 auto;display:grid;grid-template-columns:15rem minmax(0,1fr);gap:3.5rem;padding:0 1.5rem 6rem}
+main{margin-left:auto;margin-right:auto;max-width:var(--col);padding-top:2.5rem}
+
+/* ---------- sidebar ---------- */
+.rail{position:sticky;top:0;align-self:start;height:100vh;overflow-y:auto;padding:2.5rem 0 3rem;border-right:1px solid var(--border)}
+.rail .book{font-family:var(--display);font-size:15px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--magenta);margin:0 0 .2rem}
+.rail .course{font-size:13.5px;color:var(--text-light);margin:0 0 1.75rem}
+.rail nav a{display:block;font-size:15px;line-height:1.35;color:var(--text-muted);text-decoration:none;padding:.42rem .8rem .42rem .85rem;border-left:2px solid transparent;margin-left:-.85rem}
+.rail nav a:hover{color:var(--magenta);border-left-color:var(--magenta)}
+.rail nav a.sub{font-size:14px;color:var(--text-light);padding-left:1.7rem}
+.rail .back{display:inline-block;margin-top:2rem;font-size:14px;color:var(--text-light);text-decoration:none}
+.rail .back:hover{color:var(--magenta)}
+.railtoggle{display:none}
+
+/* ---------- chapter head ---------- */
+.chaphead{border-bottom:3px solid var(--black);padding-bottom:1.6rem;margin-bottom:2.5rem}
+.eyebrow{font-family:var(--display);font-size:13px;font-weight:600;letter-spacing:.2em;text-transform:uppercase;color:var(--magenta);margin:0 0 .7rem}
+.chaphead h1{font-family:var(--display);font-weight:600;font-size:clamp(1.9rem,4.4vw,2.7rem);line-height:1.12;text-transform:uppercase;letter-spacing:.01em;margin:0 0 .6rem;color:var(--black)}
+.chaphead .anchor{font-size:16px;color:var(--text-light);margin:0}
+.chaphead .anchor strong{color:var(--text-muted);font-weight:500}
+.meta-row{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:1.2rem}
+.meta-row span{font-size:13px;letter-spacing:.03em;background:var(--off-white);border:1px solid var(--border);padding:.32rem .65rem;color:var(--text-muted)}
+.meta-row span.alt{background:var(--magenta-pale);border-color:#f6cfe1;color:var(--magenta-dark)}
+
+/* ---------- type ---------- */
+h2{font-family:var(--display);font-weight:600;font-size:1.72rem;line-height:1.22;text-transform:uppercase;letter-spacing:.01em;color:var(--black);margin:3.2rem 0 .9rem}
+h2 .num::before{content:"Section "}
+h2 .num{font-family:var(--display);font-size:12.5px;font-weight:600;letter-spacing:.2em;color:var(--magenta);display:block;margin-bottom:.4rem;text-transform:uppercase}
+h3{font-family:var(--display);font-weight:600;font-size:1.18rem;text-transform:uppercase;letter-spacing:.03em;color:var(--off-black);margin:2rem 0 .55rem}
+p{margin:0 0 1.05rem}
+a{color:var(--magenta-dark)}
+strong{font-weight:600;color:var(--black)}
+.lede{font-size:1.24rem;line-height:1.55;color:var(--text-muted)}
+code.inline{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.86em;background:var(--off-white);padding:.1em .35em;border:1px solid var(--border)}
+ul,ol{margin:0 0 1.15rem;padding-left:1.3rem}
+li{margin-bottom:.45rem}
+
+/* ---------- pull quote ---------- */
+.pull{margin:2.2rem 0;padding:0 0 0 1.4rem;border-left:3px solid var(--magenta)}
+.pull p{font-family:var(--display);font-weight:400;font-size:1.32rem;line-height:1.3;color:var(--black);margin:0 0 .5rem}
+.pull cite{font-style:normal;font-size:12.5px;color:var(--text-light)}
+
+/* ---------- callouts ---------- */
+.callout{border:1px solid var(--border);border-left:4px solid var(--magenta);background:var(--off-white);padding:1.15rem 1.3rem;margin:1.9rem 0}
+.callout > strong:first-child{display:block;font-family:var(--display);font-size:12.5px;font-weight:600;letter-spacing:.2em;text-transform:uppercase;color:var(--magenta);margin-bottom:.5rem}
+.callout p:last-child{margin-bottom:0}
+.callout-caution{border-left-color:var(--warn);background:var(--warn-pale)}
+.callout-caution strong:first-child{color:var(--warn)}
+.callout-bridge{border-left-color:var(--black);background:var(--off-white)}
+.callout-bridge strong:first-child{color:var(--black)}
+.callout-good{border-left-color:var(--good);background:var(--good-pale)}
+.callout-good strong:first-child{color:var(--good)}
+
+/* ---------- signature: value chain rail ---------- */
+.vc{margin:2.4rem 0;border:1px solid var(--border);background:var(--white);overflow:hidden;box-shadow:0 2px 16px rgba(0,0,0,.07)}
+.vc-head{font-family:var(--display);font-size:12.5px;font-weight:600;letter-spacing:.2em;text-transform:uppercase;color:#fff;background:var(--black);padding:.7rem 1rem}
+.vc-strip{display:grid;grid-template-columns:repeat(5,1fr)}
+.vc-cell{padding:.85rem .7rem;border-right:1px solid var(--border);border-bottom:1px solid var(--border)}
+.vc-cell:last-child{border-right:none}
+.vc-stage{font-family:var(--display);font-size:12.5px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--text-light);display:block;margin-bottom:.3rem}
+.vc-cell p{font-size:15.5px;line-height:1.4;margin:0;color:var(--text-muted)}
+.vc-cell.broke{background:var(--magenta-pale)}
+.vc-cell.broke .vc-stage{color:var(--magenta)}
+.vc-cell.broke p{color:#8a1450}
+.vc-note{padding:.8rem 1rem;font-size:14px;color:var(--text-light);background:var(--off-white);border-top:1px solid var(--border)}
+.vc-note b{color:var(--magenta);font-weight:600}
+
+/* ---------- stat band ---------- */
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(8.5rem,1fr));gap:1px;background:var(--border);border:1px solid var(--border);margin:2rem 0}
+.stat{background:var(--white);padding:1rem .9rem}
+.stat b{display:block;font-family:var(--display);font-weight:700;font-size:1.8rem;color:var(--magenta);line-height:1.1}
+.stat span{display:block;font-size:13px;line-height:1.3;color:var(--text-light);margin-top:.3rem}
+
+/* ---------- timeline ---------- */
+.tl{list-style:none;padding:0;margin:1.8rem 0;border-left:2px solid var(--border)}
+.tl li{position:relative;padding:0 0 1.1rem 1.3rem;margin:0}
+.tl li:before{content:"";position:absolute;left:-5px;top:.55em;width:8px;height:8px;border-radius:50%;background:var(--magenta)}
+.tl li.bad:before{background:var(--warn)}
+.tl .when{font-family:var(--display);font-size:13px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--magenta);display:block}
+.tl li.bad .when{color:var(--warn)}
+
+/* ---------- vocabulary ---------- */
+.vocab{display:grid;grid-template-columns:repeat(auto-fit,minmax(13rem,1fr));gap:1px;background:var(--border);border:1px solid var(--border);margin:1.8rem 0}
+.vocab div{background:var(--white);padding:.95rem 1rem}
+.vocab dt{font-family:var(--display);font-weight:600;font-size:15px;text-transform:uppercase;letter-spacing:.03em;color:var(--black);margin-bottom:.3rem}
+.vocab dd{margin:0;font-size:16.5px;line-height:1.5;color:var(--text-muted)}
+
+/* ---------- discussion questions ---------- */
+.dq{counter-reset:dq;margin:1.6rem 0 0;padding:0;list-style:none}
+.dq li{counter-increment:dq;position:relative;padding:1rem 0 1rem 2.6rem;border-top:1px solid var(--border)}
+.dq li:last-child{border-bottom:1px solid var(--border)}
+.dq li:before{content:counter(dq,decimal-leading-zero);position:absolute;left:0;top:1.05rem;font-family:var(--display);font-size:14.5px;font-weight:600;color:var(--magenta)}
+.tag{display:inline-block;font-family:var(--display);font-size:11.5px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;padding:.2rem .5rem;margin-left:.5rem;vertical-align:.12em}
+.tag-hard{background:var(--warn);color:#fff}
+.tag-open{background:var(--black);color:#fff}
+.tag-warm{background:var(--magenta-pale);color:var(--magenta-dark)}
+
+/* ---------- sources ---------- */
+.sources{margin-top:3.5rem;padding-top:1.2rem;border-top:1px solid var(--border);font-size:14.5px;color:var(--text-light)}
+.sources h3{font-family:var(--display);font-size:12.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--text-muted);margin:0 0 .6rem}
+.sources li{margin-bottom:.35rem;line-height:1.5}
+
+/* ---------- responsive ---------- */
+@media (max-width:860px){
+  .shell{grid-template-columns:minmax(0,1fr);gap:0;padding:0 1.15rem 4rem}
+  .rail{position:static;height:auto;border-right:none;border-bottom:1px solid var(--border);padding:1.5rem 0 1rem;margin-bottom:.5rem}
+  .rail nav{display:none}
+  .rail nav.open{display:block;margin-top:.8rem}
+  .railtoggle{display:inline-block;font-family:var(--display);font-size:12.5px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--magenta);background:none;border:1px solid var(--border);padding:.4rem .7rem;cursor:pointer}
+  main{padding-top:1.2rem}
+  .vc-strip{grid-template-columns:repeat(2,1fr)}
+}
+:focus-visible{outline:2px solid var(--magenta);outline-offset:2px}
+
+/* ---------- prominent lab link ---------- */
+.lablink{display:inline-block;margin-top:.9rem;font-family:var(--display);font-size:14.5px;font-weight:600;
+  letter-spacing:.06em;text-transform:uppercase;text-decoration:none;background:var(--magenta);color:#fff;
+  padding:.6rem 1.15rem;border:none}
+.lablink:hover{background:var(--magenta-dark);color:#fff}
+.callout .lablink{margin-top:1rem}
+
+/* ---------- global top navigation with dropdowns ---------- */
+.topnav{position:sticky;top:0;z-index:100;background:var(--black);border-bottom:1px solid rgba(255,255,255,.14)}
+.topnav-in{max-width:var(--wrap);margin:0 auto;padding:.7rem 1.5rem;display:flex;align-items:center;gap:1.4rem;flex-wrap:wrap}
+.topnav-brand{font-family:var(--display);font-size:16px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--magenta-onblack);text-decoration:none;margin-right:auto}
+.topnav-brand:hover{color:#fff}
+.dd{position:relative}
+.dd-btn{font-family:var(--display);font-size:14.5px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;
+  color:#fff;background:none;border:1px solid rgba(255,255,255,.3);padding:.42rem .85rem;cursor:pointer}
+.dd-btn:hover,.dd-btn[aria-expanded="true"]{background:var(--magenta);border-color:var(--magenta)}
+.dd-btn .caret{font-size:11px;margin-left:.35rem}
+.dd-menu{display:none;position:absolute;right:0;top:calc(100% + .4rem);min-width:20rem;background:#fff;
+  border:1px solid var(--border);box-shadow:0 8px 30px rgba(0,0,0,.22);padding:.4rem 0;max-height:75vh;overflow-y:auto}
+.dd-menu.open{display:block}
+.dd-menu a{display:block;padding:.55rem 1rem;text-decoration:none;color:var(--text-dark);font-size:14.5px;line-height:1.35}
+.dd-menu a:hover{background:var(--magenta-pale);color:var(--magenta-dark)}
+.dd-menu a .lbl{display:block;font-family:var(--display);font-size:11px;font-weight:600;letter-spacing:.14em;
+  text-transform:uppercase;color:var(--magenta);margin-bottom:.1rem}
+.dd-menu a.current{background:var(--off-white);border-left:3px solid var(--magenta)}
+.dd-menu a.soon{color:var(--text-light);pointer-events:none}
+.dd-menu a.soon .lbl{color:var(--text-light)}
+.dd-sep{margin:.35rem 0;border-top:1px solid var(--border)}
+@media (max-width:700px){
+  .topnav-in{padding:.6rem 1.15rem;gap:.6rem}
+  .topnav-brand{font-size:13.5px;width:100%;margin-right:0}
+  .dd{flex:1}
+  .dd-btn{width:100%;font-size:13px;padding:.4rem .5rem}
+  .dd-menu{right:auto;left:0;min-width:min(92vw,22rem)}
+}
+
+/* ---------- collapsible step-by-step help ---------- */
+.howto{margin:.7rem 0 1.1rem;border:1px solid var(--border);background:var(--off-white)}
+.howto>summary{cursor:pointer;padding:.6rem .9rem;font-family:var(--display);font-size:13px;font-weight:600;
+  letter-spacing:.08em;text-transform:uppercase;color:var(--magenta-dark);list-style:none}
+.howto>summary::-webkit-details-marker{display:none}
+.howto>summary:before{content:"\25B8  ";font-size:11px}
+.howto[open]>summary:before{content:"\25BE  "}
+.howto>summary:hover{background:var(--magenta-pale)}
+.howto-body{padding:.3rem 1.1rem 1rem;border-top:1px solid var(--border);background:#fff}
+.howto-body ol{margin:.7rem 0;padding-left:1.3rem}
+.howto-body li{margin-bottom:.45rem;font-size:16.5px;line-height:1.5}
+.howto-body p{font-size:16.5px;margin:.6rem 0}
+.kbd{font-family:ui-monospace,Menlo,monospace;font-size:.85em;background:var(--off-white);
+  border:1px solid var(--border);border-radius:2px;padding:.1em .35em;white-space:nowrap}
+.mac{display:inline-block;font-family:var(--display);font-size:10.5px;font-weight:600;letter-spacing:.1em;
+  text-transform:uppercase;background:var(--black);color:#fff;padding:.1rem .4rem;margin-right:.35rem}
+.stuck{border:1px solid var(--border);border-left:4px solid var(--black);background:var(--off-white);
+  padding:1rem 1.2rem;margin:2rem 0 0}
+.stuck strong:first-child{display:block;font-family:var(--display);font-size:12.5px;font-weight:600;
+  letter-spacing:.2em;text-transform:uppercase;color:var(--black);margin-bottom:.5rem}
+.stuck ol{margin:.5rem 0 0;padding-left:1.3rem}
+.stuck li{font-size:16.5px;margin-bottom:.35rem}
+
+/* ---------- AI traffic lights ---------- */
+.ailight{display:flex;gap:1rem;align-items:flex-start;border:1px solid var(--border);background:#fff;
+  padding:1rem 1.2rem;margin:1rem 0}
+.ailight .lamp{flex:0 0 auto;width:34px;background:#1c1c1a;border-radius:8px;padding:7px 0;
+  display:flex;flex-direction:column;align-items:center;gap:5px}
+.ailight .bulb{width:20px;height:20px;border-radius:50%;background:#2e2e2b;box-shadow:inset 0 2px 4px rgba(0,0,0,.6)}
+.ailight.g .bulb.b3{background:#2fae5f;box-shadow:0 0 10px rgba(47,174,95,.8),inset 0 -2px 3px rgba(0,0,0,.25)}
+.ailight.y .bulb.b2{background:#e6b93c;box-shadow:0 0 10px rgba(230,185,60,.8),inset 0 -2px 3px rgba(0,0,0,.25)}
+.ailight.r .bulb.b1{background:#d5453a;box-shadow:0 0 10px rgba(213,69,58,.8),inset 0 -2px 3px rgba(0,0,0,.25)}
+.ailight .lighttext{flex:1;min-width:0}
+.ailight .lighttext > strong:first-child{display:block;font-family:var(--display);font-size:13px;font-weight:600;
+  letter-spacing:.14em;text-transform:uppercase;margin-bottom:.3rem}
+.ailight.g .lighttext strong:first-child{color:#1e7c43}
+.ailight.y .lighttext strong:first-child{color:#a07a10}
+.ailight.r .lighttext strong:first-child{color:#a03434}
+.ailight p{margin:.2rem 0 0;font-size:16.5px;line-height:1.55}
+
+/* ---------- think-pair-share block ---------- */
+.tps{border:1px solid var(--black);background:#fff;margin:2.2rem 0}
+.tps-head{background:var(--black);color:#fff;padding:.6rem 1.1rem;font-family:var(--display);font-size:12.5px;
+  font-weight:600;letter-spacing:.2em;text-transform:uppercase;display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap}
+.tps-head .mins{color:rgba(255,255,255,.7);letter-spacing:.1em}
+.tps-body{padding:1.1rem 1.25rem}
+.tps-setup{font-size:17px;line-height:1.6;margin:0 0 1rem}
+.tps-q{border-left:4px solid var(--magenta);background:var(--magenta-pale);padding:.8rem 1rem;margin:0 0 1.1rem}
+.tps-q p{margin:0;font-size:17px;line-height:1.5;font-weight:500}
+.tps-steps{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--border);border:1px solid var(--border)}
+.tps-step{background:#fff;padding:.75rem .9rem}
+.tps-step .ph{font-family:var(--display);font-size:11.5px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;
+  color:var(--magenta);margin-bottom:.3rem;display:flex;justify-content:space-between}
+.tps-step .ph span{color:var(--text-light)}
+.tps-step p{margin:0;font-size:16px;line-height:1.45;color:var(--text-muted)}
+.tps-note{border-top:1px solid var(--border);margin-top:1.1rem;padding-top:.9rem;font-size:16px;color:var(--text-muted)}
+.tps-note strong{font-family:var(--display);font-size:11.5px;font-weight:600;letter-spacing:.14em;
+  text-transform:uppercase;color:var(--black);display:block;margin-bottom:.35rem}
+@media(max-width:700px){.tps-steps{grid-template-columns:1fr}}
+
+/* ---------- Monday session plan (instructor-facing) ---------- */
+.plan{border:1px solid var(--border);background:var(--off-white);margin:2rem 0}
+.plan-head{background:var(--off-white);border-bottom:1px solid var(--border);padding:.55rem 1.05rem;
+  font-family:var(--display);font-size:12px;font-weight:600;letter-spacing:.2em;text-transform:uppercase;color:var(--text-muted)}
+.plan table{width:100%;border-collapse:collapse;background:#fff}
+.plan td{border-bottom:1px solid var(--border);padding:.6rem .9rem;font-size:15.5px;vertical-align:top;line-height:1.45}
+.plan tr:last-child td{border-bottom:none}
+.plan td.t{width:5.5rem;font-family:var(--display);font-size:12px;font-weight:600;letter-spacing:.08em;
+  text-transform:uppercase;color:var(--magenta);white-space:nowrap}
+.plan td.w{width:8rem;font-weight:600}
+@media(max-width:640px){.plan td.w{width:auto}}
+
+/* ---------- chapter depth: stat strip, TOC, key concept, summary table ---------- */
+.statrow{display:flex;flex-wrap:wrap;gap:1px;background:var(--border);border:1px solid var(--border);margin:1.6rem 0}
+.stat{flex:1 1 8rem;background:#fff;padding:.85rem 1rem;text-align:center}
+.stat b{display:block;font-family:var(--display);font-size:22px;font-weight:600;color:var(--magenta);line-height:1.1}
+.stat span{font-size:12.5px;color:var(--text-muted);text-transform:uppercase;letter-spacing:.06em;font-family:var(--display)}
+.toc{border:1px solid var(--border);background:var(--off-white);padding:1rem 1.25rem;margin:1.6rem 0;font-family:var(--sans);font-size:14.5px;line-height:1.5}
+.toc strong{display:block;font-family:var(--display);font-size:12px;font-weight:600;letter-spacing:.2em;text-transform:uppercase;color:var(--text-muted);margin-bottom:.3rem}
+.toc .tnum{display:inline-block;min-width:1.5rem;color:var(--text-light);font-variant-numeric:tabular-nums}
+.toc a{display:block;color:var(--text-dark);text-decoration:none;border-bottom:1px solid var(--border);padding:.32rem 0;white-space:normal}
+.toc a:last-of-type{border-bottom:0;padding-bottom:0}
+.toc a:hover{color:var(--magenta-dark);border-bottom-color:var(--magenta)}
+.kc{border:1px solid var(--border);border-left:4px solid var(--magenta);background:#fff;margin:1.4rem 0;padding:1rem 1.2rem}
+.kc .kc-tag{font-family:var(--display);font-size:11px;font-weight:600;letter-spacing:.22em;text-transform:uppercase;color:var(--magenta);display:block;margin-bottom:.15rem}
+.kc .kc-term{font-family:var(--display);font-size:17px;font-weight:600;display:block;margin-bottom:.45rem}
+.kc p{margin:0;font-size:17px;line-height:1.62}
+.sumtable{width:100%;border-collapse:collapse;margin:1.2rem 0;font-size:15.5px}
+.sumtable th{background:var(--black);color:#fff;font-family:var(--display);font-size:12px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;padding:.55rem .8rem;text-align:left}
+.sumtable td{border:1px solid var(--border);padding:.6rem .8rem;vertical-align:top;line-height:1.5}
+.sumtable tr:nth-child(even) td{background:var(--off-white)}
+
+/* ---------- IS concepts chip strip ---------- */
+.concepts{display:flex;flex-wrap:wrap;gap:.45rem;align-items:center;margin:1.1rem 0 0}
+.concepts .clabel{font-family:var(--display);font-size:11px;font-weight:600;letter-spacing:.2em;text-transform:uppercase;color:var(--text-muted);margin-right:.3rem}
+.concepts span:not(.clabel){font-family:var(--display);font-size:12.5px;font-weight:500;letter-spacing:.04em;border:1px solid var(--border);background:var(--off-white);padding:.22rem .6rem;color:var(--text-dark)}
+
+/* mobile: wide tables scroll, long TOC anchors wrap */
+@media (max-width:860px){.toc a{white-space:normal}main table{display:block;overflow-x:auto;max-width:100%}}
+
+/* narrow screens: wide prose comparison tables stack into labelled cards.
+   Narrow data tables keep their grid so rows stay comparable. */
+@media (max-width:640px){
+  main table.stack-sm{display:block;width:100%;overflow-x:visible;border-collapse:separate;border-spacing:0}
+  table.stack-sm tr:first-child{display:none}
+  table.stack-sm tr{display:block;width:100%;border:1px solid var(--border);margin:0 0 .85rem;background:#fff}
+  table.stack-sm td{display:block;width:100%;border:none;border-bottom:1px solid var(--border);padding:.6rem .85rem;background:#fff!important}
+  table.stack-sm td:last-child{border-bottom:none}
+  table.stack-sm td::before{content:attr(data-label);display:block;font-family:var(--display);font-size:10.5px;font-weight:600;letter-spacing:.11em;text-transform:uppercase;color:var(--text-light);margin-bottom:.28rem}
+  table.stack-sm td:first-child{background:var(--black)!important;color:#fff;font-family:var(--display);letter-spacing:.06em;white-space:normal}
+  table.stack-sm td:first-child::before{content:none}
+  table.stack-sm td:first-child strong{color:#fff}
+}
+
+/* ported from ch3 */
+.mcq{border-left:3px solid var(--magenta);background:var(--off-white);padding:.7rem 1rem;margin:1rem 0 1.6rem;font-family:var(--sans);font-size:.95rem}
+.mcq b{font-family:var(--display);font-size:11.5px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--magenta-dark);display:block;margin-bottom:.2rem}
+.jumprow{display:flex;flex-wrap:wrap;gap:.5rem;margin:.9rem 0 0}
+.jump{font-family:var(--display);font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;background:var(--magenta);color:#fff;border:1px solid var(--magenta);padding:.5rem .9rem;text-decoration:none;display:inline-block}
+.jump:hover{background:var(--magenta-dark);border-color:var(--magenta-dark);color:#fff}
+main h3{font-family:var(--display);font-weight:600;font-size:1.12rem;text-transform:none;letter-spacing:0;color:var(--off-black);margin:2.1rem 0 .55rem;padding-left:.7rem;border-left:3px solid var(--magenta)}
+.pairline{font-family:var(--sans);font-size:.9rem;color:var(--text-light);margin:.4rem 0 0}
+
+.tryit{border:1px solid var(--border);background:var(--white);box-shadow:0 2px 12px rgba(0,0,0,.06);margin:2rem 0;padding:0 0 1rem}
+.tryit-head{font-family:var(--display);font-size:12.5px;font-weight:600;letter-spacing:.2em;text-transform:uppercase;color:#fff;background:var(--black);padding:.6rem 1rem}
+.tryit-intro{font-family:var(--sans);font-size:.97rem;color:var(--text-muted);margin:.9rem 1rem}
+.tryit-note{font-family:var(--sans);font-size:.9rem;color:var(--text-light);margin:.8rem 1rem 0;border-top:1px solid var(--border);padding-top:.7rem}
+.wrow{border-top:1px solid var(--border);padding:.75rem 1rem;display:grid;grid-template-columns:minmax(0,1fr);gap:.5rem 1rem;align-items:center}
+.wq{font-family:var(--sans);font-size:1rem;color:var(--text-dark)}
+.wbtns{display:flex;gap:.4rem;flex-wrap:wrap}
+.wbtns button{font-family:var(--display);font-size:10.5px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;background:var(--off-white);border:1px solid var(--border);padding:.35rem .55rem;cursor:pointer;color:var(--text-dark)}
+.wbtns button:hover:not(:disabled){background:var(--magenta-pale);border-color:var(--magenta);color:var(--magenta-dark)}
+.wbtns button:disabled{opacity:.4;cursor:default}
+.wbtns button.you{opacity:1}
+.wbtns button.you.right{background:var(--good-pale);border-color:var(--good);color:var(--good)}
+.wbtns button.you.wrong{background:var(--warn-pale);border-color:var(--warn);color:var(--warn)}
+.wout{grid-column:1/-1;font-family:var(--sans);font-size:.95rem;line-height:1.5;padding:.6rem .8rem;border-left:3px solid var(--good);background:var(--good-pale);color:var(--text-dark)}
+.wout.no{border-left-color:var(--warn);background:var(--warn-pale)}
+.objectives{border:1px solid var(--border);border-left:4px solid var(--black);background:var(--off-white);padding:1rem 1.3rem;margin:1.6rem 0}
+.objectives .obj-tag{font-family:var(--display);font-size:11px;font-weight:600;letter-spacing:.22em;text-transform:uppercase;color:var(--magenta);display:block;margin-bottom:.4rem}
+.objectives ol{margin:.2rem 0 0 1.2rem;padding:0}
+.objectives li{margin:.3rem 0;font-size:16.5px;line-height:1.55}
+.takeaways{border:1px solid var(--border);border-left:4px solid var(--magenta);background:#fff;padding:1rem 1.3rem;margin:1.8rem 0}
+.takeaways .obj-tag{font-family:var(--display);font-size:11px;font-weight:600;letter-spacing:.22em;text-transform:uppercase;color:var(--magenta);display:block;margin-bottom:.4rem}
+.takeaways ul{margin:.2rem 0 0 1.2rem;padding:0}
+.takeaways li{margin:.35rem 0;font-size:16.5px;line-height:1.55}
+.diagram{margin:1.6rem 0;text-align:center}
+.diagram figcaption{text-align:left}
+@media (max-width:860px){main{padding-left:1.25rem;padding-right:1.25rem}}
+
+/* ---------- collapsible sources ---------- */
+.srcbox{border:1px solid var(--border);border-radius:6px;background:#fff;margin:3.2rem 0 1.5rem;padding:0 1.25rem}
+.srcbox>summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:.9rem 0}
+.srcbox>summary::-webkit-details-marker{display:none}
+.srcbox>summary::after{content:"\25BE";color:var(--magenta);font-size:.75rem;line-height:1;flex:0 0 auto;transition:transform .15s ease}
+.srcbox[open]>summary::after{transform:rotate(180deg)}
+.srcbox>summary h2,.srcbox>summary h3{margin:0;padding:0;border:0;font-size:1.15rem;letter-spacing:.02em}
+.srcbox>summary:hover h2,.srcbox>summary:hover h3{color:var(--magenta-dark)}
+.srcbox>summary:focus-visible{outline:2px solid var(--magenta);outline-offset:3px}
+.srcbox .sources{margin-top:0;padding-top:0;border-top:0;padding-bottom:1.1rem}
+@media print{.srcbox{border:0;padding:0}.srcbox>summary::after{display:none}}
+/* ---------- citations ---------- */
+.cite{font-size:.68em;line-height:0;margin-left:.1em}
+.cite a{color:var(--magenta-dark);text-decoration:none;font-weight:600}
+.srcnum{display:inline-block;min-width:1.6rem;font-weight:700;color:var(--magenta-dark)}
+</style>
+<link rel="stylesheet" href="book.css">
+<style id="ux-mobile-nav">@media (max-width:700px){.topnav,nav.top{position:relative;z-index:200}.topnav .dd,nav.top .dd{position:static}.topnav .dd-menu,nav.top .dd-menu{left:.75rem;right:.75rem;min-width:0;top:calc(100% - .2rem);max-height:65vh;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}}@media (min-width:701px){.topnav-in{gap:.6rem}.nav-links{gap:.5rem}.topnav-brand{max-width:16rem;line-height:1.3}.topnav .dd-btn{padding-left:.7rem;padding-right:.7rem}}@media (min-width:701px) and (max-width:1100px){.topnav-brand{max-width:none;width:100%}.topnav .dd{position:static}.topnav .dd-menu{left:auto;right:1.5rem;top:calc(100% - .3rem)}}</style>
+<style id="ux-chapter">
+.pn{display:flex;gap:1rem;justify-content:space-between;margin:2.5rem 0 1rem;padding-top:1.4rem;border-top:1px solid var(--border,#ddd)}
+.pn a{flex:1;max-width:48%;display:block;padding:.8rem 1rem;border:1px solid var(--border,#ddd);background:#fff;text-decoration:none;color:inherit;line-height:1.35}
+.pn a:hover,.pn a:focus-visible{border-color:var(--magenta,#D61F69)}
+.pn .pn-k{display:block;font-family:var(--sans,system-ui);font-size:12px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--magenta,#D61F69);margin-bottom:.2rem}
+.pn .pn-t{font-family:var(--sans,system-ui);font-size:15px;font-weight:600}
+.pn .pn-next{margin-left:auto;text-align:right}
+.tocbtn{position:fixed;right:1rem;bottom:1rem;z-index:90;font-family:var(--sans,system-ui);font-size:14px;font-weight:600;background:#0e0e0d;color:#fff;border:1px solid rgba(255,255,255,.3);padding:.55rem .9rem;border-radius:999px;text-decoration:none;box-shadow:0 2px 10px rgba(0,0,0,.25)}
+.tocbtn:hover,.tocbtn:focus-visible{background:var(--magenta-dark,#B5185A)}
+.tocbtn[hidden]{display:none}
+@media print{.pn,.tocbtn{display:none!important}}
+</style>
+</head>
+<body>
+<a href="#main" class="skiplink">Skip to content</a>
+<style>.skiplink{position:absolute;left:-9999px;top:0;z-index:1000;background:#0e0e0d;color:#fff;padding:.6rem 1rem;font:600 15px/1.2 system-ui,sans-serif;text-decoration:none}.skiplink:focus{left:.5rem;top:.5rem;outline:3px solid #fff}</style>
+
+<nav class="topnav">
+  <div class="topnav-in">
+    <a class="topnav-brand" href="index.html">MIS 320 &middot; Principles of Management Information Systems</a>
+    <a class="dd-btn" href="syllabus.html" style="text-decoration:none">Syllabus</a>
+    <a class="dd-btn" href="schedule.html" style="text-decoration:none">Schedule</a>
+<a class="dd-btn" href="search.html" style="text-decoration:none">Search</a>
+    <div class="dd">
+      <button class="dd-btn" aria-expanded="false" aria-haspopup="true" data-dd="ddc">Chapters<span class="caret">&#9660;</span></button>
+      <div class="dd-menu" id="ddc">
+      <a href="preface.html"><span class="lbl">Start here</span>About this book</a>
+      <a href="glossary.html"><span class="lbl">Reference</span>Glossary, A to Z</a>
+      <a href="chapter1-what-is-mis.html"><span class="lbl">Chapter 1 &middot; Week 2</span>What Is MIS? &mdash; Spotify Wrapped</a>
+      <a href="chapter2-starbucks.html"><span class="lbl">Chapter 2 &middot; Week 2</span>The Value of Information &mdash; Starbucks</a>
+      <a href="chapter3-competitive-advantage.html"><span class="lbl">Chapter 3 &middot; Week 3</span>Technology &amp; Competitive Advantage &mdash; Zara</a>
+      <a href="chapter4-dominos.html"><span class="lbl">Chapter 4 &middot; Week 4</span>Business Processes &mdash; Domino's</a>
+      <a href="chapter5-healthcaregov.html"><span class="lbl">Chapter 5 &middot; Week 5</span>Systems Analysis &amp; the SDLC &mdash; Healthcare.gov</a>
+      <a href="chapter6-moneyball.html"><span class="lbl">Chapter 6 &middot; Week 6</span>Data &amp; Business Intelligence &mdash; Moneyball</a>
+      <a href="chapter7-nike-sap.html"><span class="lbl">Chapter 7 &middot; Week 7</span>Enterprise Systems &mdash; Nike/SAP</a>
+      <a class="current" href="chapter8-networks-security.html"><span class="lbl">Chapter 8 &middot; Week 8</span>Networks &amp; Security &mdash; The AI Patch Flood</a>
+      <a href="chapter9-cloud.html"><span class="lbl">Chapter 9 &middot; Week 9</span>Hardware &amp; the Cloud &mdash; NASA JPL</a>
+      <a href="chapter10-ai.html"><span class="lbl">Chapter 10 &middot; Week 10</span>AI as an Information System &mdash; Every Cure</a>
+      <a href="editions.html"><span class="lbl">Archive</span>Past editions</a>
+      </div>
+    </div>
+    <div class="dd">
+      <button class="dd-btn" aria-expanded="false" aria-haspopup="true" data-dd="ddl">Labs<span class="caret">&#9660;</span></button>
+      <div class="dd-menu" id="ddl">
+      <a href="lab1-genai.html"><span class="lbl">Lab 1 &middot; Week 1</span>GenAI for Thinking</a>
+      <a href="lab2-excel-basics.html"><span class="lbl">Lab 2 &middot; Week 2</span>Excel Basics: Your First Day at Cascadia</a>
+      <a href="lab3-excel-dataprep.html"><span class="lbl">Lab 3 &middot; Week 3</span>Excel Functions: One Question, One Formula</a>
+      <a href="lab4-excel-dataviz.html"><span class="lbl">Lab 4 &middot; Week 4</span>Data Visualization: Charts That Tell the Truth</a>
+      <a href="lab5-excel-analysis.html"><span class="lbl">Lab 5 &middot; Week 5</span>Data Analysis &amp; Mini Project</a>
+      <a href="lab6-tableau.html"><span class="lbl">Lab 6 &middot; Week 6</span>Tableau: Worksheets to a Dashboard</a>
+      <a href="lab7-sql.html"><span class="lbl">Lab 7 &middot; Week 7</span>SQL Fundamentals</a>
+      <a href="lab8-security.html"><span class="lbl">Lab 8 &middot; Week 8</span>Security &amp; Data Governance: The Audit</a>
+      <a href="lab9-ux.html"><span class="lbl">Lab 9 &middot; Week 9</span>UX Design: The Heuristic Evaluation</a>
+      <a href="lab10-ia.html"><span class="lbl">Lab 10 &middot; Week 10</span>Information Architecture: Making Sense of a Mess</a>
+      <a href="resume.html"><span class="lbl">After the labs</span>Turning the labs into a resume</a>
+      </div>
+    </div>
+    <div class="dd">
+<button aria-expanded="false" aria-haspopup="true" class="dd-btn" data-dd="ddb">Bootcamps<span class="caret">&#9660;</span></button>
+<div class="dd-menu" id="ddb">
+<a href="bootcamps.html"><span class="lbl">Start here · how they work</span>All bootcamps</a>
+<a href="excel-bootcamp.html"><span class="lbl">Optional · Extra credit · builds on Labs 2 to 5</span>Excel for Business</a>
+<a href="sql-bootcamp.html"><span class="lbl">Optional · Extra credit · builds on Lab 7</span>SQL for Business</a>
+<a href="python-bootcamp.html"><span class="lbl">Optional · Extra credit · no install</span>Python for Business</a>
+<a href="tableau-bootcamp.html"><span class="lbl">Optional · Extra credit · builds on Lab 6</span>Tableau for Business</a>
+<a href="genai-bootcamp.html"><span class="lbl">Optional · Extra credit · builds on Lab 1</span>GenAI for Business</a>
+</div>
+</div>
+<div class="dd">
+      <button class="dd-btn" aria-expanded="false" aria-haspopup="true" data-dd="ddd">Data<span class="caret">&#9660;</span></button>
+      <div class="dd-menu" id="ddd">
+      <a href="cascadia-sales-2025.xlsx"><span class="lbl">Workbook</span>Cascadia sales, clean (.xlsx)</a>
+      <a href="cascadia-sales-2025-RAW.xlsx"><span class="lbl">Workbook</span>Cascadia sales, RAW export for Lab 7 (.xlsx)</a>
+      <a href="cascadia-sales-2025.csv"><span class="lbl">Data</span>Flat CSV for Tableau</a>
+      <a href="cascadia.db"><span class="lbl">Database</span>SQLite database for the SQL lab</a>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<main class="chapwrap" id="main">
+
+<header class="chaphead">
+  <p class="eyebrow">Chapter 8 &middot; Networks &amp; Security</p>
+  <h1>Cybersecurity: The <b>Missing Second Step</b> That Stopped American Healthcare</h1>
+  <p class="anchor">In February 2024 one login without a second security step let attackers into the
+  company that processes about a third of all United States medical claims. Within hours, hospitals
+  could not get paid and pharmacies could not confirm prescriptions. This chapter is about why the damage
+  was a business problem long before it was a data problem.</p>
+  <div class="concepts"><span class="clabel">Key concepts</span><span>The CIA triad</span><span>Ransomware</span><span>Multi-factor authentication</span><span>The kill chain</span><span>Least privilege and segmentation</span><span>Concentration risk</span><span>Business continuity</span><span>Third-party risk</span></div>
+</header>
+
+<div class="toc" id="toc"><strong>Contents</strong>
+<a href="#protect"><span class="tnum">1.</span> What security actually protects</a>
+<a href="#defense"><span class="tnum">2.</span> How attacks work, and how defense works</a>
+<a href="#cases"><span class="tnum">3.</span> Two attacks that came in sideways</a>
+<a href="#change"><span class="tnum">4.</span> Main case. Change Healthcare: the day the claims stopped</a>
+<a href="#other"><span class="tnum">5.</span> The downside: who absorbs a breach</a>
+<a href="#vocab"><span class="tnum">6.</span> Vocabulary</a>
+<a href="#discussion"><span class="tnum">7.</span> Discussion questions</a>
+<a href="#lab"><span class="tnum">8.</span> From lecture to lab</a>
+<a href="#sources"><span class="tnum">9.</span> Sources and further reading</a>
+
+</div>
+<p class="printbox"><span>Wanna go analog?</span><button type="button" onclick="window.print()" aria-label="Print here: print this page or save it as a PDF">&#9113;&nbsp; Print here</button><span>or save it as a PDF; the navigation drops out</span></p>
+
+<p class="lede">Most Americans had never heard of Change Healthcare before February 2024. Then, for
+weeks, pharmacies struggled to confirm coverage and doctors' offices could not get paid, all because of one
+company most of them had never chosen to depend on.</p>
+
+<div class="objectives"><span class="obj-tag">Learning objectives</span>
+<p>By the end of this chapter you should be able to:</p>
+<ol>
+<li>Explain the three properties security protects (confidentiality, integrity, availability) and why availability comes first in a breach.</li>
+<li>Describe ransomware and double extortion, and explain why paying does not solve the problem.</li>
+<li>Read an attack as a kill chain and name the ordinary controls (MFA, least privilege, segmentation, backups) that break it.</li>
+<li>Explain concentration risk and third-party risk, and why a breach at a supplier is your breach.</li>
+<li>Say who bears the cost of a security failure, and why most of it sits off the company's books.</li>
+</ol>
+</div>
+
+<h2 id="protect"><span class="num">1</span>What security actually protects</h2>
+
+<p>Think about the last time an app you depend on stopped working. Maybe your bank's site was down on
+payday, or the campus registration system froze the morning classes opened. Nothing was stolen. You just
+could not do the thing you needed to do. Hold on to that feeling, because it is the center of this
+chapter.</p>
+
+<p>Every chapter so far has assumed the system works. This one is about what happens when somebody
+deliberately stops it. The first idea to fix is that security is not something that happens only to
+computers. It is a property of all five components at once, and the weakest one decides the outcome:</p>
+
+<ul>
+<li><strong>Hardware</strong> can be locked up or taken offline.</li>
+<li><strong>Software</strong> carries the flaw or the missing setting that lets someone in.</li>
+<li><strong>Data</strong> is what gets copied out.</li>
+<li><strong>Networks</strong> are how an intruder moves from the one machine they reached to the ones they
+wanted.</li>
+<li><strong>People</strong> are, in almost every incident you will read about, both the way in and the only
+reason anyone notices.</li>
+</ul>
+
+<h3 id="s1-1">1.1 The three things security protects</h3>
+
+<p>Ask what an attack actually takes, and the answer is always one of three properties of information.
+Security people call the set the <strong>CIA triad</strong>. It has nothing to do with the spy agency; the
+letters stand for the three properties:</p>
+
+<ul>
+<li><strong>Confidentiality:</strong> only the right people can read it. For example, a stolen laptop full of
+customer Social Security numbers is a confidentiality failure.</li>
+<li><strong>Integrity:</strong> nobody can change it without being noticed. For example, an attacker who quietly
+changes a supplier's bank account number, so the next payment goes to them, has broken integrity.</li>
+<li><strong>Availability:</strong> the people who need it can reach it when they need it. For example, a
+hospital whose scheduling system is locked has lost availability, even if not one record leaves the
+building.</li>
+</ul>
+
+<p>Older breaches were mostly confidentiality failures: data read by the wrong people. Today's most common
+attack, ransomware, is mainly an availability attack. A hospital whose billing system is locked by an
+attacker has lost availability just as completely as if the building had flooded. That is why security
+stopped being only an IT topic and became a boardroom one. When you analyze any incident, name which of
+the three broke first, because the damage and the defense differ for each.</p>
+
+<div class="tryit" id="cia">
+  <div class="tryit-head">Quick quiz &middot; Which property was lost?</div>
+  <p class="tryit-intro">Five incidents. Say which of the three properties failed first, before you check.</p>
+  <div id="ciarows"></div>
+  <p class="tryit-note">Confidentiality: the wrong people can see it. Integrity: it was altered without detection. Availability: the people who need it cannot get to it. Most incidents eventually hit more than one; name the first.</p>
+</div>
+
+<script>
+(function(){
+  var host=document.getElementById('ciarows');
+  if(!host)return;
+  var F=["Confidentiality", "Integrity", "Availability"];
+  var R=[{"t": "Ransomware encrypts a hospital's scheduling system. No data leaves the building.", "a": "Availability", "why": "Nothing was stolen and nothing was changed, and the hospital still cannot see its patients. Availability is the property people forget until it is the only one that matters."}, {"t": "An employee's laptop with an unencrypted spreadsheet of customer Social Security numbers is stolen from a car.", "a": "Confidentiality", "why": "The data is intact and the company still has it. The problem is who else has it now."}, {"t": "An attacker changes the bank account number on a supplier's record so the next payment goes to them.", "a": "Integrity", "why": "The record was altered and nothing flagged it. The payment system worked perfectly on a fact that was no longer true."}, {"t": "A denial-of-service attack floods an online store's servers on the busiest shopping day of the year.", "a": "Availability", "why": "No data was touched. The store simply is not there for the customers who came, which on that day is the whole business."}, {"t": "A researcher finds a public web address that returns any patient's records if you guess the ID number.", "a": "Confidentiality", "why": "Nothing changed and nothing went down. Anyone who wants to look, can. This is the kind of exposure that is a breach whether or not anyone has looked yet."}];
+  R.forEach(function(r){
+    var row=document.createElement('div'); row.className='wrow';
+    row.innerHTML='<div class="wq">'+r.t+'</div><div class="wbtns">'
+      +F.map(function(f){return '<button type="button" data-f="'+f+'">'+f+'</button>';}).join('')
+      +'</div><div class="wout" role="status" aria-live="polite" hidden></div>';
+    host.appendChild(row);
+    var bs=row.querySelectorAll('button'), out=row.querySelector('.wout');
+    bs.forEach(function(b){
+      b.addEventListener('click',function(){
+        if(!out.hidden)return;
+        var ok=b.getAttribute('data-f')===r.a;
+        bs.forEach(function(x){x.disabled=true;});
+        b.className='you '+(ok?'right':'wrong');
+        if(!ok) bs.forEach(function(x){ if(x.getAttribute('data-f')===r.a) x.className='you right'; });
+        out.hidden=false; out.className='wout '+(ok?'yes':'no');
+        out.innerHTML='<b>'+r.a+'.</b> '+r.why;
+      });
+    });
+  });
+})();
+</script>
+
+<h3 id="s1-2">1.2 Ransomware as a business</h3>
+
+<p><strong>Ransomware</strong> is malicious software that locks an organization's data, usually by encrypting
+it, and demands payment for the key. Modern ransomware adds a second threat called <strong>double
+extortion</strong>. The attackers copy the data out first, so even a victim with perfect backups faces a
+second demand: pay, or we publish what we took.</p>
+
+<p>The most important thing to understand about ransomware is that it is an industry, not a prank. Many
+groups run what is called <strong>ransomware-as-a-service</strong>. A core team builds the malware and rents
+it to partners, called affiliates, who carry out the attacks and split the money. It has revenue models,
+help desks for victims, and, like any business, partners who cheat each other.</p>
+
+<p>That last point matters when a victim decides whether to pay. A payment buys a promise, such as
+&ldquo;we will delete your data,&rdquo; from people whose business is breaking promises. Nothing makes that promise
+enforceable. Section 4 shows exactly what one company's payment bought.</p>
+
+<h2 id="defense"><span class="num">2</span>How attacks work, and how defense works</h2>
+
+<p>Attacks are not single events. They are sequences, and that is good news, because a sequence can be broken
+at any point. This section starts at the front door and works inward, then steps back to ask what counts
+as your system in the first place.</p>
+
+<h3 id="s2-1">2.1 Passwords, and the second step</h3>
+
+<p>Most attacks do not begin with clever code. They begin with a real username and password that somebody
+stole. Stolen passwords are cheap and everywhere. They come from phishing emails, from old breaches at other
+sites, and from people who reuse the same password, and they are sold in bulk on criminal markets.</p>
+
+<p><strong>Multi-factor authentication</strong>, or <strong>MFA</strong>, makes a stolen password useless on its own.
+It asks for more than one kind of proof before letting someone in:</p>
+
+<ul>
+<li><strong>Something you know,</strong> such as a password.</li>
+<li><strong>Something you have,</strong> such as a code sent to your phone, or a small physical key like the one
+in the photo.</li>
+<li><strong>Something you are,</strong> such as a fingerprint or face scan.</li>
+</ul>
+
+<figure class="diagram" style="margin:1.9rem auto;max-width:360px">
+<img src="security-key.jpg" width="720" height="720" loading="lazy" style="width:100%;height:auto"
+ alt="A small black hardware security key lying on a plain white surface. It is about the size of a house key, with a gold circular touch pad near one end marked with the letter y, a round hole for a key ring at the top, and gold USB contacts at the bottom end that plug into a computer.">
+<figcaption style="font-family:var(--sans);font-size:.95rem;color:var(--text-light);margin-top:.55rem;line-height:1.55">
+A hardware security key, one form of &ldquo;something you have.&rdquo; Someone who steals your password from
+across the world still cannot log in without this physical object. That is the whole idea of MFA, and it is
+why one missing second step can matter more than any amount of clever software.
+<br><br>Photograph: Tony Webster, via Wikimedia Commons, CC BY 2.0.
+</figcaption>
+</figure>
+
+<p>MFA is not exotic, expensive, or new. It is one of the highest-value controls most organizations can turn
+on, and you probably already use it for your university or bank account. The main case of this chapter turns
+on one login page that did not ask for it.</p>
+
+<h3 id="s2-2">2.2 The kill chain, and where to break it</h3>
+
+<p>Security analysts describe an intrusion as a <strong>kill chain</strong>: a series of stages the attacker
+has to complete, in order. You do not need to memorize the stages. You need to see that there are stages,
+because each one is a place to stop the attack. In plain terms, an attacker has to:</p>
+
+<ul>
+<li><strong>Get in.</strong> For example, log in with a stolen password.</li>
+<li><strong>Move around.</strong> Spread from the first machine to the ones holding valuable data. This is
+called <strong>lateral movement</strong>, and it often takes days or weeks.</li>
+<li><strong>Take or lock the data.</strong> Copy it out, encrypt it, or both.</li>
+</ul>
+
+<p>The attacker has to win at every stage. The defender only has to win at one. So defenders stack ordinary
+controls in layers, each one assuming the one before it might fail:</p>
+
+<ul>
+<li><strong>MFA</strong> stops most stolen-password logins at the door.</li>
+<li><strong>Least privilege</strong> means every account gets only the access its job needs. For example, a
+receptionist's login cannot reach the payroll system, so a stolen receptionist password is worth very
+little.</li>
+<li><strong>Network segmentation</strong> divides systems into fenced-off zones. For example, the guest Wi-Fi
+cannot reach the billing servers, so getting into one zone is not getting into all of them.</li>
+<li><strong>Monitoring</strong> means somebody watches for unusual activity, such as one account suddenly
+copying huge amounts of data at 3 a.m.</li>
+<li><strong>Backups</strong>, kept separate from the main systems, mean locked data can be restored without
+paying.</li>
+</ul>
+
+<figure class="diagram" style="margin:1.8rem auto;max-width:470px">
+<svg viewBox="0 0 470 260" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="kcT kcD" style="width:100%;height:auto;font-family:var(--sans)">
+<title id="kcT">The kill chain, and where to break it</title>
+<desc id="kcD">Five boxes in a row joined by arrows, labelled entry, foothold, move deeper, take the data, and encrypt. Under each arrow a control that would have broken the chain at that point: multi-factor authentication, least privilege, segmentation, monitoring, and backups. A note says most breaches skip a control the organization already knew how to use.</desc>
+<defs><marker id="kca" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="var(--text-light)"/></marker></defs>
+<rect x="12" y="70" width="78" height="46" fill="var(--off-white)" stroke="var(--text-dark)" stroke-width="1.2"/>
+<text x="51" y="89" text-anchor="middle" font-size="9.5" font-weight="700" fill="var(--text-dark)">ENTRY</text>
+<text x="51" y="104" text-anchor="middle" font-size="9" fill="var(--text-light)">stolen password</text>
+<path d="M92 93 L102 93" stroke="var(--text-light)" stroke-width="1.6" fill="none" marker-end="url(#kca)"/>
+<rect x="104" y="70" width="78" height="46" fill="var(--off-white)" stroke="var(--text-dark)" stroke-width="1.2"/>
+<text x="143" y="89" text-anchor="middle" font-size="9.5" font-weight="700" fill="var(--text-dark)">FOOTHOLD</text>
+<text x="143" y="104" text-anchor="middle" font-size="9" fill="var(--text-light)">first machine</text>
+<path d="M184 93 L194 93" stroke="var(--text-light)" stroke-width="1.6" fill="none" marker-end="url(#kca)"/>
+<rect x="196" y="70" width="78" height="46" fill="var(--off-white)" stroke="var(--text-dark)" stroke-width="1.2"/>
+<text x="235" y="89" text-anchor="middle" font-size="9.5" font-weight="700" fill="var(--text-dark)">MOVE DEEPER</text>
+<text x="235" y="104" text-anchor="middle" font-size="9" fill="var(--text-light)">days or weeks</text>
+<path d="M276 93 L286 93" stroke="var(--text-light)" stroke-width="1.6" fill="none" marker-end="url(#kca)"/>
+<rect x="288" y="70" width="78" height="46" fill="var(--off-white)" stroke="var(--text-dark)" stroke-width="1.2"/>
+<text x="327" y="89" text-anchor="middle" font-size="9.5" font-weight="700" fill="var(--text-dark)">TAKE THE DATA</text>
+<text x="327" y="104" text-anchor="middle" font-size="9" fill="var(--text-light)">copy it out</text>
+<path d="M368 93 L378 93" stroke="var(--text-light)" stroke-width="1.6" fill="none" marker-end="url(#kca)"/>
+<rect x="380" y="70" width="78" height="46" fill="var(--off-white)" stroke="var(--text-dark)" stroke-width="1.2"/>
+<text x="419" y="89" text-anchor="middle" font-size="9.5" font-weight="700" fill="var(--text-dark)">ENCRYPT</text>
+<text x="419" y="104" text-anchor="middle" font-size="9" fill="var(--text-light)">the ransom note</text>
+<path d="M91 99 L103 87 M91 87 L103 99" stroke="var(--good)" stroke-width="2.4"/><path d="M97 102 L97 150" stroke="var(--good)" stroke-width="1.2" stroke-dasharray="3 3" fill="none"/>
+<text x="97" y="164" text-anchor="middle" font-size="9.5" font-weight="600" fill="var(--good)">MFA</text>
+<path d="M183 99 L195 87 M183 87 L195 99" stroke="var(--good)" stroke-width="2.4"/><path d="M189 102 L189 150" stroke="var(--good)" stroke-width="1.2" stroke-dasharray="3 3" fill="none"/>
+<text x="189" y="164" text-anchor="middle" font-size="9.5" font-weight="600" fill="var(--good)">least privilege</text>
+<path d="M275 99 L287 87 M275 87 L287 99" stroke="var(--good)" stroke-width="2.4"/><path d="M281 102 L281 150" stroke="var(--good)" stroke-width="1.2" stroke-dasharray="3 3" fill="none"/>
+<text x="281" y="164" text-anchor="middle" font-size="9.5" font-weight="600" fill="var(--good)">segmentation</text>
+<path d="M367 99 L379 87 M367 87 L379 99" stroke="var(--good)" stroke-width="2.4"/><path d="M373 102 L373 150" stroke="var(--good)" stroke-width="1.2" stroke-dasharray="3 3" fill="none"/>
+<text x="373" y="164" text-anchor="middle" font-size="9.5" font-weight="600" fill="var(--good)">monitoring</text>
+<path d="M419 122 L419 150" stroke="var(--good)" stroke-width="1.4" fill="none"/><path d="M412 132 L426 118 M412 118 L426 132" stroke="var(--good)" stroke-width="2"/><text x="419" y="178" text-anchor="middle" font-size="9.5" font-weight="600" fill="var(--good)">backups</text>
+<text x="235" y="40" text-anchor="middle" font-size="10.5" fill="var(--text-light)">The attacker must win every link. The defender has to break one.</text>
+<text x="235" y="196" text-anchor="middle" font-size="10" fill="var(--warn)" font-weight="600">Most breaches you will read about skipped a control</text><text x="235" y="210" text-anchor="middle" font-size="10" fill="var(--warn)" font-weight="600">the organization already knew how to use.</text>
+<text x="235" y="240" text-anchor="middle" font-size="10" fill="var(--text-light)">Each green mark is an ordinary control. None is new. All were available.</text>
+</svg>
+<figcaption style="font-family:var(--sans);font-size:.95rem;color:var(--text-light);margin-top:.55rem;line-height:1.55">
+Read the chain from left to right as the attacker does, then read the green marks as the controls that end it. Multi-factor authentication stops the first link. Least privilege and segmentation stop the second and third. Monitoring catches the fourth, and backups take the power out of the fifth. The attacker needs every link. The defender needs one.
+</figcaption>
+</figure>
+
+<p>Nearly every breach you will read about is a failure to apply a known control, not the work of an
+unstoppable genius. That is oddly good news. It means most security is a management problem, and
+management is learnable.</p>
+
+<h3 id="s2-3">2.3 Your suppliers are part of your system</h3>
+
+<p>The last idea steps back from the front door. Every organization depends on outside companies: a
+payroll processor, a cloud email provider, a payments company. Their security is part of yours. The risk
+that comes from the companies you rely on is called <strong>third-party risk</strong>, or vendor risk, and it
+includes the companies <em>they</em> rely on.</p>
+
+<p>A related danger is <strong>concentration risk</strong>: too much of something critical depending on a single
+point, such as one vendor, one data center, or one system. Concentration usually is not chosen. It builds
+up quietly, as many separate decisions all happen to lead to the same supplier.</p>
+
+<p>The answer to both is <strong>business continuity planning</strong>: preparing, before the crisis, to keep
+operating when a critical dependency fails. That means backups, a second vendor, and manual workarounds,
+tested and ready. The planning question is simple to ask and hard to answer: what do we do on the day this
+thing is gone? It is a business question, not a technical one.</p>
+
+<h3 id="s2-4">2.4 Cybersecurity in the age of AI</h3>
+
+<p>In April 2026, Anthropic announced that an internal AI model, Claude Mythos Preview, could find and exploit
+software flaws on its own. OpenAI soon said its newest models could do similar work. Both companies started
+programs to find and fix flaws in important software before attackers had tools this capable.<sup class="cite"><a href="#src-13" aria-label="Source 13">13</a></sup> The chart
+below shows what happened to the number of serious flaws made public each month.</p>
+
+<figure class="diagram" style="margin:1.9rem auto;max-width:560px">
+<svg viewBox="0 0 560 340" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="cveT cveD" style="width:100%;height:auto;font-family:var(--sans)">
+<title id="cveT">Serious software flaws published per month, January 2025 to October 2026</title>
+<desc id="cveD">A stacked bar chart of software flaws published each month by 21 major software makers and open-source projects, split into high severity and critical severity. From January 2025 to March 2026 the bars stay low, between about 270 and 570 a month, with a high of 565, and critical flaws are a thin slice of each bar. A dashed line marks April 2026, when an AI model able to find flaws on its own was announced. After it the bars climb every month, to 1,551 in June and a peak of 3,514 in September, and the critical slice grows to about 600 a month. October, counted only through the 27th, is about 2,900.</desc>
+<line x1="58" y1="282.0" x2="548" y2="282.0" stroke="var(--border)" stroke-width="1"/>
+<text x="52" y="285.5" text-anchor="end" font-size="10" fill="var(--text-light)">0</text>
+<line x1="58" y1="219.2" x2="548" y2="219.2" stroke="var(--border)" stroke-width="1"/>
+<text x="52" y="222.7" text-anchor="end" font-size="10" fill="var(--text-light)">1,000</text>
+<line x1="58" y1="156.4" x2="548" y2="156.4" stroke="var(--border)" stroke-width="1"/>
+<text x="52" y="159.9" text-anchor="end" font-size="10" fill="var(--text-light)">2,000</text>
+<line x1="58" y1="93.7" x2="548" y2="93.7" stroke="var(--border)" stroke-width="1"/>
+<text x="52" y="97.2" text-anchor="end" font-size="10" fill="var(--text-light)">3,000</text>
+<rect x="62.1" y="261.3" width="14" height="20.7" fill="var(--magenta)"/>
+<rect x="62.1" y="258.0" width="14" height="3.3" fill="var(--text-dark)"/>
+<text x="69.1" y="298" text-anchor="middle" font-size="10" fill="var(--text-light)">Jan 2025</text>
+<rect x="84.4" y="255.0" width="14" height="27.0" fill="var(--magenta)"/>
+<rect x="84.4" y="252.6" width="14" height="2.4" fill="var(--text-dark)"/>
+<rect x="106.7" y="264.9" width="14" height="17.1" fill="var(--magenta)"/>
+<rect x="106.7" y="261.2" width="14" height="3.8" fill="var(--text-dark)"/>
+<rect x="129.0" y="260.2" width="14" height="21.8" fill="var(--magenta)"/>
+<rect x="129.0" y="258.3" width="14" height="1.9" fill="var(--text-dark)"/>
+<rect x="151.2" y="258.8" width="14" height="23.2" fill="var(--magenta)"/>
+<rect x="151.2" y="256.1" width="14" height="2.6" fill="var(--text-dark)"/>
+<rect x="173.5" y="266.9" width="14" height="15.1" fill="var(--magenta)"/>
+<rect x="173.5" y="265.2" width="14" height="1.8" fill="var(--text-dark)"/>
+<rect x="195.8" y="256.9" width="14" height="25.1" fill="var(--magenta)"/>
+<rect x="195.8" y="251.4" width="14" height="5.5" fill="var(--text-dark)"/>
+<rect x="218.0" y="261.0" width="14" height="21.0" fill="var(--magenta)"/>
+<rect x="218.0" y="258.3" width="14" height="2.7" fill="var(--text-dark)"/>
+<rect x="240.3" y="250.3" width="14" height="31.7" fill="var(--magenta)"/>
+<rect x="240.3" y="246.7" width="14" height="3.6" fill="var(--text-dark)"/>
+<rect x="262.6" y="253.9" width="14" height="28.1" fill="var(--magenta)"/>
+<rect x="262.6" y="250.8" width="14" height="3.1" fill="var(--text-dark)"/>
+<rect x="284.9" y="265.2" width="14" height="16.8" fill="var(--magenta)"/>
+<rect x="284.9" y="263.6" width="14" height="1.6" fill="var(--text-dark)"/>
+<rect x="307.1" y="251.1" width="14" height="30.9" fill="var(--magenta)"/>
+<rect x="307.1" y="246.5" width="14" height="4.6" fill="var(--text-dark)"/>
+<text x="314.1" y="240.5" text-anchor="middle" font-size="10" font-weight="700" fill="var(--text-dark)">565</text>
+<rect x="329.4" y="265.2" width="14" height="16.8" fill="var(--magenta)"/>
+<rect x="329.4" y="263.2" width="14" height="2.0" fill="var(--text-dark)"/>
+<text x="336.4" y="298" text-anchor="middle" font-size="10" fill="var(--text-light)">Jan 2026</text>
+<rect x="351.7" y="264.9" width="14" height="17.1" fill="var(--magenta)"/>
+<rect x="351.7" y="262.0" width="14" height="2.9" fill="var(--text-dark)"/>
+<rect x="374.0" y="257.8" width="14" height="24.2" fill="var(--magenta)"/>
+<rect x="374.0" y="253.9" width="14" height="4.0" fill="var(--text-dark)"/>
+<rect x="396.2" y="244.5" width="14" height="37.5" fill="var(--magenta)"/>
+<rect x="396.2" y="238.4" width="14" height="6.2" fill="var(--text-dark)"/>
+<rect x="418.5" y="224.9" width="14" height="57.1" fill="var(--magenta)"/>
+<rect x="418.5" y="215.8" width="14" height="9.1" fill="var(--text-dark)"/>
+<rect x="440.8" y="208.0" width="14" height="74.0" fill="var(--magenta)"/>
+<rect x="440.8" y="184.6" width="14" height="23.4" fill="var(--text-dark)"/>
+<text x="447.8" y="178.6" text-anchor="middle" font-size="10" font-weight="700" fill="var(--text-dark)">1,551</text>
+<rect x="463.0" y="162.4" width="14" height="119.6" fill="var(--magenta)"/>
+<rect x="463.0" y="124.4" width="14" height="38.0" fill="var(--text-dark)"/>
+<rect x="485.3" y="134.2" width="14" height="147.8" fill="var(--magenta)"/>
+<rect x="485.3" y="94.6" width="14" height="39.6" fill="var(--text-dark)"/>
+<rect x="507.6" y="99.6" width="14" height="182.4" fill="var(--magenta)"/>
+<rect x="507.6" y="61.4" width="14" height="38.2" fill="var(--text-dark)"/>
+<text x="514.6" y="55.4" text-anchor="middle" font-size="10" font-weight="700" fill="var(--text-dark)">3,514</text>
+<rect x="529.9" y="123.9" width="14" height="158.1" fill="var(--magenta)" fill-opacity=".5"/>
+<rect x="529.9" y="100.6" width="14" height="23.4" fill="var(--text-dark)" fill-opacity=".5"/>
+<text x="536.9" y="298" text-anchor="middle" font-size="9" fill="var(--text-light)">Oct*</text>
+<line x1="397.3" y1="50" x2="397.3" y2="282" stroke="var(--text-dark)" stroke-width="1.2" stroke-dasharray="4 3"/>
+<text x="391.3" y="64" text-anchor="end" font-size="10" fill="var(--text-dark)">April 2026: an AI model that</text>
+<text x="391.3" y="77" text-anchor="end" font-size="10" fill="var(--text-dark)">finds flaws on its own is announced</text>
+<line x1="58" y1="282" x2="548" y2="282" stroke="var(--text-dark)" stroke-width="1"/>
+<text x="58" y="18" font-size="10.5" fill="var(--text-light)">Serious flaws published per month</text>
+<rect x="58" y="28" width="10" height="10" fill="var(--magenta)"/><text x="73" y="37" font-size="10" fill="var(--text-dark)">High (score 7.0 to 8.9)</text>
+<rect x="208" y="28" width="10" height="10" fill="var(--text-dark)"/><text x="223" y="37" font-size="10" fill="var(--text-dark)">Critical (score 9.0 to 10)</text>
+<text x="548" y="328" text-anchor="end" font-size="9" fill="var(--text-light)">*October counted through the 27th</text>
+</svg>
+<figcaption style="font-family:var(--sans);font-size:.95rem;color:var(--text-light);margin-top:.55rem;line-height:1.55">
+For more than a year, these 21 software makers and projects published a few hundred serious flaws a month.
+Six months after April 2026 they were publishing over 3,500. Nothing in the chart says the work of fixing
+them got any faster.
+<br><br>Data: Epoch AI, Cyber Vulnerabilities explorer, CC BY.
+</figcaption>
+</figure>
+
+<p>The chart counts flaws that were published, not attacks, and much of the jump reflects AI being used to look
+for them.<sup class="cite"><a href="#src-13" aria-label="Source 13">13</a></sup> But every published flaw is also a to-do list for each organization running that software, and
+attackers can read the same list. Finding flaws got cheaper. Fixing them still takes people who know what
+software the organization runs, time to test each fix, and a decision about when to take systems down to
+install it. That is a staffing and budget question, which makes it a management question.</p>
+
+<h2 id="cases"><span class="num">3</span>Two attacks that came in sideways</h2>
+
+<p>Before the main case, here are two short ones, thirty-five years apart. Each one entered through
+something the victim did not think of as part of its own system. Read them with one question in mind:
+what did the organization actually depend on that it had never written down?</p>
+
+<h3 id="s3-1">3.1 Mini-case 1 &middot; 1988: the program that was only supposed to count</h3>
+
+<p>In November 1988 a Cornell graduate student named Robert Morris released a program onto the early
+internet, which then connected about 60,000 computers, mostly at universities, research labs, and military
+sites. To spread, the program used known weaknesses in common software, and it was meant to avoid copying
+itself onto a machine that already had it.<sup class="cite"><a href="#src-1" aria-label="Source 1">1</a></sup></p>
+
+<p>That check did not work. The program copied itself onto the same machines again and again, and each copy
+used up resources until the machine could do nothing else. Within about a day, roughly 6,000 computers,
+about a tenth of the internet at the time, were crippled. Nothing was stolen and nothing was read.
+Machines simply stopped being able to do their work.<sup class="cite"><a href="#src-1" aria-label="Source 1">1</a></sup></p>
+
+<figure class="diagram" style="margin:1.9rem auto;max-width:360px">
+<img src="morris-worm-disk.jpg" width="450" height="600" loading="lazy" style="width:100%;height:auto"
+ alt="A museum display. A clear plastic case on a grey stand holds a single 3.5-inch floppy disk. On the wall above it, a printed label reads: The Morris Internet Worm source code. This disk contains the complete source code of the Morris Internet worm program. This tiny, 99-line program brought large pieces of the Internet to a standstill on November 2nd, 1988. The worm was the first of many intrusive programs that use the Internet to spread. The Computer History Museum.">
+<figcaption style="font-family:var(--sans);font-size:.95rem;color:var(--text-light);margin-top:.55rem;line-height:1.55">
+The disk holding the Morris worm's source code, on display at the Museum of Science in Boston. The label
+is from the Computer History Museum, which owns the disk. Notice the size of the thing: by that label, a
+99-line program on one floppy disk. The damage did
+not come from how big the program was. It came from how many machines trusted the network it arrived on.
+<br><br>Photograph: Go Card USA, via Wikimedia Commons, CC BY-SA 2.0.
+</figcaption>
+</figure>
+
+<p>Two things came out of it. Morris became the first person convicted under the U.S. Computer Fraud and
+Abuse Act. And the Defense Department's research agency paid Carnegie Mellon University to set up the first
+computer emergency response team, because it had become obvious that nobody was on the other end of the
+phone when something like this happened.<sup class="cite"><a href="#src-1" aria-label="Source 1">1</a></sup></p>
+
+<p><strong>Where it came in: the network connection itself. The component: networks.</strong> Notice what kind of
+failure this was, because it is the one students expect least. No confidentiality was lost. The harm was
+availability, and it arrived through something everyone had assumed was simply a convenience.</p>
+
+<div class="mcq"><b>Check yourself</b>Nothing was stolen in 1988 and the damage was still severe. Using
+the three properties in section 1, explain what an organization loses when a system is merely
+unavailable, and name one system where a day of unavailability would hurt you more than a leak
+would.
+<details style="margin-top:.6rem"><summary style="cursor:pointer;font-family:var(--sans);font-size:.85rem;font-weight:600">Show the answer</summary><p>Availability. The worm read nothing and changed nothing; it simply copied itself so many times that the machines it reached could do no other work, and about a tenth of the internet stopped. Confidentiality was untouched. Integrity was untouched. What was lost was the ability to use the systems at all, for days, which is why the chapter says a breach is usually an availability problem before it is anything else. A security policy that only asks "what could be stolen?" would have rated this attack as harmless.</p></details></div>
+
+<h3 id="s3-2">3.2 Mini-case 2 &middot; 2023: one flaw in a tool most victims had never bought</h3>
+
+<p>In June 2023, employees at British Airways, the BBC, and the drugstore chain Boots learned that their
+personal data had been stolen from a piece of software none of those companies had bought. MOVEit Transfer
+is a product for moving files securely between organizations: payroll files, claims data, and records,
+passed from one company to another.</p>
+
+<p>A criminal group called Cl0p found a flaw in MOVEit and used it to steal data from the organizations
+running it. One of them was Zellis, a UK payroll company. British Airways, the BBC, and Boots were Zellis
+customers. They had not bought MOVEit and in many cases had never heard of it. Their employees' payroll data
+was exposed anyway, because it had passed through a supplier's supplier.<sup class="cite"><a href="#src-2" aria-label="Source 2">2</a></sup> By August 2024, a running
+count put the total at about 2,700 organizations and roughly 96 million people.<sup class="cite"><a href="#src-2" aria-label="Source 2">2</a></sup></p>
+
+<p>For most victims there was no carelessness to point at in their own house. They had a vendor, and that
+vendor had a vendor. The exposure lived two steps away from anything they controlled or could see.</p>
+
+<p><strong>Where it came in: a vendor's vendor. The component: people.</strong> The failure was not mainly
+technical. Almost nobody kept a list of which outside organizations touched their data, or of the
+organizations those organizations relied on. That is section 2.3's third-party risk, and section 5 names the
+job that exists to manage it.</p>
+
+<div class="mcq"><b>Check yourself</b>Name three outside companies that hold data about you through an
+organization you belong to rather than through you directly. Now say how you would find out who
+<em>their</em> suppliers are, and what that tells you about how hard this job is.
+<details style="margin-top:.6rem"><summary style="cursor:pointer;font-family:var(--sans);font-size:.85rem;font-weight:600">Show the answer</summary><p>Any honest list works: a payroll processor that holds your bank details because your employer uses it; a cloud email provider your university contracted; a payments company behind a shop you buy from; a background-check firm your landlord hired. The point is that you did not choose any of them, most of them you cannot name, and each is a place your data can be taken from without anyone you deal with being attacked. That is exactly what happened to the BBC, British Airways, and thousands of others through MOVEit: a tool their payroll provider used, that they had never bought. Your system is bigger than the list of things you pay for.</p></details></div>
+
+<h3 id="s3-3">3.3 What the two have in common</h3>
+
+<p>A network connection, and a file-transfer tool nobody remembered buying. In neither case did the attack
+come through the front door the organization was guarding, and in neither case would a stronger password on
+the main system have helped.</p>
+
+<p>What the two share is a boundary problem. Both organizations had a mental picture of what their system
+was, and in both cases the real system was bigger than the picture. The internet was part of Cornell's
+system. A supplier's supplier was part of the BBC's.</p>
+
+<p>Hold that idea as you read the main case, because Change Healthcare is the same problem seen from the other
+end. It was not a victim that had failed to map its dependencies. It <em>was</em> the dependency, for a large
+share of American healthcare.</p>
+
+<h2 id="change"><span class="num">4</span>Main case &middot; Change Healthcare: the day the claims stopped</h2>
+
+<p>Picture a pharmacy counter on the afternoon of 21 February 2024. The prescription is filled and sitting in
+the bag. The pharmacist sends it to the insurer to confirm coverage, and the screen does nothing. Across
+the country the same screen is doing nothing in pharmacies, clinics, and hospitals, and almost none of the
+people staring at it have heard of the company that just went dark.</p>
+
+<p>The famous breaches of the last decade, such as Target and Equifax, were about stolen data. This one is
+about a stopped business, which is where cybercrime has actually gone. Ransomware does not quietly copy your
+data and leave. It takes your operations hostage. Five numbers set the scale:</p>
+
+<div class="statrow">
+  <div class="stat"><b>1 in 3</b><span>US patient records touched</span></div>
+  <div class="stat"><b>9 days</b><span>attackers inside, unnoticed</span></div>
+  <div class="stat"><b>$22M</b><span>ransom paid, data leaked anyway</span></div>
+  <div class="stat"><b>~$3.1B</b><span>cost to UnitedHealth, 2024</span></div>
+  <div class="stat"><b>192.7M</b><span>people affected</span></div>
+</div>
+
+<figure class="diagram" style="margin:1.9rem auto;max-width:560px">
+<img src="pharmacy-pill-counter.jpg" width="960" height="639" loading="lazy" style="width:100%;height:auto"
+ alt="A close-up in a pharmacy. A gloved hand pours small pink tablets from a white bottle into the clear tray of an automated pill-counting machine. The tablets are scattered across the top of the tray, which funnels down into a clear chamber below. The pharmacist's camouflage-patterned sleeve is visible at the edge of the frame.">
+<figcaption style="font-family:var(--sans);font-size:.95rem;color:var(--text-light);margin-top:.55rem;line-height:1.55">
+Filling a prescription is the easy part. Before the patient can take it home at the normal price, the
+pharmacy has to confirm coverage with the insurer, and in February 2024 a large share of those checks ran
+through one company. When it went offline, pharmacies like this one could still count pills but often could
+not get paid for them.
+<br><br>Photograph: Senior Airman Jessica Sanchez-Chen, U.S. Air Force, public domain, via Wikimedia Commons.
+</figcaption>
+</figure>
+
+
+
+<h3 id="s4-1">4.1 The plumbing, and who owned it</h3>
+
+<p>Change Healthcare is not a hospital or an insurer. It is the plumbing between them. When a doctor's office
+submits a claim, or a pharmacy checks your coverage, that request very often passes through a company like
+Change, which is called a clearinghouse. By its own figures, Change handled about 15 billion healthcare
+transactions a year and touched about 1 in every 3 U.S. patient records.<sup class="cite"><a href="#src-3" aria-label="Source 3">3</a></sup></p>
+
+<figure class="diagram" style="margin:1.9rem auto;max-width:640px">
+<svg viewBox="0 0 640 330" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="hubT hubD" style="width:100%;height:auto;font-family:var(--sans)">
+<title id="hubT">Change Healthcare as a hub between providers and payers</title>
+<desc id="hubD">On the left, four kinds of provider: doctors' offices, hospitals, pharmacies, and labs and clinics. On the right, three kinds of payer: insurers, Medicare and Medicaid, and pharmacy benefit managers. Pink lines from every box on both sides converge on one box in the middle labelled Change Healthcare, which carries claims, eligibility checks, prescriptions, and payments. A note says the company handled about 15 billion transactions a year and touched about 1 in 3 U.S. patient records, by its own figures, and that two thirds of hospitals surveyed said switching clearinghouses was difficult or very difficult.</desc>
+<g font-size="11.5" fill="var(--text-dark)"><rect x="10" y="52" width="150" height="34" rx="4" fill="var(--off-white)" stroke="var(--border)"/><text x="85" y="74" text-anchor="middle">Doctors&#8217; offices</text><path d="M160 70 C 205 70, 215 160, 250 160" fill="none" stroke="var(--magenta)" stroke-width="2"/><rect x="10" y="112" width="150" height="34" rx="4" fill="var(--off-white)" stroke="var(--border)"/><text x="85" y="134" text-anchor="middle">Hospitals</text><path d="M160 130 C 205 130, 215 160, 250 160" fill="none" stroke="var(--magenta)" stroke-width="2"/><rect x="10" y="172" width="150" height="34" rx="4" fill="var(--off-white)" stroke="var(--border)"/><text x="85" y="194" text-anchor="middle">Pharmacies</text><path d="M160 190 C 205 190, 215 160, 250 160" fill="none" stroke="var(--magenta)" stroke-width="2"/><rect x="10" y="232" width="150" height="34" rx="4" fill="var(--off-white)" stroke="var(--border)"/><text x="85" y="254" text-anchor="middle">Labs and clinics</text><path d="M160 250 C 205 250, 215 160, 250 160" fill="none" stroke="var(--magenta)" stroke-width="2"/><rect x="470" y="72" width="160" height="34" rx="4" fill="var(--off-white)" stroke="var(--border)"/><text x="550" y="94" text-anchor="middle">Insurers</text><path d="M390 160 C 425 160, 430 90, 470 90" fill="none" stroke="var(--magenta)" stroke-width="2"/><rect x="470" y="142" width="160" height="34" rx="4" fill="var(--off-white)" stroke="var(--border)"/><text x="550" y="164" text-anchor="middle">Medicare and Medicaid</text><path d="M390 160 C 425 160, 430 160, 470 160" fill="none" stroke="var(--magenta)" stroke-width="2"/><rect x="470" y="212" width="160" height="34" rx="4" fill="var(--off-white)" stroke="var(--border)"/><text x="550" y="234" text-anchor="middle">Pharmacy benefit managers</text><path d="M390 160 C 425 160, 430 230, 470 230" fill="none" stroke="var(--magenta)" stroke-width="2"/></g>
+<rect x="250" y="112" width="140" height="96" rx="8" fill="var(--magenta-pale)" stroke="var(--magenta)" stroke-width="1.6"/>
+<text x="320" y="146" text-anchor="middle" font-size="13" font-weight="700" fill="var(--magenta-dark)">Change</text>
+<text x="320" y="163" text-anchor="middle" font-size="13" font-weight="700" fill="var(--magenta-dark)">Healthcare</text>
+<text x="320" y="184" text-anchor="middle" font-size="10" fill="var(--text-dark)">claims, eligibility,</text>
+<text x="320" y="198" text-anchor="middle" font-size="10" fill="var(--text-dark)">prescriptions, payments</text>
+<text x="85" y="24" text-anchor="middle" font-size="11" font-weight="700" fill="var(--text-muted)">PROVIDERS</text>
+<text x="550" y="24" text-anchor="middle" font-size="11" font-weight="700" fill="var(--text-muted)">PAYERS</text>
+<text x="320" y="296" text-anchor="middle" font-size="10.5" fill="var(--text-dark)">About 15 billion transactions a year; about 1 in 3 U.S. patient records (Change&#8217;s own figures)</text>
+<text x="320" y="314" text-anchor="middle" font-size="10.5" fill="var(--warn)" font-weight="600">67% of hospitals surveyed said switching clearinghouses was difficult or very difficult</text>
+</svg>
+<figcaption style="font-family:var(--sans);font-size:.95rem;color:var(--text-light);margin-top:.55rem;line-height:1.55">
+Every line on the left needs to reach some box on the right, and a large share of them went through the
+middle. That is efficient on an ordinary day, which is why it happened. On the day the middle box went dark,
+every line through it stopped at once, and the people at both ends had few other routes ready.
+</figcaption>
+</figure>
+
+<p>In January 2021, UnitedHealth Group, the largest health insurer in the country, agreed to buy Change for
+about $13 billion and fold it into its Optum business. Hospital groups objected, and in February 2022 the U.S.
+Justice Department sued to block the deal. One of its arguments was that it would put too much healthcare
+claims data in the hands of one company. A federal judge disagreed, and the purchase closed in October
+2022.<sup class="cite"><a href="#src-4" aria-label="Source 4">4</a></sup> That argument was about competition, not security. But it was a warning about concentration
+risk, made sixteen months before anyone tested it.</p>
+
+<h3 id="s4-2">4.2 One door without a second step</h3>
+
+<p>On 12 February 2024, criminals logged in to a Change Healthcare Citrix portal, a service that lets staff
+reach their work desktops from somewhere else. They used stolen credentials: a real username and a real
+password. The portal asked for nothing more. In the words of UnitedHealth's chief executive in sworn
+testimony to Congress, the portal did not have multi-factor authentication.<sup class="cite"><a href="#src-5" aria-label="Source 5">5</a></sup></p>
+
+<p>That is not a sophisticated attack. There is no clever exploit in this story. Somebody had a working
+password, and a door that only asked for a password. Everything else in this chapter, the national outage,
+the 192.7 million people, the billions of dollars, follows from that one missing setting. When senators
+asked why, the chief executive said the company was still working out why that server did not have MFA
+turned on.<sup class="cite"><a href="#src-5" aria-label="Source 5">5</a></sup></p>
+
+<p>Notice the timing. UnitedHealth had owned Change for about sixteen months. Buying a company means buying
+its servers, its settings, and its unfinished work. Somebody has to own the job of raising an acquired
+company's controls to the buyer's standard, and until that job is done, the buyer holds the risk. Carry
+that into any job where your employer grows by buying other companies. The integration plan will have a
+section on branding and a section on payroll. Ask what its section on security controls says.</p>
+
+<h3 id="s4-3">4.3 Nine days</h3>
+
+<p>Once inside, the attackers moved through the network and copied out data. Nine days later, on the morning
+of 21 February, they set off the ransomware and locked Change's systems so the company could not use
+them.<sup class="cite"><a href="#src-5" aria-label="Source 5">5</a></sup> The attackers later claimed to have taken several terabytes of data.<sup class="cite"><a href="#src-6" aria-label="Source 6">6</a></sup></p>
+
+<p>Those nine days are section 2.2's &ldquo;move around&rdquo; stage, the part of the chain where defenders still
+have every advantage. An intruder who has just arrived cannot do much yet and has to move around to become
+dangerous, which is noisy and unusual. For more than a week, that activity did not set off an alarm anyone
+acted on. Detection is not a product you own. It is a question somebody has to be responsible for asking
+every day.</p>
+
+<h3 id="s4-4">4.4 The day the claims stopped</h3>
+
+<p>When the ransomware went off, UnitedHealth cut Change's data centers off from everything else, to stop the
+attack spreading into the rest of the company. It worked, and it is also why the outage was so total.<sup class="cite"><a href="#src-5" aria-label="Source 5">5</a></sup>
+Containment and availability were in direct conflict, and the company chose containment. It was the right
+call, and it is the reason the pharmacy screen at the start of this case did nothing.</p>
+
+<p>The effect was immediate and national. Pharmacies struggled to confirm coverage. Doctors' offices and
+hospitals could not submit claims, which meant they could not get paid. In a March survey of nearly 1,000
+hospitals, 94 percent reported a financial impact, and 67 percent said switching to a different clearinghouse
+was difficult or very difficult.<sup class="cite"><a href="#src-3" aria-label="Source 3">3</a></sup> In an American Medical Association survey that spring, 80 percent of
+physician practices said they had lost revenue from unpaid claims.<sup class="cite"><a href="#src-7" aria-label="Source 7">7</a></sup> Many small practices run on thin
+cash reserves. For them, this meant payroll for real staff, with the money that normally arrived from insurers
+simply not arriving.</p>
+
+<p>Now notice which harm came first and hit hardest. The data theft, when its size became clear, set a record.
+But before anyone knew how many records were taken, the attack had already frozen the cash flow of a large
+slice of American medicine. <strong>The business disruption was the disaster. The data breach was the
+aftermath.</strong> That ordering is the theme of this chapter, and it is section 2.3's concentration risk,
+made visible: the industry had quietly routed a huge share of its transactions through one point, and the
+point failed.</p>
+
+<h3 id="s4-5">4.5 The ransom, and what money buys from a criminal</h3>
+
+<p>UnitedHealth paid. About $22 million in bitcoin went to the ALPHV group, also called BlackCat, in exchange
+for a promise that the stolen data would be deleted. The chief executive later told Congress that the
+decision to pay was his, and one of the hardest he had ever made.<sup class="cite"><a href="#src-5" aria-label="Source 5">5</a></sup></p>
+
+<p>Follow what the money bought. ALPHV's core team took the payment and shut down its own operation, without
+paying the affiliate who had actually carried out the attack. That affiliate still had a copy of the data,
+took it to a rival group called RansomHub, and in April a second demand arrived. RansomHub threatened to
+sell the data and posted some of it online.<sup class="cite"><a href="#src-6" aria-label="Source 6">6</a></sup> The company paid $22 million for the deletion of data
+that was never deleted.</p>
+
+<p>Students usually want a rule here, and the rule is not &ldquo;never pay.&rdquo; Organizations facing the end of
+their ability to operate sometimes pay. The rule is narrower and more useful. A ransom buys a promise from
+someone whose business is breaking promises, and nothing makes it enforceable afterward. So the payment
+decision is never the moment to start thinking about this. It is the moment you find out what you decided
+months earlier, when somebody chose whether to fund backups, segmentation, monitoring, and a rehearsed
+plan for the day the screens go dark.</p>
+
+<h3 id="s4-6">4.6 Bringing it back</h3>
+
+<p>Recovery was not a weekend. A rebuilding team replaced thousands of laptops, changed every password, and
+rebuilt Change's data center network. UnitedHealth even pushed some of Change's work to competing
+clearinghouses so claims could start moving again. Pharmacies came back first: by 7 March, 99 percent of them
+could process claims again. Medical claims and payments took longer.<sup class="cite"><a href="#src-5" aria-label="Source 5">5</a></sup></p>
+
+<p>Meanwhile UnitedHealth lent providers who could not bill more than $9 billion, interest free, by the end
+of 2024.<sup class="cite"><a href="#src-8" aria-label="Source 8">8</a></sup> That is the clearest possible statement of what the damage really was. The company was not
+paying people for leaked records. It was keeping clinics solvent while the plumbing was rebuilt, because
+otherwise practices would have closed before the systems came back.</p>
+
+<p>Notice what the recovery needed that no security product supplies. Somebody had to decide who got paid
+first. Somebody had to keep hundreds of thousands of providers informed. Staff ran manual processes for
+weeks, and executives had to explain what was happening while the investigation was still running. Business continuity is not a
+document. It is whether the organization can still function on the day the technology cannot.</p>
+
+<h3 id="s4-7">4.7 Who answered for it, and how the number grew</h3>
+
+<p>On 1 May 2024, UnitedHealth's chief executive testified to both the Senate and the House, confirmed the
+missing MFA and the ransom, and apologized.<sup class="cite"><a href="#src-5" aria-label="Source 5">5</a></sup> Federal health regulators had already opened an
+investigation in March.<sup class="cite"><a href="#src-9" aria-label="Source 9">9</a></sup> UnitedHealth later put its 2024 costs at about $3.1 billion: $2.2 billion in
+direct response costs and about $867 million in lost business.<sup class="cite"><a href="#src-8" aria-label="Source 8">8</a></sup></p>
+
+<p>Then watch the count of affected people move, because it teaches something about how these numbers work.
+The first filing to regulators used a placeholder of 500 people. By October 2024 the company had notified 100
+million. In January 2025 the estimate was about 190 million. On 31 July 2025 it settled at 192.7 million,
+about two thirds of the U.S. population, and the largest healthcare data breach in American history.<sup class="cite"><a href="#src-9" aria-label="Source 9">9</a></sup></p>
+
+<p>That kind of growth is normal and worth expecting. Early breach numbers are not lies. They are the honest
+output of an investigation that has barely started, and they almost always go up. A manager who treats the
+first number as final will make promises in week two that look dishonest in month twelve. Say what you know,
+say when you will know more, and say plainly that the figure will change.</p>
+
+<h3 id="s4-8">4.8 The five components at Change Healthcare</h3>
+
+<p>Here is the whole case as five components, the way this course maps every case. Look at which row the
+attack came in through and which row the damage landed in. They were not the same row.</p>
+
+<table class="sumtable stack-sm">
+<tr><th>Component</th><th>In the breach</th><th>The lesson</th></tr>
+<tr><td data-label="Component"><strong>Hardware</strong></td><td data-label="In the breach">Data centers cut off to contain the attack, freezing a large share of US claims</td><td data-label="The lesson">Availability is physical; when it is gone, the business stops</td></tr>
+<tr><td data-label="Component"><strong>Software</strong></td><td data-label="In the breach">A remote-access portal without MFA; ransomware that locked operations</td><td data-label="The lesson">One unenforced setting was the whole opening</td></tr>
+<tr><td data-label="Component"><strong>Data</strong></td><td data-label="In the breach">Several terabytes copied out; 192.7 million people's information</td><td data-label="The lesson">Concentrated data is a concentrated prize</td></tr>
+<tr><td data-label="Component"><strong>Networks</strong></td><td data-label="In the breach">Nine days of movement that nothing stopped or flagged</td><td data-label="The lesson">Segmentation and monitoring decide whether a foothold stays a foothold</td></tr>
+<tr><td data-label="Component"><strong>People</strong></td><td data-label="In the breach">A stolen credential; a portal nobody had required MFA on; a ransom decision</td><td data-label="The lesson">The decisive failures were management decisions, not code</td></tr>
+</table>
+
+<h3 id="s4-9">4.9 What's next: what has changed since, and what has not</h3>
+
+<p>The specific fix is not in dispute. Everyone who looked at this agreed that MFA on remote access would have
+stopped it, and UnitedHealth told senators it had since turned MFA on for all of its internet-facing
+systems.<sup class="cite"><a href="#src-5" aria-label="Source 5">5</a></sup> The bigger questions are still open:</p>
+
+<ul>
+<li><strong>The rule.</strong> In January 2025, federal regulators proposed the first major update to the HIPAA
+Security Rule in more than a decade. It would require controls like MFA instead of leaving them to each
+organization's judgment. More than a hundred hospital and provider groups asked for it to be withdrawn or
+scaled back, mostly over cost. As of late 2026 it was still only a proposal, with final action pushed back to
+July 2027 at the earliest.<sup class="cite"><a href="#src-10" aria-label="Source 10">10</a></sup></li>
+<li><strong>The lawsuits.</strong> Suits from patients and providers were combined into one federal case in
+Minnesota. As of autumn 2026 it was still in pretrial stages, with no settlement announced.<sup class="cite"><a href="#src-10" aria-label="Source 10">10</a></sup></li>
+<li><strong>The enforcement.</strong> Regulators kept enforcing the existing rules. In April 2026, for example,
+they announced settlements with four smaller organizations over separate ransomware breaches.<sup class="cite"><a href="#src-11" aria-label="Source 11">11</a></sup></li>
+</ul>
+
+<p>Hold the rule fight next to what the same providers lived through in 2024. It is not hypocrisy, and you
+should not read it as one. Many of the providers objecting are small and mid-sized ones that this attack
+nearly bankrupted, and a compliance program they cannot afford is a real threat to them too. This is the
+honest version of the security trade-off, with real budgets and real patients on both sides, and you will
+meet it in whatever industry you end up in.</p>
+
+<p>What has not changed at all is the shape that made one company's bad morning into a national event.
+Nobody has unwound the concentration, because there is no mechanism that would, and each decision that
+produced it looked sensible on its own. Concentration risk is not a choice anyone makes. It is what a
+market arrives at when every participant decides separately, and noticing it before it fails is work for
+people who understand both the business and the system.</p>
+
+<h3 id="s4-10">4.10 What business people actually do in security</h3>
+
+<p>Students often assume cybersecurity is a coding job they are not qualified for. Some of it is. But the U.S. Bureau of
+Labor Statistics projects jobs for information security analysts will grow about 21 percent from 2025 to
+2035, against about 3 percent for all jobs, and many security roles are business roles.<sup class="cite"><a href="#src-12" aria-label="Source 12">12</a></sup> Most of what decides whether an organization gets breached is decisions, not code.
+A few of the jobs a business graduate actually does:</p>
+
+<ul>
+<li><strong>Governance, risk, and compliance (GRC).</strong> Deciding which risks the organization will accept,
+reduce, or insure against, and proving to regulators and auditors that required controls exist. This is
+spreadsheets, policy, and judgment, not hacking.</li>
+<li><strong>Third-party and vendor risk management.</strong> Change Healthcare was a vendor to much of the
+healthcare system, and MOVEit reached victims through a vendor's vendor. Someone has to check whether the
+companies you depend on are secure, and that someone reads contracts and audit reports.</li>
+<li><strong>Security awareness and training.</strong> Because stolen passwords and phishing start so many
+breaches, the people who design how a workforce is trained and tested are doing frontline security work with
+no code at all.</li>
+<li><strong>Incident response and business continuity.</strong> When an incident hits, someone has to run the
+response as a business operation: who is told, who decides, when regulators and customers are notified, and
+how the company keeps working.</li>
+<li><strong>The CISO.</strong> The chief information security officer sits on or near the executive team and
+answers to the board. The job is mostly about explaining risk in business terms, setting priorities against
+a budget, and building a culture.</li>
+</ul>
+
+<p>The point for this course: the most important security decisions in this case were management decisions
+that went unmade. Requiring MFA everywhere, fencing the network into zones, and bringing an acquired company up
+to standard needed no code. They needed someone who understood the business well enough to insist, which is
+exactly what an MIS degree prepares you for.</p>
+
+<h3 id="s4-11">4.11 What a business technology manager takes from this case</h3>
+
+<p>Strip the case down to what you can reuse in any company. Four decisions came up in it, and you may be in
+the room for any of them.</p>
+
+<p><strong>Ask what stopped before you ask what was stolen.</strong> Change Healthcare's data was taken, but the
+damage that mattered first was pharmacies and clinics that could not get paid for weeks. When you plan for a
+breach, plan for the day the system is simply gone, because that is the day that costs the most.</p>
+
+<p><strong>Write down what you depend on, including the things you did not buy.</strong> The Morris worm came in
+through the network. MOVEit came in through a supplier's supplier. Change Healthcare was the dependency for a
+large share of American healthcare. A list of the systems your business cannot run without is the cheapest
+security document there is, and most companies do not have one.</p>
+
+<p><strong>Put the boring control in place before the clever one.</strong> This breach began with one stolen
+password and one portal without MFA. Most of what stops a breach is a short list of unglamorous controls that
+somebody has to insist on, and insisting is a manager's job.</p>
+
+<p><strong>Decide in advance who can turn a system off.</strong> Change was cut off to stop the spread, which was
+the right call and cost billions. The person who makes that call has to exist before the morning it is needed,
+with the authority to make it and a plan for what happens next.</p>
+
+<h2 id="other"><span class="num">5</span>The downside: who absorbs a breach</h2>
+
+<p>The roughly $3.1 billion UnitedHealth booked is the part of the cost a very large company could absorb.
+Follow the rest of it outward and it falls on people with far less room to carry it:</p>
+
+<ul>
+<li><strong>Small medical practices,</strong> some of which used personal funds or took emergency loans to keep
+going, because a company they had never chosen to depend on went dark.<sup class="cite"><a href="#src-7" aria-label="Source 7">7</a></sup></li>
+<li><strong>Patients,</strong> who waited for approvals and medications while checks sat in a frozen queue.</li>
+<li><strong>192.7 million people</strong> whose personal and health information is now somewhere they cannot
+get it back from. Health data does not expire the way a credit card number does. You cannot reissue a
+diagnosis.</li>
+</ul>
+
+<p>Keep this list for Chapter 10. When a company decides how much to spend on security,
+much of the cost of spending too little is pushed onto others: patients, small providers, the public.
+Economists call that an <strong>externality</strong>, and it is the main reason security cannot be left entirely
+to each company's private cost-benefit math. The company weighs its own $3.1 billion. It does not weigh the
+closed clinic or the stolen medical history, because those never appear on its books. Part of the job of
+governance, and of regulation, is to speak for the people who are not in the room when the security budget
+is set.</p>
+
+<div class="takeaways"><span class="obj-tag">Key takeaways</span>
+<ul>
+<li>A breach is an availability problem before it is a confidentiality problem. The first question is not what was stolen but what stopped.</li>
+<li>Attacks are sequences, and a sequence can be broken at any point. Nearly every breach is a failure to apply a known, ordinary control.</li>
+<li>One portal without multi-factor authentication was enough. Nine days inside, then a large share of American medicine's cash flow frozen.</li>
+<li>Your system includes your suppliers and their suppliers. If you cannot name what you depend on, you cannot plan for the day it is gone.</li>
+<li>The company weighs its own cost. The patients, the small practices, and the 192.7 million people are not in the room, which is why security cannot be left to private cost-benefit math alone.</li>
+</ul>
+</div>
+
+<h2 id="vocab"><span class="num">6</span>Vocabulary</h2>
+
+<dl class="vocab">
+  <div><dt>CIA triad</dt><dd>The three properties security protects: confidentiality, integrity, availability.</dd></div>
+  <div><dt>Confidentiality / integrity / availability</dt><dd>Only the right people can read it; nobody can change it unnoticed; the people who need it can reach it.</dd></div>
+  <div><dt>Ransomware</dt><dd>Malicious software that locks an organization's data and demands payment for the key.</dd></div>
+  <div><dt>Double extortion</dt><dd>Copying the data out before locking it, so the victim also pays to keep it from being published.</dd></div>
+  <div><dt>Ransomware-as-a-service</dt><dd>A core group rents its ransomware to affiliates who carry out attacks and split the money.</dd></div>
+  <div><dt>Multi-factor authentication</dt><dd>Requiring more than a password, so a stolen one is not enough.</dd></div>
+  <div><dt>Kill chain</dt><dd>The stages an attack must complete in order; defenders need to break only one.</dd></div>
+  <div><dt>Lateral movement</dt><dd>An attacker spreading from the first machine they reached to the ones they want.</dd></div>
+  <div><dt>Least privilege</dt><dd>Every account gets only the access its job needs.</dd></div>
+  <div><dt>Network segmentation</dt><dd>Dividing systems into fenced-off zones, so getting into one is not getting into all.</dd></div>
+  <div><dt>Third-party (vendor) risk</dt><dd>The security risk that comes from the outside companies you rely on, and the ones they rely on.</dd></div>
+  <div><dt>Concentration risk</dt><dd>Danger from too much depending on a single vendor, system, or point.</dd></div>
+  <div><dt>Business continuity planning</dt><dd>Preparing, before a crisis, to keep operating when a critical dependency fails.</dd></div>
+  <div><dt>Clearinghouse</dt><dd>A company that passes claims, eligibility checks, and payments between healthcare providers and payers.</dd></div>
+  <div><dt>Externality</dt><dd>A cost of a decision that is paid by people outside the company that made it.</dd></div>
+  <div><dt>GRC</dt><dd>Governance, risk, and compliance: the business side of managing security.</dd></div>
+  <div><dt>CISO</dt><dd>The chief information security officer, who owns security and answers to the board.</dd></div>
+</dl>
+
+<div class="ailight g">
+  <div class="lamp"><div class="bulb b1"></div><div class="bulb b2"></div><div class="bulb b3"></div></div>
+  <div class="lighttext"><strong>Green light for this chapter's questions.</strong> Use AI to quiz
+  yourself on the triad, ransomware, and the kill chain, or as a sparring partner on the discussion
+  questions, your position first, per the Lab 1 rules. Never use AI to generate malware or working
+  attack code: that is a hard red light in this course and a crime outside it.</div>
+</div>
+
+<h2 id="discussion"><span class="num">7</span>Discussion questions</h2>
+<p>None of these get handed in. In class you run the discussion and I steer it, which means the
+class is only as good as what you walk in with. Read the chapter, pick the question you have the
+strongest opinion about, and be ready to say it first.</p>
+
+<ol class="dq">
+  <li>Walk the kill chain for this attack and name, at each stage, one ordinary control that would have
+  broken it. Then say which of those controls you would fund first with a limited budget, and why.
+  <span class="tag">Apply</span></li>
+
+  <li>The chapter argues the business disruption was the disaster and the data breach was the aftermath.
+  Test that claim against the evidence, then say whether it would still hold for an organization that is
+  not healthcare. Name one where it would not. <span class="tag">Analyze</span></li>
+
+  <li>Nobody decided that a third of American medical claims should pass through one company; it
+  accumulated. Name a single point of dependence at an organization you know, say what would happen the
+  day it disappeared, and explain why nobody has written that down.
+  <span class="tag">Systems</span></li>
+
+  <li>Design the third-party risk process you would want as a small medical practice with no IT staff.
+  What would you ask a vendor, what evidence would you accept, and what would you do about the vendors
+  your vendor uses? Be realistic about what a practice can actually do.
+  <span class="tag">Apply</span></li>
+
+  <li>UnitedHealth paid roughly $22 million and protected nothing, and the money went to people who then
+  cheated their own partner. Set out the case for paying and the case against, decide, then say what your
+  answer would be if the choice were between paying and a hospital closing.
+  <span class="tag tag-hard">Ethics</span></li>
+</ol>
+
+<h2 id="lab"><span class="num">8</span>From lecture to lab</h2>
+
+<div class="callout callout-bridge"><strong>Week 8 &middot; Lab 8</strong>
+<p>This chapter argues that most breaches are failures to apply ordinary controls, and that deciding
+which controls exist is a management job. <a href="lab8-security.html"><strong>Lab 8: Security and Data
+Governance: The Audit</strong></a> puts you in that job at Cascadia.</p>
+<p>Seven messages arrive at the co-op in one morning, and some of them are attacks. First you will sort what each one is after, using the CIA triad from section 1. Then you will catch the attacks by checking each claim against a record the sender does not control. Last, you will choose the one control you would put in place first, from the same short list of ordinary controls in section 2.2. Every judgment in the lab is one from this chapter, at co-op scale.</p>
+  <a class="lablink" href="lab8-security.html">Go to Lab 8 &#8594;</a>
+</div>
+
+<details class="srcbox">
+<summary><h2 id="sources"><span class="num">9</span>Sources and further reading</h2></summary>
+<ul class="sources">
+<li id="src-1"><span class="srcnum">1</span> Lawrence Livermore National Laboratory, <a href="https://st.llnl.gov/news/look-back/1988-morris-worm-internets-first-cyberattack" target="_blank" rel="noopener">&ldquo;1988: Morris worm, the internet&rsquo;s first cyberattack&rdquo;</a>, and Cornell University, <a href="https://alumni.cornell.edu/cornellians/morris-worm/" target="_blank" rel="noopener">&ldquo;The Morris Worm&rdquo;</a>, for the 6,000 of roughly 60,000 computers, the conviction, and the founding of CERT at Carnegie Mellon. Mini-case 1.</li>
+<li id="src-2"><span class="srcnum">2</span> <a href="https://www.govinfosecurity.com/microsoft-attributes-moveit-transfer-hack-to-clop-affiliate-a-22234" target="_blank" rel="noopener">GovInfoSecurity, 5 June 2023</a>, for Zellis and its affected clients British Airways, the BBC, and Boots; and Emsisoft, <a href="https://www.emsisoft.com/en/blog/44123/unpacking-the-moveit-breach-statistics-and-analysis/" target="_blank" rel="noopener">running MOVEit totals</a>, for about 2,700 organizations and roughly 96 million people by August 2024. Mini-case 2.</li>
+<li id="src-3"><span class="srcnum">3</span> American Hospital Association, <a href="https://www.aha.org/lettercomment/2024-02-26-aha-letter-hhs-implications-change-healthcare-cyberattack" target="_blank" rel="noopener">letter to HHS, 26 February 2024</a>, quoting Change Healthcare&rsquo;s own figures of 15 billion transactions a year and 1 in 3 patient records; and <a href="https://www.aha.org/2024-03-15-aha-survey-change-healthcare-cyberattack-significantly-disrupts-patient-care-hospitals-finances" target="_blank" rel="noopener">AHA hospital survey, March 2024</a>, nearly 1,000 hospitals, for the 94 percent and 67 percent figures. Sections 4.1 and 4.4.</li>
+<li id="src-4"><span class="srcnum">4</span> <a href="https://www.beckershospitalreview.com/legal-regulatory-issues/unitedhealth-ceo-its-important-for-the-country-that-we-own-change-healthcare/" target="_blank" rel="noopener">Becker&rsquo;s Hospital Review, April 2024</a>, for the January 2021 agreement, the Justice Department&rsquo;s February 2022 suit and its data-concentration argument, and the ruling; and <a href="https://www.stblaw.com/about-us/news/view/2022/10/03/change-healthcare-unitedhealth-combination-closes-after-antitrust-win-against-doj" target="_blank" rel="noopener">Simpson Thacher, 3 October 2022</a>, for the closing date and deal size. Section 4.1.</li>
+<li id="src-5"><span class="srcnum">5</span> Andrew Witty, then UnitedHealth Group CEO, <a href="https://www.finance.senate.gov/imo/media/doc/0501_witty_testimony.pdf" target="_blank" rel="noopener">written testimony to the Senate Finance Committee</a> and <a href="https://docs.house.gov/meetings/IF/IF02/20240501/117242/HHRG-118-IF02-Wstate-WittyS-20240501-U5.pdf" target="_blank" rel="noopener">the House Energy and Commerce Committee</a>, 1 May 2024, for the 12 February entry through a Citrix portal without MFA, lateral movement and data theft, ransomware nine days later, cutting off the data centers, the ransom decision, the rebuild, and pharmacy recovery by 7 March; and <a href="https://techcrunch.com/2024/05/01/unitedhealth-ceo-tells-senate-all-systems-now-have-multi-factor-authentication-after-hack" target="_blank" rel="noopener">TechCrunch, 1 May 2024</a>, for his answers on why MFA was missing and its later rollout. Sections 4.2 to 4.7 and 4.9.</li>
+<li id="src-6"><span class="srcnum">6</span> <a href="https://www.theregister.com/2024/04/30/unitedhealth_ceo_ransom/" target="_blank" rel="noopener">The Register, 30 April 2024</a> (updated 1 May), for the confirmed $22 million payment; <a href="https://www.bankinfosecurity.com/change-healthcare-attack-cost-estimate-reaches-nearly-29b-a-26541" target="_blank" rel="noopener">BankInfoSecurity, October 2024</a>, for the ALPHV exit scam and the RansomHub demand; and <a href="https://www.govinfosecurity.com/change-healthcare-attack-devastating-to-doc-practices-a-24842" target="_blank" rel="noopener">GovInfoSecurity, April 2024</a>, for RansomHub&rsquo;s threat to sell 4 terabytes. The attackers&rsquo; claims about data volume varied (ALPHV claimed about 6 terabytes), so the chapter says &ldquo;several terabytes.&rdquo; Sections 4.3 and 4.5.</li>
+<li id="src-7"><span class="srcnum">7</span> American Medical Association survey, March and April 2024, about 1,400 respondents, as reported by <a href="https://www.bankinfosecurity.com/change-healthcare-attack-devastating-to-doc-practices-a-24842" target="_blank" rel="noopener">BankInfoSecurity</a>, for the 80 percent figure and practices using personal funds. Sections 4.4 and 5.</li>
+<li id="src-8"><span class="srcnum">8</span> UnitedHealth Group, <a href="https://www.sec.gov/Archives/edgar/data/731766/000073176625000063/unh-20241231.htm" target="_blank" rel="noopener">Form 10-K for 2024</a>, for $2.2 billion in direct response costs, $867 million in business disruption, and more than $9 billion in interest-free loans to providers. Sections 4.6 and 4.7.</li>
+<li id="src-9"><span class="srcnum">9</span> U.S. Department of Health and Human Services, Office for Civil Rights, <a href="https://www.hhs.gov/hipaa/for-professionals/special-topics/change-healthcare-cybersecurity-incident-frequently-asked-questions/index.html" target="_blank" rel="noopener">Change Healthcare Cybersecurity Incident FAQ</a>, for the investigation and the notification counts through 192.7 million on 31 July 2025. Section 4.7.</li>
+<li id="src-10"><span class="srcnum">10</span> HIPAA Journal, <a href="https://www.hipaajournal.com/h1-2026-healthcare-data-breach-report/" target="_blank" rel="noopener">H1 2026 Healthcare Data Breach Report</a> and <a href="https://www.hipaajournal.com/change-healthcare-responding-to-cyberattack/" target="_blank" rel="noopener">Change Healthcare coverage</a>, for the Security Rule proposal, the opposition, the delay to July 2027, and the litigation. Litigation status as of autumn 2026 is from secondary trackers of the federal docket (MDL No. 3108, District of Minnesota); recheck before teaching. Section 4.9.</li>
+<li id="src-11"><span class="srcnum">11</span> HHS, <a href="https://www.hhs.gov/press-room/ocr-settles-four-ransomware-investigations.html" target="_blank" rel="noopener">&ldquo;OCR Settles Four HIPAA Security Rule Ransomware Investigations,&rdquo; 23 April 2026</a>. Section 4.9.</li>
+<li id="src-12"><span class="srcnum">12</span> U.S. Bureau of Labor Statistics, <a href="https://www.bls.gov/ooh/computer-and-information-technology/information-security-analysts.htm" target="_blank" rel="noopener">Occupational Outlook Handbook: Information Security Analysts</a>, 2025 to 2035 projections (21 percent growth; 3 percent for all occupations). Section 4.10.</li>
+<li id="src-13"><span class="srcnum">13</span> Epoch AI, <a href="https://epoch.ai/data/cve" target="_blank" rel="noopener">Cyber Vulnerabilities explorer</a>, and its data insights for <a href="https://epoch.ai/data-insights/cve-severity-spike" target="_blank" rel="noopener">June</a> and <a href="https://epoch.ai/data-insights/cve-severity-spike-july-2026" target="_blank" rel="noopener">July 2026</a>, for the monthly counts of high and critical CVEs from 21 notable organizations, the April 2026 Claude Mythos Preview announcement, the OpenAI models and programs that followed, and Epoch&rsquo;s reading of the jump. Counts are by publication date, not discovery date, and include only flaws made public. CC BY. <strong>Recheck annually:</strong> these figures were moving month to month in 2026. Section 2.4.</li>
+<li>Images. Security key, photograph by Tony Webster, 2019, <a href="https://commons.wikimedia.org/wiki/File:Yubikey_USB_2FA_U2F_Security_Token_(46900270791).jpg" target="_blank" rel="noopener">Wikimedia Commons</a>, CC BY 2.0, cropped. Morris worm disk at the Museum of Science, Boston, photograph by Go Card USA, 2006, <a href="https://commons.wikimedia.org/wiki/File:Morris_Worm.jpg" target="_blank" rel="noopener">Wikimedia Commons</a>, CC BY-SA 2.0. Pharmacy pill counter, U.S. Air Force photograph by Senior Airman Jessica Sanchez-Chen, 2022, <a href="https://commons.wikimedia.org/wiki/File:52nd_MDG_Pharmacy_(7580222).jpg" target="_blank" rel="noopener">Wikimedia Commons</a>, public domain. Both diagrams are original to this book.</li>
+<li><strong>Verification note, 29 October 2026 (rebuild).</strong> The chapter was restructured to match Chapter 7, the case was reordered to run in chronological order, and every claim was checked against the entries above. Corrections: the data volume is now given as the attackers&rsquo; claim of &ldquo;several terabytes,&rdquo; because the previous version said six terabytes in some places and four in another, and neither figure comes from the company. The claim that the CEO blamed &ldquo;Change&rsquo;s older systems not yet raised to the parent company&rsquo;s standard&rdquo; is not in his testimony and was removed; he said the company was still working out why MFA was missing. The MOVEit figure of &ldquo;around 1,700 organizations&rdquo; had no source and was replaced with Emsisoft&rsquo;s totals. A reference to a nonexistent &ldquo;mini-case 3&rdquo; was removed, as was the unsourced Target HVAC aside and the unsourced claim that more CISOs now come from management backgrounds. The kill-chain diagram&rsquo;s labels were made general, so the case is not told in section 2 before section 4. New: section 4.1 on the 2022 acquisition and the Justice Department&rsquo;s data-concentration argument; the hub diagram; section 2.3 on third-party and concentration risk; and the 2026 status of the Security Rule, the litigation, and enforcement.</li>
+<li><strong>Update, 10 November 2026.</strong> Added a short section 2.4 on cybersecurity in the age of AI, with the Epoch AI chart. Chart values to be confirmed against Epoch&rsquo;s downloadable data.</li>
+</ul>
+</details>
+
+<nav class="pn" aria-label="Chapters"><a class="pn-prev" href="chapter7-nike-sap.html"><span class="pn-k">&larr; Chapter 7</span><span class="pn-t">Enterprise Systems: Nike/SAP</span></a><a class="pn-next" href="chapter9-cloud.html"><span class="pn-k">Chapter 9 &rarr;</span><span class="pn-t">Hardware &amp; the Cloud: NASA JPL</span></a></nav>
+</main>
+<a href="#toc" class="tocbtn" id="tocbtn" hidden>Contents &uarr;</a>
+<script>(function(){var t=document.getElementById('toc'),b=document.getElementById('tocbtn');if(!t||!b)return;function u(){b.hidden=t.getBoundingClientRect().bottom>0;}window.addEventListener('scroll',u,{passive:true});u();})();</script>
+
+<script>
+(function(){
+  function openFor(h){
+    if(!h||h.indexOf('#src-')!==0)return;
+    var box=document.querySelector('details.srcbox'); if(box) box.open=true;
+    var t=document.getElementById(h.slice(1)); if(t) t.scrollIntoView();
+  }
+  document.addEventListener('click',function(e){
+    var a=e.target.closest&&e.target.closest('.cite a'); if(!a)return;
+    e.preventDefault(); var h=a.getAttribute('href'); history.replaceState(null,'',h); openFor(h);
+  });
+  openFor(location.hash);
+})();
+</script>
+
+<!--NAVJS-->
+<script>
+(function(){
+  var btns=[].slice.call(document.querySelectorAll('.dd-btn'));
+  function closeAll(except){
+    btns.forEach(function(b){
+      var m=document.getElementById(b.getAttribute('data-dd'));
+      if(m&&m!==except){m.classList.remove('open');b.setAttribute('aria-expanded','false');}
+    });
+  }
+  btns.forEach(function(b){
+    b.addEventListener('click',function(e){
+      e.stopPropagation();
+      var m=document.getElementById(b.getAttribute('data-dd'));
+      var open=m.classList.contains('open');
+      closeAll();
+      if(!open){m.classList.add('open');b.setAttribute('aria-expanded','true');}
+    });
+  });
+  document.addEventListener('click',function(){closeAll();});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape')closeAll();});
+  document.querySelectorAll('.dd-menu').forEach(function(m){
+    m.addEventListener('click',function(e){e.stopPropagation();});
+  });
+})();
+</script>
+
+<script>
+/* a collapsed <details> does not print; open them all first */
+(function(){
+  function openAll(){ document.querySelectorAll('details').forEach(function(d){ d.open = true; }); }
+  window.addEventListener('beforeprint', openAll);
+  if (window.matchMedia) {
+    var mq = window.matchMedia('print');
+    if (mq.addEventListener) mq.addEventListener('change', function(e){ if (e.matches) openAll(); });
+  }
+})();
+</script>
+</body>
+</html>
