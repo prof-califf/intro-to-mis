@@ -11,8 +11,13 @@ import re
 import glob
 from bs4 import BeautifulSoup, NavigableString
 
+def _live(f):
+    # skip redirect stubs left at retired chapter addresses
+    return 'mis320-redirect' not in open(f, encoding='utf-8').read(2000)
+
+
 PAGES = (
-    sorted(glob.glob('chapter*.html'), key=lambda f: int(re.search(r'\d+', f).group()))
+    sorted([f for f in glob.glob('chapter*.html') if _live(f)], key=lambda f: int(re.search(r'\d+', f).group()))
     + [f for f in sorted(glob.glob('lab*.html'), key=lambda f: int(re.search(r'\d+', f).group()))
        if '-hidden' not in f]
     + ['genai-bootcamp.html', 'excel-bootcamp.html', 'sql-bootcamp.html', 'python-bootcamp.html', 'tableau-bootcamp.html', 'glossary.html', 'syllabus.html', 'schedule.html', 'preface.html', 'resume.html']

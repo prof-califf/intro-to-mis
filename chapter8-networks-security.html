@@ -1,0 +1,1995 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chapter 8 · Networks &amp; Security: The AI Patch Flood | MIS 320</title>
+<meta name="description" content="MIS 320 Chapter 8: how networks work, the CIA triad, encryption and post-quantum cryptography, security governance, and security debt, anchored on the 2026 flood of AI-found software flaws.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,400&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --black:#0e0e0d; --off-black:#1a1a18;
+  --magenta:#cc146d; --magenta-onblack:#f0348e; --magenta-dark:#c0146a; --magenta-pale:#fdeaf3;
+  --white:#ffffff; --off-white:#f6f4f1;
+  --text-dark:#0e0e0d; --text-muted:#3a3a38; --text-light:#6b6b68;
+  --border:#e0ddd8;
+  --warn:#b3261e; --warn-pale:#fdeceb;
+  --good:#1f7a53; --good-pale:#e8f4ee;
+  --sans:'Space Grotesk',sans-serif; --display:'Oswald',sans-serif;
+  --wrap:1180px; --col:46rem;
+  /* legacy aliases so existing markup keeps working */
+  --navy:#0e0e0d; --navy-soft:#1a1a18; --accent:#cc146d; --accent-deep:#c0146a;
+  --accent-pale:#fdeaf3; --cream:#ffffff; --cream-deep:#f6f4f1; --paper:#ffffff;
+  --ink:#0e0e0d; --muted:#6b6b68; --rule:#e0ddd8; --serif:'Space Grotesk',sans-serif;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{animation:none!important;transition:none!important}}
+body{margin:0;background:var(--white);color:var(--text-dark);
+  font-family:var(--sans);font-size:18.5px;line-height:1.7;-webkit-font-smoothing:antialiased}
+
+/* ---------- shell ---------- */
+.shell{max-width:var(--wrap);margin:0 auto;display:grid;grid-template-columns:15rem minmax(0,1fr);gap:3.5rem;padding:0 1.5rem 6rem}
+main{margin-left:auto;margin-right:auto;max-width:var(--col);padding-top:2.5rem}
+
+/* ---------- sidebar ---------- */
+.rail{position:sticky;top:0;align-self:start;height:100vh;overflow-y:auto;padding:2.5rem 0 3rem;border-right:1px solid var(--border)}
+.rail .book{font-family:var(--display);font-size:15px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--magenta);margin:0 0 .2rem}
+.rail .course{font-size:13.5px;color:var(--text-light);margin:0 0 1.75rem}
+.rail nav a{display:block;font-size:15px;line-height:1.35;color:var(--text-muted);text-decoration:none;padding:.42rem .8rem .42rem .85rem;border-left:2px solid transparent;margin-left:-.85rem}
+.rail nav a:hover{color:var(--magenta);border-left-color:var(--magenta)}
+.rail nav a.sub{font-size:14px;color:var(--text-light);padding-left:1.7rem}
+.rail .back{display:inline-block;margin-top:2rem;font-size:14px;color:var(--text-light);text-decoration:none}
+.rail .back:hover{color:var(--magenta)}
+.railtoggle{display:none}
+
+/* ---------- chapter head ---------- */
+.chaphead{border-bottom:3px solid var(--black);padding-bottom:1.6rem;margin-bottom:2.5rem}
+.eyebrow{font-family:var(--display);font-size:13px;font-weight:600;letter-spacing:.2em;text-transform:uppercase;color:var(--magenta);margin:0 0 .7rem}
+.chaphead h1{font-family:var(--display);font-weight:600;font-size:clamp(1.9rem,4.4vw,2.7rem);line-height:1.12;text-transform:uppercase;letter-spacing:.01em;margin:0 0 .6rem;color:var(--black)}
+.chaphead .anchor{font-size:16px;color:var(--text-light);margin:0}
+.chaphead .anchor strong{color:var(--text-muted);font-weight:500}
+.meta-row{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:1.2rem}
+.meta-row span{font-size:13px;letter-spacing:.03em;background:var(--off-white);border:1px solid var(--border);padding:.32rem .65rem;color:var(--text-muted)}
+.meta-row span.alt{background:var(--magenta-pale);border-color:#f6cfe1;color:var(--magenta-dark)}
+
+/* ---------- type ---------- */
+h2{font-family:var(--display);font-weight:600;font-size:1.72rem;line-height:1.22;text-transform:uppercase;letter-spacing:.01em;color:var(--black);margin:3.2rem 0 .9rem}
+h2 .num::before{content:"Section "}
+h2 .num{font-family:var(--display);font-size:12.5px;font-weight:600;letter-spacing:.2em;color:var(--magenta);display:block;margin-bottom:.4rem;text-transform:uppercase}
+h3{font-family:var(--display);font-weight:600;font-size:1.18rem;text-transform:uppercase;letter-spacing:.03em;color:var(--off-black);margin:2rem 0 .55rem}
+p{margin:0 0 1.05rem}
+a{color:var(--magenta-dark)}
+strong{font-weight:600;color:var(--black)}
+.lede{font-size:1.24rem;line-height:1.55;color:var(--text-muted)}
+code.inline{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.86em;background:var(--off-white);padding:.1em .35em;border:1px solid var(--border)}
+ul,ol{margin:0 0 1.15rem;padding-left:1.3rem}
+li{margin-bottom:.45rem}
+
+/* ---------- pull quote ---------- */
+.pull{margin:2.2rem 0;padding:0 0 0 1.4rem;border-left:3px solid var(--magenta)}
+.pull p{font-family:var(--display);font-weight:400;font-size:1.32rem;line-height:1.3;color:var(--black);margin:0 0 .5rem}
+.pull cite{font-style:normal;font-size:12.5px;color:var(--text-light)}
+
+/* ---------- callouts ---------- */
+.callout{border:1px solid var(--border);border-left:4px solid var(--magenta);background:var(--off-white);padding:1.15rem 1.3rem;margin:1.9rem 0}
+.callout > strong:first-child{display:block;font-family:var(--display);font-size:12.5px;font-weight:600;letter-spacing:.2em;text-transform:uppercase;color:var(--magenta);margin-bottom:.5rem}
+.callout p:last-child{margin-bottom:0}
+.callout-caution{border-left-color:var(--warn);background:var(--warn-pale)}
+.callout-caution strong:first-child{color:var(--warn)}
+.callout-bridge{border-left-color:var(--black);background:var(--off-white)}
+.callout-bridge strong:first-child{color:var(--black)}
+.callout-good{border-left-color:var(--good);background:var(--good-pale)}
+.callout-good strong:first-child{color:var(--good)}
+
+/* ---------- signature: value chain rail ---------- */
+.vc{margin:2.4rem 0;border:1px solid var(--border);background:var(--white);overflow:hidden;box-shadow:0 2px 16px rgba(0,0,0,.07)}
+.vc-head{font-family:var(--display);font-size:12.5px;font-weight:600;letter-spacing:.2em;text-transform:uppercase;color:#fff;background:var(--black);padding:.7rem 1rem}
+.vc-strip{display:grid;grid-template-columns:repeat(5,1fr)}
+.vc-cell{padding:.85rem .7rem;border-right:1px solid var(--border);border-bottom:1px solid var(--border)}
+.vc-cell:last-child{border-right:none}
+.vc-stage{font-family:var(--display);font-size:12.5px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--text-light);display:block;margin-bottom:.3rem}
+.vc-cell p{font-size:15.5px;line-height:1.4;margin:0;color:var(--text-muted)}
+.vc-cell.broke{background:var(--magenta-pale)}
+.vc-cell.broke .vc-stage{color:var(--magenta)}
+.vc-cell.broke p{color:#8a1450}
+.vc-note{padding:.8rem 1rem;font-size:14px;color:var(--text-light);background:var(--off-white);border-top:1px solid var(--border)}
+.vc-note b{color:var(--magenta);font-weight:600}
+
+/* ---------- stat band ---------- */
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(8.5rem,1fr));gap:1px;background:var(--border);border:1px solid var(--border);margin:2rem 0}
+.stat{background:var(--white);padding:1rem .9rem}
+.stat b{display:block;font-family:var(--display);font-weight:700;font-size:1.8rem;color:var(--magenta);line-height:1.1}
+.stat span{display:block;font-size:13px;line-height:1.3;color:var(--text-light);margin-top:.3rem}
+
+/* ---------- timeline ---------- */
+.tl{list-style:none;padding:0;margin:1.8rem 0;border-left:2px solid var(--border)}
+.tl li{position:relative;padding:0 0 1.1rem 1.3rem;margin:0}
+.tl li:before{content:"";position:absolute;left:-5px;top:.55em;width:8px;height:8px;border-radius:50%;background:var(--magenta)}
+.tl li.bad:before{background:var(--warn)}
+.tl .when{font-family:var(--display);font-size:13px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--magenta);display:block}
+.tl li.bad .when{color:var(--warn)}
+
+/* ---------- vocabulary ---------- */
+.vocab{display:grid;grid-template-columns:repeat(auto-fit,minmax(13rem,1fr));gap:1px;background:var(--border);border:1px solid var(--border);margin:1.8rem 0}
+.vocab div{background:var(--white);padding:.95rem 1rem}
+.vocab dt{font-family:var(--display);font-weight:600;font-size:15px;text-transform:uppercase;letter-spacing:.03em;color:var(--black);margin-bottom:.3rem}
+.vocab dd{margin:0;font-size:16.5px;line-height:1.5;color:var(--text-muted)}
+
+/* ---------- discussion questions ---------- */
+.dq{counter-reset:dq;margin:1.6rem 0 0;padding:0;list-style:none}
+.dq li{counter-increment:dq;position:relative;padding:1rem 0 1rem 2.6rem;border-top:1px solid var(--border)}
+.dq li:last-child{border-bottom:1px solid var(--border)}
+.dq li:before{content:counter(dq,decimal-leading-zero);position:absolute;left:0;top:1.05rem;font-family:var(--display);font-size:14.5px;font-weight:600;color:var(--magenta)}
+.tag{display:inline-block;font-family:var(--display);font-size:11.5px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;padding:.2rem .5rem;margin-left:.5rem;vertical-align:.12em}
+.tag-hard{background:var(--warn);color:#fff}
+.tag-open{background:var(--black);color:#fff}
+.tag-warm{background:var(--magenta-pale);color:var(--magenta-dark)}
+
+/* ---------- sources ---------- */
+.sources{margin-top:3.5rem;padding-top:1.2rem;border-top:1px solid var(--border);font-size:14.5px;color:var(--text-light)}
+.sources h3{font-family:var(--display);font-size:12.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--text-muted);margin:0 0 .6rem}
+.sources li{margin-bottom:.35rem;line-height:1.5}
+
+/* ---------- responsive ---------- */
+@media (max-width:860px){
+  .shell{grid-template-columns:minmax(0,1fr);gap:0;padding:0 1.15rem 4rem}
+  .rail{position:static;height:auto;border-right:none;border-bottom:1px solid var(--border);padding:1.5rem 0 1rem;margin-bottom:.5rem}
+  .rail nav{display:none}
+  .rail nav.open{display:block;margin-top:.8rem}
+  .railtoggle{display:inline-block;font-family:var(--display);font-size:12.5px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--magenta);background:none;border:1px solid var(--border);padding:.4rem .7rem;cursor:pointer}
+  main{padding-top:1.2rem}
+  .vc-strip{grid-template-columns:repeat(2,1fr)}
+}
+:focus-visible{outline:2px solid var(--magenta);outline-offset:2px}
+
+/* ---------- prominent lab link ---------- */
+.lablink{display:inline-block;margin-top:.9rem;font-family:var(--display);font-size:14.5px;font-weight:600;
+  letter-spacing:.06em;text-transform:uppercase;text-decoration:none;background:var(--magenta);color:#fff;
+  padding:.6rem 1.15rem;border:none}
+.lablink:hover{background:var(--magenta-dark);color:#fff}
+.callout .lablink{margin-top:1rem}
+
+/* ---------- global top navigation with dropdowns ---------- */
+.topnav{position:sticky;top:0;z-index:100;background:var(--black);border-bottom:1px solid rgba(255,255,255,.14)}
+.topnav-in{max-width:var(--wrap);margin:0 auto;padding:.7rem 1.5rem;display:flex;align-items:center;gap:1.4rem;flex-wrap:wrap}
+.topnav-brand{font-family:var(--display);font-size:16px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--magenta-onblack);text-decoration:none;margin-right:auto}
+.topnav-brand:hover{color:#fff}
+.dd{position:relative}
+.dd-btn{font-family:var(--display);font-size:14.5px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;
+  color:#fff;background:none;border:1px solid rgba(255,255,255,.3);padding:.42rem .85rem;cursor:pointer}
+.dd-btn:hover,.dd-btn[aria-expanded="true"]{background:var(--magenta);border-color:var(--magenta)}
+.dd-btn .caret{font-size:11px;margin-left:.35rem}
+.dd-menu{display:none;position:absolute;right:0;top:calc(100% + .4rem);min-width:20rem;background:#fff;
+  border:1px solid var(--border);box-shadow:0 8px 30px rgba(0,0,0,.22);padding:.4rem 0;max-height:75vh;overflow-y:auto}
+.dd-menu.open{display:block}
+.dd-menu a{display:block;padding:.55rem 1rem;text-decoration:none;color:var(--text-dark);font-size:14.5px;line-height:1.35}
+.dd-menu a:hover{background:var(--magenta-pale);color:var(--magenta-dark)}
+.dd-menu a .lbl{display:block;font-family:var(--display);font-size:11px;font-weight:600;letter-spacing:.14em;
+  text-transform:uppercase;color:var(--magenta);margin-bottom:.1rem}
+.dd-menu a.current{background:var(--off-white);border-left:3px solid var(--magenta)}
+.dd-menu a.soon{color:var(--text-light);pointer-events:none}
+.dd-menu a.soon .lbl{color:var(--text-light)}
+.dd-sep{margin:.35rem 0;border-top:1px solid var(--border)}
+@media (max-width:700px){
+  .topnav-in{padding:.6rem 1.15rem;gap:.6rem}
+  .topnav-brand{font-size:13.5px;width:100%;margin-right:0}
+  .dd{flex:1}
+  .dd-btn{width:100%;font-size:13px;padding:.4rem .5rem}
+  .dd-menu{right:auto;left:0;min-width:min(92vw,22rem)}
+}
+
+/* ---------- collapsible step-by-step help ---------- */
+.howto{margin:.7rem 0 1.1rem;border:1px solid var(--border);background:var(--off-white)}
+.howto>summary{cursor:pointer;padding:.6rem .9rem;font-family:var(--display);font-size:13px;font-weight:600;
+  letter-spacing:.08em;text-transform:uppercase;color:var(--magenta-dark);list-style:none}
+.howto>summary::-webkit-details-marker{display:none}
+.howto>summary:before{content:"\25B8  ";font-size:11px}
+.howto[open]>summary:before{content:"\25BE  "}
+.howto>summary:hover{background:var(--magenta-pale)}
+.howto-body{padding:.3rem 1.1rem 1rem;border-top:1px solid var(--border);background:#fff}
+.howto-body ol{margin:.7rem 0;padding-left:1.3rem}
+.howto-body li{margin-bottom:.45rem;font-size:16.5px;line-height:1.5}
+.howto-body p{font-size:16.5px;margin:.6rem 0}
+.kbd{font-family:ui-monospace,Menlo,monospace;font-size:.85em;background:var(--off-white);
+  border:1px solid var(--border);border-radius:2px;padding:.1em .35em;white-space:nowrap}
+.mac{display:inline-block;font-family:var(--display);font-size:10.5px;font-weight:600;letter-spacing:.1em;
+  text-transform:uppercase;background:var(--black);color:#fff;padding:.1rem .4rem;margin-right:.35rem}
+.stuck{border:1px solid var(--border);border-left:4px solid var(--black);background:var(--off-white);
+  padding:1rem 1.2rem;margin:2rem 0 0}
+.stuck strong:first-child{display:block;font-family:var(--display);font-size:12.5px;font-weight:600;
+  letter-spacing:.2em;text-transform:uppercase;color:var(--black);margin-bottom:.5rem}
+.stuck ol{margin:.5rem 0 0;padding-left:1.3rem}
+.stuck li{font-size:16.5px;margin-bottom:.35rem}
+
+/* ---------- AI traffic lights ---------- */
+.ailight{display:flex;gap:1rem;align-items:flex-start;border:1px solid var(--border);background:#fff;
+  padding:1rem 1.2rem;margin:1rem 0}
+.ailight .lamp{flex:0 0 auto;width:34px;background:#1c1c1a;border-radius:8px;padding:7px 0;
+  display:flex;flex-direction:column;align-items:center;gap:5px}
+.ailight .bulb{width:20px;height:20px;border-radius:50%;background:#2e2e2b;box-shadow:inset 0 2px 4px rgba(0,0,0,.6)}
+.ailight.g .bulb.b3{background:#2fae5f;box-shadow:0 0 10px rgba(47,174,95,.8),inset 0 -2px 3px rgba(0,0,0,.25)}
+.ailight.y .bulb.b2{background:#e6b93c;box-shadow:0 0 10px rgba(230,185,60,.8),inset 0 -2px 3px rgba(0,0,0,.25)}
+.ailight.r .bulb.b1{background:#d5453a;box-shadow:0 0 10px rgba(213,69,58,.8),inset 0 -2px 3px rgba(0,0,0,.25)}
+.ailight .lighttext{flex:1;min-width:0}
+.ailight .lighttext > strong:first-child{display:block;font-family:var(--display);font-size:13px;font-weight:600;
+  letter-spacing:.14em;text-transform:uppercase;margin-bottom:.3rem}
+.ailight.g .lighttext strong:first-child{color:#1e7c43}
+.ailight.y .lighttext strong:first-child{color:#a07a10}
+.ailight.r .lighttext strong:first-child{color:#a03434}
+.ailight p{margin:.2rem 0 0;font-size:16.5px;line-height:1.55}
+
+/* ---------- think-pair-share block ---------- */
+.tps{border:1px solid var(--black);background:#fff;margin:2.2rem 0}
+.tps-head{background:var(--black);color:#fff;padding:.6rem 1.1rem;font-family:var(--display);font-size:12.5px;
+  font-weight:600;letter-spacing:.2em;text-transform:uppercase;display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap}
+.tps-head .mins{color:rgba(255,255,255,.7);letter-spacing:.1em}
+.tps-body{padding:1.1rem 1.25rem}
+.tps-setup{font-size:17px;line-height:1.6;margin:0 0 1rem}
+.tps-q{border-left:4px solid var(--magenta);background:var(--magenta-pale);padding:.8rem 1rem;margin:0 0 1.1rem}
+.tps-q p{margin:0;font-size:17px;line-height:1.5;font-weight:500}
+.tps-steps{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--border);border:1px solid var(--border)}
+.tps-step{background:#fff;padding:.75rem .9rem}
+.tps-step .ph{font-family:var(--display);font-size:11.5px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;
+  color:var(--magenta);margin-bottom:.3rem;display:flex;justify-content:space-between}
+.tps-step .ph span{color:var(--text-light)}
+.tps-step p{margin:0;font-size:16px;line-height:1.45;color:var(--text-muted)}
+.tps-note{border-top:1px solid var(--border);margin-top:1.1rem;padding-top:.9rem;font-size:16px;color:var(--text-muted)}
+.tps-note strong{font-family:var(--display);font-size:11.5px;font-weight:600;letter-spacing:.14em;
+  text-transform:uppercase;color:var(--black);display:block;margin-bottom:.35rem}
+@media(max-width:700px){.tps-steps{grid-template-columns:1fr}}
+
+/* ---------- Monday session plan (instructor-facing) ---------- */
+.plan{border:1px solid var(--border);background:var(--off-white);margin:2rem 0}
+.plan-head{background:var(--off-white);border-bottom:1px solid var(--border);padding:.55rem 1.05rem;
+  font-family:var(--display);font-size:12px;font-weight:600;letter-spacing:.2em;text-transform:uppercase;color:var(--text-muted)}
+.plan table{width:100%;border-collapse:collapse;background:#fff}
+.plan td{border-bottom:1px solid var(--border);padding:.6rem .9rem;font-size:15.5px;vertical-align:top;line-height:1.45}
+.plan tr:last-child td{border-bottom:none}
+.plan td.t{width:5.5rem;font-family:var(--display);font-size:12px;font-weight:600;letter-spacing:.08em;
+  text-transform:uppercase;color:var(--magenta);white-space:nowrap}
+.plan td.w{width:8rem;font-weight:600}
+@media(max-width:640px){.plan td.w{width:auto}}
+
+/* ---------- chapter depth: stat strip, TOC, key concept, summary table ---------- */
+.statrow{display:flex;flex-wrap:wrap;gap:1px;background:var(--border);border:1px solid var(--border);margin:1.6rem 0}
+.stat{flex:1 1 8rem;background:#fff;padding:.85rem 1rem;text-align:center}
+.stat b{display:block;font-family:var(--display);font-size:22px;font-weight:600;color:var(--magenta);line-height:1.1}
+.stat span{font-size:12.5px;color:var(--text-muted);text-transform:uppercase;letter-spacing:.06em;font-family:var(--display)}
+.toc{border:1px solid var(--border);background:var(--off-white);padding:1rem 1.25rem;margin:1.6rem 0;font-family:var(--sans);font-size:14.5px;line-height:1.5}
+.toc strong{display:block;font-family:var(--display);font-size:12px;font-weight:600;letter-spacing:.2em;text-transform:uppercase;color:var(--text-muted);margin-bottom:.3rem}
+.toc .tnum{display:inline-block;min-width:1.5rem;color:var(--text-light);font-variant-numeric:tabular-nums}
+.toc a{display:block;color:var(--text-dark);text-decoration:none;border-bottom:1px solid var(--border);padding:.32rem 0;white-space:normal}
+.toc a:last-of-type{border-bottom:0;padding-bottom:0}
+.toc a:hover{color:var(--magenta-dark);border-bottom-color:var(--magenta)}
+.kc{border:1px solid var(--border);border-left:4px solid var(--magenta);background:#fff;margin:1.4rem 0;padding:1rem 1.2rem}
+.kc .kc-tag{font-family:var(--display);font-size:11px;font-weight:600;letter-spacing:.22em;text-transform:uppercase;color:var(--magenta);display:block;margin-bottom:.15rem}
+.kc .kc-term{font-family:var(--display);font-size:17px;font-weight:600;display:block;margin-bottom:.45rem}
+.kc p{margin:0;font-size:17px;line-height:1.62}
+.sumtable{width:100%;border-collapse:collapse;margin:1.2rem 0;font-size:15.5px}
+.sumtable th{background:var(--black);color:#fff;font-family:var(--display);font-size:12px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;padding:.55rem .8rem;text-align:left}
+.sumtable td{border:1px solid var(--border);padding:.6rem .8rem;vertical-align:top;line-height:1.5}
+.sumtable tr:nth-child(even) td{background:var(--off-white)}
+
+/* ---------- IS concepts chip strip ---------- */
+.concepts{display:flex;flex-wrap:wrap;gap:.45rem;align-items:center;margin:1.1rem 0 0}
+.concepts .clabel{font-family:var(--display);font-size:11px;font-weight:600;letter-spacing:.2em;text-transform:uppercase;color:var(--text-muted);margin-right:.3rem}
+.concepts span:not(.clabel){font-family:var(--display);font-size:12.5px;font-weight:500;letter-spacing:.04em;border:1px solid var(--border);background:var(--off-white);padding:.22rem .6rem;color:var(--text-dark)}
+
+/* mobile: wide tables scroll, long TOC anchors wrap */
+@media (max-width:860px){.toc a{white-space:normal}main table{display:block;overflow-x:auto;max-width:100%}}
+
+/* narrow screens: wide prose comparison tables stack into labelled cards.
+   Narrow data tables keep their grid so rows stay comparable. */
+@media (max-width:640px){
+  main table.stack-sm{display:block;width:100%;overflow-x:visible;border-collapse:separate;border-spacing:0}
+  table.stack-sm tr:first-child{display:none}
+  table.stack-sm tr{display:block;width:100%;border:1px solid var(--border);margin:0 0 .85rem;background:#fff}
+  table.stack-sm td{display:block;width:100%;border:none;border-bottom:1px solid var(--border);padding:.6rem .85rem;background:#fff!important}
+  table.stack-sm td:last-child{border-bottom:none}
+  table.stack-sm td::before{content:attr(data-label);display:block;font-family:var(--display);font-size:10.5px;font-weight:600;letter-spacing:.11em;text-transform:uppercase;color:var(--text-light);margin-bottom:.28rem}
+  table.stack-sm td:first-child{background:var(--black)!important;color:#fff;font-family:var(--display);letter-spacing:.06em;white-space:normal}
+  table.stack-sm td:first-child::before{content:none}
+  table.stack-sm td:first-child strong{color:#fff}
+}
+
+/* ported from ch3 */
+.mcq{border-left:3px solid var(--magenta);background:var(--off-white);padding:.7rem 1rem;margin:1rem 0 1.6rem;font-family:var(--sans);font-size:.95rem}
+.mcq b{font-family:var(--display);font-size:11.5px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--magenta-dark);display:block;margin-bottom:.2rem}
+.jumprow{display:flex;flex-wrap:wrap;gap:.5rem;margin:.9rem 0 0}
+.jump{font-family:var(--display);font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;background:var(--magenta);color:#fff;border:1px solid var(--magenta);padding:.5rem .9rem;text-decoration:none;display:inline-block}
+.jump:hover{background:var(--magenta-dark);border-color:var(--magenta-dark);color:#fff}
+main h3{font-family:var(--display);font-weight:600;font-size:1.12rem;text-transform:none;letter-spacing:0;color:var(--off-black);margin:2.1rem 0 .55rem;padding-left:.7rem;border-left:3px solid var(--magenta)}
+.pairline{font-family:var(--sans);font-size:.9rem;color:var(--text-light);margin:.4rem 0 0}
+
+.tryit{border:1px solid var(--border);background:var(--white);box-shadow:0 2px 12px rgba(0,0,0,.06);margin:2rem 0;padding:0 0 1rem}
+.tryit-head{font-family:var(--display);font-size:12.5px;font-weight:600;letter-spacing:.2em;text-transform:uppercase;color:#fff;background:var(--black);padding:.6rem 1rem}
+.tryit-intro{font-family:var(--sans);font-size:.97rem;color:var(--text-muted);margin:.9rem 1rem}
+.tryit-note{font-family:var(--sans);font-size:.9rem;color:var(--text-light);margin:.8rem 1rem 0;border-top:1px solid var(--border);padding-top:.7rem}
+.wrow{border-top:1px solid var(--border);padding:.75rem 1rem;display:grid;grid-template-columns:minmax(0,1fr);gap:.5rem 1rem;align-items:center}
+.wq{font-family:var(--sans);font-size:1rem;color:var(--text-dark)}
+.wbtns{display:flex;gap:.4rem;flex-wrap:wrap}
+.wbtns button{font-family:var(--display);font-size:10.5px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;background:var(--off-white);border:1px solid var(--border);padding:.35rem .55rem;cursor:pointer;color:var(--text-dark)}
+.wbtns button:hover:not(:disabled){background:var(--magenta-pale);border-color:var(--magenta);color:var(--magenta-dark)}
+.wbtns button:disabled{opacity:.4;cursor:default}
+.wbtns button.you{opacity:1}
+.wbtns button.you.right{background:var(--good-pale);border-color:var(--good);color:var(--good)}
+.wbtns button.you.wrong{background:var(--warn-pale);border-color:var(--warn);color:var(--warn)}
+.wout{grid-column:1/-1;font-family:var(--sans);font-size:.95rem;line-height:1.5;padding:.6rem .8rem;border-left:3px solid var(--good);background:var(--good-pale);color:var(--text-dark)}
+.wout.no{border-left-color:var(--warn);background:var(--warn-pale)}
+.objectives{border:1px solid var(--border);border-left:4px solid var(--black);background:var(--off-white);padding:1rem 1.3rem;margin:1.6rem 0}
+.objectives .obj-tag{font-family:var(--display);font-size:11px;font-weight:600;letter-spacing:.22em;text-transform:uppercase;color:var(--magenta);display:block;margin-bottom:.4rem}
+.objectives ol{margin:.2rem 0 0 1.2rem;padding:0}
+.objectives li{margin:.3rem 0;font-size:16.5px;line-height:1.55}
+.takeaways{border:1px solid var(--border);border-left:4px solid var(--magenta);background:#fff;padding:1rem 1.3rem;margin:1.8rem 0}
+.takeaways .obj-tag{font-family:var(--display);font-size:11px;font-weight:600;letter-spacing:.22em;text-transform:uppercase;color:var(--magenta);display:block;margin-bottom:.4rem}
+.takeaways ul{margin:.2rem 0 0 1.2rem;padding:0}
+.takeaways li{margin:.35rem 0;font-size:16.5px;line-height:1.55}
+.diagram{margin:1.6rem 0;text-align:center}
+.diagram figcaption{text-align:left}
+@media (max-width:860px){main{padding-left:1.25rem;padding-right:1.25rem}}
+
+/* ---------- collapsible sources ---------- */
+.srcbox{border:1px solid var(--border);border-radius:6px;background:#fff;margin:3.2rem 0 1.5rem;padding:0 1.25rem}
+.srcbox>summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:.9rem 0}
+.srcbox>summary::-webkit-details-marker{display:none}
+.srcbox>summary::after{content:"\25BE";color:var(--magenta);font-size:.75rem;line-height:1;flex:0 0 auto;transition:transform .15s ease}
+.srcbox[open]>summary::after{transform:rotate(180deg)}
+.srcbox>summary h2,.srcbox>summary h3{margin:0;padding:0;border:0;font-size:1.15rem;letter-spacing:.02em}
+.srcbox>summary:hover h2,.srcbox>summary:hover h3{color:var(--magenta-dark)}
+.srcbox>summary:focus-visible{outline:2px solid var(--magenta);outline-offset:3px}
+.srcbox .sources{margin-top:0;padding-top:0;border-top:0;padding-bottom:1.1rem}
+@media print{.srcbox{border:0;padding:0}.srcbox>summary::after{display:none}}
+/* ---------- citations ---------- */
+.cite{font-size:.68em;line-height:0;margin-left:.1em}
+.cite a{color:var(--magenta-dark);text-decoration:none;font-weight:600}
+.srcnum{display:inline-block;min-width:1.6rem;font-weight:700;color:var(--magenta-dark)}
+</style>
+<link rel="stylesheet" href="book.css">
+<style id="ux-mobile-nav">@media (max-width:700px){.topnav,nav.top{position:relative;z-index:200}.topnav .dd,nav.top .dd{position:static}.topnav .dd-menu,nav.top .dd-menu{left:.75rem;right:.75rem;min-width:0;top:calc(100% - .2rem);max-height:65vh;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}}@media (min-width:701px){.topnav-in{gap:.6rem}.nav-links{gap:.5rem}.topnav-brand{max-width:16rem;line-height:1.3}.topnav .dd-btn{padding-left:.7rem;padding-right:.7rem}}@media (min-width:701px) and (max-width:1100px){.topnav-brand{max-width:none;width:100%}.topnav .dd{position:static}.topnav .dd-menu{left:auto;right:1.5rem;top:calc(100% - .3rem)}}</style>
+<style id="ux-chapter">
+.pn{display:flex;gap:1rem;justify-content:space-between;margin:2.5rem 0 1rem;padding-top:1.4rem;border-top:1px solid var(--border,#ddd)}
+.pn a{flex:1;max-width:48%;display:block;padding:.8rem 1rem;border:1px solid var(--border,#ddd);background:#fff;text-decoration:none;color:inherit;line-height:1.35}
+.pn a:hover,.pn a:focus-visible{border-color:var(--magenta,#D61F69)}
+.pn .pn-k{display:block;font-family:var(--sans,system-ui);font-size:12px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--magenta,#D61F69);margin-bottom:.2rem}
+.pn .pn-t{font-family:var(--sans,system-ui);font-size:15px;font-weight:600}
+.pn .pn-next{margin-left:auto;text-align:right}
+.tocbtn{position:fixed;right:1rem;bottom:1rem;z-index:90;font-family:var(--sans,system-ui);font-size:14px;font-weight:600;background:#0e0e0d;color:#fff;border:1px solid rgba(255,255,255,.3);padding:.55rem .9rem;border-radius:999px;text-decoration:none;box-shadow:0 2px 10px rgba(0,0,0,.25)}
+.tocbtn:hover,.tocbtn:focus-visible{background:var(--magenta-dark,#B5185A)}
+.tocbtn[hidden]{display:none}
+@media print{.pn,.tocbtn{display:none!important}}
+</style>
+</head>
+<body>
+<a href="#main" class="skiplink">Skip to content</a>
+<style>.skiplink{position:absolute;left:-9999px;top:0;z-index:1000;background:#0e0e0d;color:#fff;padding:.6rem 1rem;font:600 15px/1.2 system-ui,sans-serif;text-decoration:none}.skiplink:focus{left:.5rem;top:.5rem;outline:3px solid #fff}</style>
+
+<nav class="topnav">
+  <div class="topnav-in">
+    <a class="topnav-brand" href="index.html">MIS 320 &middot; Principles of Management Information Systems</a>
+    <a class="dd-btn" href="syllabus.html" style="text-decoration:none">Syllabus</a>
+    <a class="dd-btn" href="schedule.html" style="text-decoration:none">Schedule</a>
+<a class="dd-btn" href="search.html" style="text-decoration:none">Search</a>
+    <div class="dd">
+      <button class="dd-btn" aria-expanded="false" aria-haspopup="true" data-dd="ddc">Chapters<span class="caret">&#9660;</span></button>
+      <div class="dd-menu" id="ddc">
+      <a href="preface.html"><span class="lbl">Start here</span>About this book</a>
+      <a href="glossary.html"><span class="lbl">Reference</span>Glossary, A to Z</a>
+      <a href="chapter1-what-is-mis.html"><span class="lbl">Chapter 1 &middot; Week 2</span>What Is MIS? &mdash; Spotify Wrapped</a>
+      <a href="chapter2-starbucks.html"><span class="lbl">Chapter 2 &middot; Week 2</span>The Value of Information &mdash; Starbucks</a>
+      <a href="chapter3-competitive-advantage.html"><span class="lbl">Chapter 3 &middot; Week 3</span>Technology &amp; Competitive Advantage &mdash; Zara</a>
+      <a href="chapter4-dominos.html"><span class="lbl">Chapter 4 &middot; Week 4</span>Business Processes &mdash; Domino's</a>
+      <a href="chapter5-healthcaregov.html"><span class="lbl">Chapter 5 &middot; Week 5</span>Systems Analysis &amp; the SDLC &mdash; Healthcare.gov</a>
+      <a href="chapter6-moneyball.html"><span class="lbl">Chapter 6 &middot; Week 6</span>Data &amp; Business Intelligence &mdash; Moneyball</a>
+      <a href="chapter7-nike-sap.html"><span class="lbl">Chapter 7 &middot; Week 7</span>Enterprise Systems &mdash; Nike/SAP</a>
+      <a class="current" href="chapter8-networks-security.html"><span class="lbl">Chapter 8 &middot; Week 8</span>Networks &amp; Security &mdash; The AI Patch Flood</a>
+      <a href="chapter9-cloud.html"><span class="lbl">Chapter 9 &middot; Week 9</span>Hardware &amp; the Cloud &mdash; NASA JPL</a>
+      <a href="chapter10-ai.html"><span class="lbl">Chapter 10 &middot; Week 10</span>AI as an Information System &mdash; Every Cure</a>
+      <a href="editions.html"><span class="lbl">Archive</span>Past editions</a>
+      </div>
+    </div>
+    <div class="dd">
+      <button class="dd-btn" aria-expanded="false" aria-haspopup="true" data-dd="ddl">Labs<span class="caret">&#9660;</span></button>
+      <div class="dd-menu" id="ddl">
+      <a href="lab1-genai.html"><span class="lbl">Lab 1 &middot; Week 1</span>GenAI for Thinking</a>
+      <a href="lab2-excel-basics.html"><span class="lbl">Lab 2 &middot; Week 2</span>Excel Basics: Your First Day at Cascadia</a>
+      <a href="lab3-excel-dataprep.html"><span class="lbl">Lab 3 &middot; Week 3</span>Excel Functions: One Question, One Formula</a>
+      <a href="lab4-excel-dataviz.html"><span class="lbl">Lab 4 &middot; Week 4</span>Data Visualization: Charts That Tell the Truth</a>
+      <a href="lab5-excel-analysis.html"><span class="lbl">Lab 5 &middot; Week 5</span>Data Analysis &amp; Mini Project</a>
+      <a href="lab6-tableau.html"><span class="lbl">Lab 6 &middot; Week 6</span>Tableau: Worksheets to a Dashboard</a>
+      <a href="lab7-sql.html"><span class="lbl">Lab 7 &middot; Week 7</span>SQL Fundamentals</a>
+      <a href="lab8-security.html"><span class="lbl">Lab 8 &middot; Week 8</span>Security &amp; Data Governance: The Audit</a>
+      <a href="lab9-ux.html"><span class="lbl">Lab 9 &middot; Week 9</span>UX Design: The Heuristic Evaluation</a>
+      <a href="lab10-ia.html"><span class="lbl">Lab 10 &middot; Week 10</span>Information Architecture: Making Sense of a Mess</a>
+      <a href="resume.html"><span class="lbl">After the labs</span>Turning the labs into a resume</a>
+      </div>
+    </div>
+    <div class="dd">
+<button aria-expanded="false" aria-haspopup="true" class="dd-btn" data-dd="ddb">Bootcamps<span class="caret">&#9660;</span></button>
+<div class="dd-menu" id="ddb">
+<a href="bootcamps.html"><span class="lbl">Start here · how they work</span>All bootcamps</a>
+<a href="excel-bootcamp.html"><span class="lbl">Optional · Extra credit · builds on Labs 2 to 5</span>Excel for Business</a>
+<a href="sql-bootcamp.html"><span class="lbl">Optional · Extra credit · builds on Lab 7</span>SQL for Business</a>
+<a href="python-bootcamp.html"><span class="lbl">Optional · Extra credit · no install</span>Python for Business</a>
+<a href="tableau-bootcamp.html"><span class="lbl">Optional · Extra credit · builds on Lab 6</span>Tableau for Business</a>
+<a href="genai-bootcamp.html"><span class="lbl">Optional · Extra credit · builds on Lab 1</span>GenAI for Business</a>
+</div>
+</div>
+<div class="dd">
+      <button class="dd-btn" aria-expanded="false" aria-haspopup="true" data-dd="ddd">Data<span class="caret">&#9660;</span></button>
+      <div class="dd-menu" id="ddd">
+      <a href="cascadia-sales-2025.xlsx"><span class="lbl">Workbook</span>Cascadia sales, clean (.xlsx)</a>
+      <a href="cascadia-sales-2025-RAW.xlsx"><span class="lbl">Workbook</span>Cascadia sales, RAW export for Lab 7 (.xlsx)</a>
+      <a href="cascadia-sales-2025.csv"><span class="lbl">Data</span>Flat CSV for Tableau</a>
+      <a href="cascadia.db"><span class="lbl">Database</span>SQLite database for the SQL lab</a>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<main class="chapwrap" id="main">
+
+<header class="chaphead">
+  <p class="eyebrow">Chapter 8 &middot; Networks &amp; Security</p>
+  <h1>Networks &amp; Security: <b>The Bill Comes Due</b></h1>
+  <p class="anchor">Everything a business does online crosses wires and signals it does not own. In 2026,
+  AI started reading the software on those networks for weak spots and found thousands, most of them years
+  or decades old. This chapter is about how networks work, what security protects, and why the flood of
+  fixes is really a bill for years of skipped work.</p>
+  <div class="concepts"><span class="clabel">Key concepts</span><span>Packets and routers</span><span>The CIA triad</span><span>Encryption</span><span>Post-quantum cryptography</span><span>Multi-factor authentication</span><span>Ransomware</span><span>The kill chain</span><span>Third-party and concentration risk</span><span>Security governance</span><span>Security debt</span></div>
+</header>
+
+<div class="toc" id="toc"><strong>Contents</strong>
+<a href="#networks"><span class="tnum">1.</span> How networks work, and what security protects</a>
+<a href="#defense"><span class="tnum">2.</span> How attacks work, and who owns the defense</a>
+<a href="#debt"><span class="tnum">3.</span> Security debt: the problem left for later</a>
+<a href="#case"><span class="tnum">4.</span> Main case. The bill comes due: AI finds decades of skipped fixes</a>
+<a href="#other"><span class="tnum">5.</span> The downside: who pays the interest</a>
+<a href="#vocab"><span class="tnum">6.</span> Vocabulary</a>
+<a href="#discussion"><span class="tnum">7.</span> Discussion questions</a>
+<a href="#lab"><span class="tnum">8.</span> From lecture to lab</a>
+<a href="#sources"><span class="tnum">9.</span> Sources and further reading</a>
+</div>
+<p class="printbox"><span>Wanna go analog?</span><button type="button" onclick="window.print()" aria-label="Print here: print this page or save it as a PDF">&#9113;&nbsp; Print here</button><span>or save it as a PDF; the navigation drops out</span></p>
+
+<p class="lede">You send an email, and it reaches the other side of the world in less than a second. Along
+the way it crosses equipment owned by a dozen companies, any of which could read it if it were not
+scrambled. Networks are the component that connects the other four, and the one attackers come through.</p>
+
+<div class="objectives"><span class="obj-tag">Learning objectives</span>
+<p>By the end of this chapter you should be able to:</p>
+<ol>
+<li>Explain in plain words how data crosses the internet: packets, signals, wires, routers, and protocols.</li>
+<li>Name the three properties security protects (confidentiality, integrity, availability) and say which one an attack takes first.</li>
+<li>Explain what encryption is, the four layers where it can fail, and why organizations are moving to post-quantum cryptography.</li>
+<li>Read an attack as a kill chain and name the ordinary controls that break it, starting with multi-factor authentication.</li>
+<li>Use the four governance questions (decide, do, check, answer) to find who owns a security control.</li>
+<li>Explain security debt, and why the 2026 flood of AI-found flaws is a bill for years of neglect, not a new problem.</li>
+</ol>
+</div>
+<!--fc5--><style>.fc5{margin:1.6rem 0;font-family:var(--sans)}.fc5 .fc5-k{font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}.fc5 ol{list-style:none;display:flex;flex-wrap:wrap;gap:.4rem;margin:.5rem 0;padding:0}.fc5 li{flex:1 1 7.5rem;text-align:center;padding:.55rem .4rem;border:1.5px solid var(--ink);font-size:.9rem;font-weight:600;color:var(--ink);background:transparent}.fc5 li.on{background:var(--ink);color:#fff}.fc5 li.on::after{content:" \2605"}.fc5 p{font-size:.9rem;color:var(--muted);margin:.3rem 0 0;line-height:1.5}</style><div class="fc5" role="group" aria-label="The five components of an information system"><span class="fc5-k">The five components &middot; this chapter's focus is starred</span><ol><li>Hardware</li><li>Software</li><li>Data</li><li class="on">Networks</li><li>People</li></ol><p>Networks, and keeping everything that travels on them safe. On Wednesday, ask: which component was weakest in this case, and how did it spread to the others?</p></div><!--/fc5-->
+
+
+<h2 id="networks"><span class="num">1</span>How networks work, and what security protects</h2>
+
+<p>Chapter 1 named five components: hardware, software, data, networks, and people. This chapter is about
+the one that connects the other four. A <strong>network</strong> is the set of connections that lets
+devices send data to each other: the Wi-Fi in your apartment, the cables under the street, and the
+internet that ties them together. Before we talk about keeping a network safe, it helps to know what one
+actually is. The short version: signals and wires, everywhere.</p>
+
+<h3 id="s1-1">1.1 Signals and wires everywhere</h3>
+
+<p>When you send a message on your phone, it does not travel as one piece. Your phone breaks it into small
+chunks called <strong>packets</strong>. Each packet carries a little bit of your message plus a label:
+where it came from, where it is going, and its number, so the pieces can be put back in order. Think of
+mailing a long letter as a stack of numbered postcards.</p>
+
+<p>Those packets leave your phone as a <strong>signal</strong>, radio waves to the Wi-Fi router in your
+apartment or to the nearest cell tower. From there they switch to <strong>wires</strong>: copper cables
+under the street, then fiber optic cables, thin strands of glass that carry data as pulses of light. Fiber
+runs between cities, along highways and rail lines, and across the bottom of the ocean. Nearly all of the
+data that moves between continents travels through cables on the sea floor, not through
+satellites.<sup class="cite"><a href="#src-1" aria-label="Source 1">1</a></sup></p>
+
+<p>Along the way, packets pass through <strong>routers</strong>, computers whose only job is to read each
+packet's label and send it one step closer to where it is going. No single router knows the whole path.
+Each one picks the next step, the way you might give a stranger directions to the next intersection rather
+than across town. Packets from the same message can take different routes and arrive out of order. The
+computer at the other end uses the numbers to put them back together.</p>
+
+<p>The <strong>internet</strong> is all of these networks agreeing to pass each other's packets along,
+using shared rules called <strong>protocols</strong>. Nobody owns the whole thing. Your phone company,
+your university, Google, and a cable company in another country each own their piece, and they all follow
+the same rules so the pieces fit. Try it below: send an email from Bellingham to a friend in Tokyo and
+follow it.</p>
+
+<style>
+.net{--green:#1E7A4C;--green-pale:#E3F4EA;--mono:'JetBrains Mono',ui-monospace,Menlo,Consolas,monospace}
+/* ---------- Internet explorer (scoped to .net) ---------- */
+.net{border:1px solid var(--border);background:var(--off-white);margin:28px 0;font-size:15px}
+.net *{box-sizing:border-box}
+.net [hidden]{display:none!important}
+.net-head{background:var(--black);color:#fff;padding:16px 20px}
+.net-head .t{font-family:var(--display);font-size:1.15rem;font-weight:600}
+.net-head .s{color:#B4BBC4;font-size:.88rem;margin-top:2px}
+.net-body{padding:18px 20px}
+.net-label{display:block;font:600 .72rem var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--text-light);margin:0 0 6px}
+.net-mail{background:#fff;border:1px solid #C9CED6;padding:10px 12px}
+.net-mail .row{font-size:.85rem;color:var(--text-muted);border-bottom:1px solid var(--border);padding:2px 0 6px;margin-bottom:6px}
+.net textarea{width:100%;border:0;font:15px var(--sans);resize:none;min-height:52px;padding:0;background:transparent;color:var(--text-dark)}
+.net textarea:focus{outline:none}
+.net-mail:focus-within{outline:2px solid var(--magenta);outline-offset:2px}
+.net-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}
+.net-btn{font:500 .85rem var(--sans);padding:9px 14px;border:1px solid var(--text-dark);background:#fff;color:var(--text-dark);cursor:pointer}
+.net-btn.primary{background:var(--text-dark);color:#fff}
+.net-btn:hover:not(:disabled){background:var(--magenta-pale)}
+.net-btn.primary:hover:not(:disabled){background:#2A3038}
+.net-btn:disabled{opacity:.4;cursor:default}
+.net-btn[aria-pressed="true"]{background:var(--magenta-pale);border-color:var(--magenta)}
+.net button:focus-visible{outline:2px solid var(--magenta);outline-offset:2px}
+.net-stage{background:#fff;border:1px solid var(--border);margin-top:14px;position:relative}
+.net-stage svg{display:block;width:100%;height:auto}
+.net-cap{margin:12px 0 0;min-height:5.2em}
+.net-cap strong{font-family:var(--display);font-weight:600}
+.net-step{font:600 .72rem var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--magenta)}
+.net-packets{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.net-pk{flex:1 1 150px;font:12px/1.35 var(--mono);background:#fff;border:1px solid var(--border);border-left:4px solid var(--pink);padding:5px 8px;max-width:100%}
+.net-pk b{font-family:var(--sans);font-size:.68rem;letter-spacing:.06em;text-transform:uppercase;color:var(--text-light);font-weight:600}
+.net-pk.arrived{border-left-color:var(--green)}
+.net-eve{margin-top:12px;background:var(--black);color:#E7EAEF;padding:10px 12px;font-size:.88rem}
+.net-eve .k{font:600 .7rem var(--sans);letter-spacing:.08em;text-transform:uppercase;color:#B4BBC4}
+.net-eve code{font:12px var(--mono);color:var(--yellow);word-break:break-all;display:block;margin-top:4px;min-height:1.4em}
+.net-take{margin:12px 0 0;padding:0 0 0 1.1rem}
+.net-take li{margin-bottom:.4rem}
+.net-note{font-size:.82rem;color:var(--text-light);margin:12px 0 0}
+.net-noscript{padding:16px 20px;color:var(--text-muted)}
+@media (max-width:600px){.net-stage{overflow-x:auto}.net-stage svg{min-width:620px}.net-stage::after{content:"Swipe the map sideways to see Japan";display:block;font-size:.75rem;color:#5A626C;padding:4px 8px}}
+@media (max-width:480px){.net-body{padding:14px}.net-btn{padding:8px 11px;font-size:.8rem}}
+</style>
+<!-- ===== BEGIN internet explorer block (paste into chapter) ===== -->
+<div class="net" id="net">
+  <div class="net-head">
+    <div class="t">Try it: follow one email across the internet</div>
+    <div class="s">Press send, then step through what happens in the next second or so.</div>
+  </div>
+  <noscript><div class="net-noscript">This interactive needs JavaScript. The text above walks through the same journey: packets, signals, wires, routers, an undersea cable, and reassembly at the other end.</div></noscript>
+  <div class="net-body">
+    <span class="net-label">Your email</span>
+    <div class="net-mail">
+      <div class="row">From: you (Bellingham) &nbsp;·&nbsp; To: your friend studying in Tokyo</div>
+      <label class="sr" for="net-msg" style="position:absolute;left:-9999px">Message</label>
+      <textarea id="net-msg" maxlength="90">Landed my first internship! Coffee when you get back?</textarea>
+    </div>
+    <div class="net-row">
+      <button class="net-btn primary" id="net-send">Send</button>
+      <button class="net-btn" id="net-play">Play the whole trip</button>
+      <button class="net-btn" id="net-back" disabled>Back</button>
+      <button class="net-btn" id="net-next" disabled>Next step</button>
+    </div>
+
+    <div class="net-stage">
+      <svg viewBox="0 0 800 360" role="img" aria-labelledby="net-svgt" id="net-svg">
+        <title id="net-svgt">A map of the path an email takes: your phone, home Wi-Fi, your internet provider, routers in Seattle and Portland, an internet exchange, a cable landing station on the Oregon coast, an undersea cable across the Pacific, a landing station in Japan, a router in Tokyo, and your friend's phone.</title>
+        <defs>
+          <pattern id="net-waves" width="24" height="12" patternUnits="userSpaceOnUse"><path d="M0 6 q6 -5 12 0 t12 0" fill="none" stroke="#B9D3E6" stroke-width="1.2"/></pattern>
+        </defs>
+        <rect x="0" y="0" width="800" height="360" fill="#FCFCFA"/>
+        <!-- ocean -->
+        <path d="M500 0 H800 V360 H500 C520 300 480 250 505 190 C530 130 485 70 500 0 Z" fill="#DCEBF5"/>
+        <path d="M500 0 H800 V360 H500 C520 300 480 250 505 190 C530 130 485 70 500 0 Z" fill="url(#net-waves)" opacity=".7"/>
+        <text x="600" y="345" text-anchor="middle" font-family="Inter,Arial" font-size="12" fill="#3E5A73">Pacific Ocean</text>
+        <!-- land at right (Japan) -->
+        <path d="M720 0 H800 V360 H735 C760 300 715 240 740 180 C765 120 715 60 720 0 Z" fill="#F7F7F4" stroke="#E7E7E2"/>
+        <g id="net-links"></g>
+        <g id="net-nodes"></g>
+        <g id="net-pkts"></g>
+        <g id="net-evesym" transform="translate(395,245)">
+          <circle r="11" fill="#14181D"/>
+          <path d="M-7 0 q7 -7 14 0 q-7 7 -14 0z" fill="#E4FF32"/><circle r="2.6" fill="#14181D"/>
+          <text x="0" y="26" text-anchor="middle" font-family="Inter,Arial" font-size="10" fill="#3E454E">someone watching</text>
+        </g>
+      </svg>
+    </div>
+
+    <p class="net-step" id="net-stepno" aria-hidden="true"></p>
+    <p class="net-cap" id="net-cap" aria-live="polite">Write a message (or keep this one) and press <strong>Send</strong>.</p>
+    <div class="net-packets" id="net-tray" aria-label="Packets"></div>
+
+    <div class="net-eve" id="net-eve" hidden>
+      <div class="k">What the person watching the internet exchange sees</div>
+      <code id="net-evetext" aria-live="polite"></code>
+    </div>
+    <div class="net-row" id="net-tools" hidden>
+      <button class="net-btn" id="net-enc" aria-pressed="true">Encryption: on</button>
+      <button class="net-btn" id="net-cut" aria-pressed="false">Cut the Seattle cable</button>
+      <button class="net-btn primary" id="net-again">Send again</button>
+    </div>
+    <ul class="net-take" id="net-take" hidden>
+      <li><strong>Your email crossed equipment owned by many different companies,</strong> none of them yours.</li>
+      <li><strong>Anyone along the path could read it unless it was encrypted.</strong> Try turning encryption off and sending again.</li>
+      <li><strong>No single path is required.</strong> Cut a cable and watch the packets go around it. That is why the internet is hard to break, and why one business can still go dark if its own connection fails.</li>
+    </ul>
+    <p class="net-note">A simplified map: real email also passes through mail servers, and a real trip crosses many more routers. The order of events is the real one.</p>
+  </div>
+</div>
+<script>
+(function(){
+  var root=document.getElementById('net'); if(!root) return;
+  var $=function(id){return document.getElementById(id);};
+  var NS='http://www.w3.org/2000/svg';
+  var reduce=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* map */
+  var N={
+    phone:{x:40,y:285,l:'Your phone',t:'phone'},
+    wifi:{x:120,y:285,l:'Home Wi-Fi',t:'wifi'},
+    isp:{x:200,y:225,l:'Internet provider',t:'box'},
+    sea:{x:290,y:130,l:'Router, Seattle',t:'router'},
+    pdx:{x:290,y:310,l:'Router, Portland',t:'router'},
+    ix:{x:395,y:200,l:'Internet exchange',t:'box'},
+    coast:{x:478,y:200,l:'Cable landing, Oregon coast',t:'land'},
+    jpl:{x:735,y:115,l:'Cable landing, Japan',t:'land'},
+    tok:{x:735,y:235,l:'Router, Tokyo',t:'router'},
+    friend:{x:770,y:320,l:"Friend's phone",t:'phone'}
+  };
+  var E=[['phone','wifi','radio'],['wifi','isp','copper'],['isp','sea','fiber'],['isp','pdx','fiber'],['sea','ix','fiber'],['pdx','ix','fiber'],['ix','coast','fiber'],['coast','jpl','sea'],['jpl','tok','fiber'],['tok','friend','radio']];
+  var linkEl={};
+  function mk(tag,attrs,parent){var e=document.createElementNS(NS,tag);for(var k in attrs)e.setAttribute(k,attrs[k]);if(parent)parent.appendChild(e);return e;}
+  var gl=$('net-links'),gn=$('net-nodes'),gp=$('net-pkts');
+  E.forEach(function(e){
+    var a=N[e[0]],b=N[e[1]],d;
+    if(e[2]==='sea'){d='M'+a.x+' '+a.y+' C 580 260, 650 40, '+b.x+' '+b.y;}
+    else d='M'+a.x+' '+a.y+' L'+b.x+' '+b.y;
+    var st={radio:['#B4BBC4','2','3 5'],copper:['#B5651D','3',''],fiber:['#D61F69','2.5',''],sea:['#1F4E79','3.5','']}[e[2]];
+    var p=mk('path',{d:d,fill:'none',stroke:st[0],'stroke-width':st[1],'stroke-dasharray':st[2],'stroke-linecap':'round'},gl);
+    linkEl[e[0]+'-'+e[1]]=p;
+  });
+  // legend
+  var lg=mk('g',{transform:'translate(14,18)'},gl);
+  [['#B4BBC4','3 5','signal (radio waves)'],['#B5651D','','copper wire'],['#D61F69','','fiber optic cable'],['#1F4E79','','undersea cable']].forEach(function(r,i){
+    mk('line',{x1:0,y1:i*16,x2:22,y2:i*16,stroke:r[0],'stroke-width':3,'stroke-dasharray':r[1]},lg);
+    var t=mk('text',{x:30,y:i*16+4,'font-family':'Inter,Arial','font-size':11,fill:'#3E454E'},lg);t.textContent=r[2];
+  });
+  // cut mark
+  var cutMark=mk('g',{opacity:0},gl);
+  mk('path',{d:'M333 158 l14 14 M347 158 l-14 14',stroke:'#D61F69','stroke-width':4,'stroke-linecap':'round'},cutMark);
+  Object.keys(N).forEach(function(k){
+    var n=N[k],g=mk('g',{transform:'translate('+n.x+','+n.y+')'},gn);
+    if(n.t==='phone'){mk('rect',{x:-8,y:-14,width:16,height:28,rx:3,fill:'#14181D'},g);mk('rect',{x:-6,y:-10,width:12,height:18,fill:'#E4FF32'},g);}
+    else if(n.t==='wifi'){mk('rect',{x:-13,y:-6,width:26,height:12,rx:3,fill:'#14181D'},g);mk('path',{d:'M-8 -12 q8 -8 16 0 M-4 -9 q4 -4 8 0',stroke:'#14181D','stroke-width':2,fill:'none'},g);}
+    else if(n.t==='router'){mk('circle',{r:11,fill:'#fff',stroke:'#14181D','stroke-width':2},g);mk('path',{d:'M-6 0 h12 M0 -6 v12',stroke:'#D61F69','stroke-width':2.4},g);}
+    else if(n.t==='land'){mk('rect',{x:-10,y:-10,width:20,height:20,fill:'#1F4E79'},g);mk('rect',{x:-4,y:-4,width:8,height:8,fill:'#fff'},g);}
+    else {mk('rect',{x:-14,y:-11,width:28,height:22,rx:2,fill:'#fff',stroke:'#14181D','stroke-width':2},g);mk('path',{d:'M-8 -4 h16 M-8 1 h16 M-8 6 h10',stroke:'#3E454E','stroke-width':1.5},g);}
+    var lbl=n.l, ty=(n.y>260?26:(k==='sea'?-18:28)), anchor='middle', tx=0;
+    if(k==='ix'){ty=-18;} if(k==='coast'){ty=30;}
+    if(k==='jpl'){anchor='end';tx=-2;ty=-18;} if(k==='tok'){anchor='end';tx=-16;ty=4;} if(k==='friend'){anchor='end';tx=-14;ty=4;}
+    var t=mk('text',{x:tx,y:ty,'text-anchor':anchor,'font-family':'Inter,Arial','font-size':12,'font-weight':600,fill:'#14181D'},g);t.textContent=lbl;
+  });
+
+  /* paths */
+  var P1=['phone','wifi','isp','sea','ix','coast','jpl','tok','friend'];
+  var P2=['phone','wifi','isp','pdx','ix','coast','jpl','tok','friend'];
+  var cut=false, encOn=true;
+  function geomFor(path){ // list of [x,y] samples along the route
+    var pts=[];
+    for(var i=0;i<path.length-1;i++){
+      var el=linkEl[path[i]+'-'+path[i+1]], L=el.getTotalLength(), n=Math.max(8,Math.round(L/6));
+      for(var j=(i?1:0);j<=n;j++){var p=el.getPointAtLength(L*j/n);pts.push({x:p.x,y:p.y,node:(j===n?path[i+1]:(j===0?path[i]:null))});}
+    }
+    return pts;
+  }
+
+  /* message to packets */
+  var NPK=6, packets=[], cipherCache={};
+  function scramble(s,seed){var c='ABCDEFGHJKMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789+/',o='',x=seed*9301+49297;for(var i=0;i<Math.max(10,s.length);i++){x=(x*9301+49297)%233280;o+=c[x%c.length];}return o;}
+  function makePackets(){
+    var m=$('net-msg').value.trim()||'Hello!';
+    var size=Math.ceil(m.length/NPK);
+    packets=[];
+    for(var i=0;i<NPK;i++){
+      var chunk=m.slice(i*size,(i+1)*size);
+      var route=cut?P2:(Math.random()<.5?P1:P2);
+      packets.push({n:i+1,text:chunk,route:route,pts:geomFor(route),pos:0,delay:i*90+Math.random()*120,speed:1.6+Math.random()*1.2,el:null,arrived:false,arrT:0});
+    }
+  }
+  function drawTray(showRoute){
+    var tr=$('net-tray');tr.innerHTML='';
+    packets.forEach(function(p){
+      var d=document.createElement('div');d.className='net-pk'+(p.arrived&&step>=6?' arrived':'');
+      d.innerHTML='<b>Packet '+p.n+' of '+NPK+'</b><br>to: Tokyo &middot; data: '+(encOn?esc(scramble(p.text,p.n*7+p.text.length)):'&ldquo;'+esc(p.text)+'&rdquo;')+(showRoute?'<br><b>via '+(p.route===P1?'Seattle':'Portland')+'</b>':'');
+      tr.appendChild(d);
+    });
+  }
+  function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+
+  /* steps: target node each packet travels to */
+  var S=[
+    {to:null,t:'<strong>Your phone breaks the email into packets.</strong> Six small chunks, each labeled with where it is going and its number, so it can be put back in order. With encryption on, the data inside each packet is scrambled.'},
+    {to:'wifi',t:'<strong>A signal.</strong> Your phone sends the packets as radio waves to your Wi-Fi router, a few feet away. Anyone nearby can pick up those waves, which is one reason the scrambling matters.'},
+    {to:'isp',t:'<strong>A wire.</strong> The router passes the packets onto a copper cable that leaves your building and runs under the street to your internet provider.'},
+    {to:'coast',t:'<strong>Routers pick the next step.</strong> Your provider hands the packets to fiber optic cables, glass strands carrying pulses of light. Each router only picks the next step, so some packets go through Seattle and some through Portland. At the internet exchange, many companies\u2019 networks meet and swap traffic.'},
+    {to:'jpl',t:'<strong>Under the ocean.</strong> At a landing station on the Oregon coast, the packets go into a cable on the floor of the Pacific. Nearly all data between continents crosses the sea this way, not through satellites.'},
+    {to:'friend',t:'<strong>Back together.</strong> The packets reach Japan, cross a router in Tokyo, and arrive at your friend\u2019s phone, often out of order. Their phone uses the numbers to put the email back together and unscrambles it. Total time: well under a second.'},
+    {to:'done',t:'<strong>What this means for a business.</strong> Now try the buttons: turn encryption off and see what the person watching gets, or cut a cable and watch the packets go around it.'}
+  ];
+  var step=-1, anim=null;
+
+  function placeAll(){packets.forEach(function(p){if(!p.el){p.el=mk('g',{},gp);mk('rect',{x:-9,y:-7,width:18,height:14,rx:2,fill:'#FF3D8A',stroke:'#14181D','stroke-width':1.2},p.el);var t=mk('text',{x:0,y:4,'text-anchor':'middle','font-family':'Inter,Arial','font-size':9,'font-weight':700,fill:'#14181D'},p.el);t.textContent=p.n;}
+    var q=p.pts[Math.min(p.pts.length-1,Math.floor(p.pos))];p.el.setAttribute('transform','translate('+q.x+','+q.y+')');});}
+  function targetIndex(p,node){if(node==='done'||node==='friend')return p.pts.length-1;for(var i=0;i<p.pts.length;i++)if(p.pts[i].node===node)return i;return 0;}
+
+  var eveSeen=[], arrivalOrder=[];
+  function run(node,cb){
+    if(anim)cancelAnimationFrame(anim);
+    var t0=performance.now();
+    packets.forEach(function(p){p.target=targetIndex(p,node);p.start=p.pos;});
+    function tick(now){
+      var el=now-t0, moving=false;
+      packets.forEach(function(p){
+        if(p.pos<p.target){
+          var prev=Math.floor(p.pos);
+          if(reduce){p.pos=p.target;}
+          else if(el>p.delay*(step===1?1:0.6)){p.pos=Math.min(p.target,p.pos+p.speed*(step===4?2.2:1));}
+          if(p.pos<p.target)moving=true;
+          for(var j=prev;j<=Math.floor(p.pos);j++){
+            if(p.pts[j].node==='ix'&&!p.seen){p.seen=true;eveSeen.push(encOn?scramble(p.text,p.n*7+p.text.length):'"'+p.text+'"');showEve();}
+          }
+          if(Math.floor(p.pos)===p.pts.length-1&&!p.arrived){p.arrived=true;arrivalOrder.push(p.n);}
+        }
+      });
+      placeAll();
+      if(moving)anim=requestAnimationFrame(tick);else{anim=null;if(cb)cb();}
+    }
+    anim=requestAnimationFrame(tick);
+  }
+  function showEve(){if(!eveSeen.length)return;$('net-eve').hidden=false;$('net-evetext').textContent=eveSeen.join('  ');}
+
+  function setStep(i,animate){
+    step=i;var s=S[i];
+    $('net-stepno').textContent='Step '+(i+1)+' of '+S.length;
+    var cap=s.t;
+    if(i===5){cap+=' <br><span style="font-size:.88rem;color:#5A626C">Arrival order this time: '+arrivalOrderText()+'.</span>';}
+    $('net-cap').innerHTML=cap;
+    $('net-back').disabled=i<=0;$('net-next').disabled=i>=S.length-1;
+    $('net-tools').hidden=i<S.length-1;$('net-take').hidden=i<S.length-1;
+    drawTray(i>=3);
+  }
+  function arrivalOrderText(){return arrivalOrder.length?arrivalOrder.join(', '):'still on the way';}
+
+  function advance(){
+    var next=step+1; if(next>=S.length)return;
+    $('net-next').disabled=true;$('net-back').disabled=true;
+    var node=S[next].to;
+    step=next; setStep(next);
+    if(node&&node!=='done'){$('net-next').disabled=true;run(node,function(){setStep(next);});}
+  }
+  function goBack(){ // replay from scratch up to previous step, instantly
+    var target=step-1; startTrip(false); var r=reduce; reduce=true;
+    for(var i=1;i<=target;i++){var node=S[i].to;if(node&&node!=='done'){packets.forEach(function(p){p.pos=targetIndex(p,node);var q=p.pts[p.pos];});
+      packets.forEach(function(p){for(var j=0;j<=p.pos;j++){if(p.pts[j].node==='ix'&&!p.seen){p.seen=true;eveSeen.push(encOn?scramble(p.text,p.n*7+p.text.length):'"'+p.text+'"');}}if(p.pos===p.pts.length-1&&!p.arrived){p.arrived=true;arrivalOrder.push(p.n);}});}}
+    reduce=r; placeAll(); showEve(); setStep(target);
+  }
+  function startTrip(go){
+    if(anim){cancelAnimationFrame(anim);anim=null;}
+    gp.innerHTML=''; eveSeen=[]; arrivalOrder=[]; $('net-eve').hidden=true;
+    makePackets(); placeAll(); setStep(0);
+    $('net-send').textContent='Start over';
+  }
+  $('net-send').addEventListener('click',function(){startTrip(true);});
+  $('net-next').addEventListener('click',advance);
+  $('net-back').addEventListener('click',goBack);
+  var playTimer=null, playing=false;
+  function stopPlay(){playing=false;if(playTimer){clearTimeout(playTimer);playTimer=null;}$('net-play').textContent='Play the whole trip';}
+  function playAll(pause){
+    stopPlay(); startTrip(true); playing=true; $('net-play').textContent='Stop';
+    $('net-next').disabled=true;$('net-back').disabled=true;
+    function nextStep(){
+      if(!playing)return;
+      if(step>=S.length-1){stopPlay();setStep(step);return;}
+      var nx=step+1,node=S[nx].to; step=nx; setStep(nx);
+      $('net-next').disabled=true;$('net-back').disabled=true;
+      var after=function(){if(!playing)return;if(nx>=S.length-1){stopPlay();setStep(nx);return;}setStep(nx);$('net-next').disabled=true;$('net-back').disabled=true;playTimer=setTimeout(nextStep,pause);};
+      if(node&&node!=='done')run(node,after);else after();
+    }
+    playTimer=setTimeout(nextStep,pause);
+  }
+  $('net-play').addEventListener('click',function(){if(playing){stopPlay();setStep(step);}else playAll(reduce?600:3200);});
+  $('net-again').addEventListener('click',function(){playAll(reduce?300:1200);});
+  $('net-send').addEventListener('click',stopPlay,true);
+  $('net-enc').addEventListener('click',function(){encOn=!encOn;this.setAttribute('aria-pressed',encOn);this.textContent='Encryption: '+(encOn?'on':'off');
+    $('net-cap').innerHTML=encOn?'<strong>Encryption is on.</strong> Press Send again: the person watching sees only scrambled data.':'<strong>Encryption is off.</strong> Press Send again and look at what the person watching the internet exchange can read.';});
+  $('net-cut').addEventListener('click',function(){cut=!cut;this.setAttribute('aria-pressed',cut);this.textContent=cut?'Repair the Seattle cable':'Cut the Seattle cable';
+    cutMark.setAttribute('opacity',cut?1:0);linkEl['sea-ix'].setAttribute('opacity',cut?.25:1);linkEl['isp-sea'].setAttribute('opacity',cut?.25:1);
+    $('net-cap').innerHTML=cut?'<strong>A cable is cut.</strong> Press Send again: every packet now goes through Portland. The email still arrives.':'<strong>Cable repaired.</strong> Packets can use either path again.';});
+})();
+</script>
+
+
+<p>Three things in that trip matter for business. First, everything your company does online travels
+through equipment it does not own: your customer's card number crosses dozens of other organizations'
+routers on its way to you. Second, anyone along the path could look. Packets are like postcards, readable
+by anyone who handles them, unless the message is scrambled. Third, every connected device is a door.
+Every laptop, card reader, and smart thermostat on your network is a place where packets can come in, and
+security is mostly about controlling those doors.</p>
+
+<div class="kc"><div class="kc-tag">Key concept</div><div class="kc-term">Packets, routers, and protocols</div>
+<p>Data crosses a network in numbered <strong>packets</strong>, carried by signals (Wi-Fi, cell) and wires
+(copper, fiber, undersea cable). <strong>Routers</strong> each pick the next step. The
+<strong>internet</strong> is many separately owned networks that agree to pass each other's packets using
+shared rules called <strong>protocols</strong>.</p></div>
+<h3 id="s1-2">1.2 The three things security protects</h3>
+
+<p>Ask what an attack actually takes, and the answer is always one of three properties of information.
+Security people call the set the <strong>CIA triad</strong>. It has nothing to do with the spy agency; the
+letters stand for the three properties:</p>
+
+<ul>
+<li><strong>Confidentiality:</strong> only the right people can read it. For example, a stolen laptop full of
+customer Social Security numbers is a confidentiality failure.</li>
+<li><strong>Integrity:</strong> nobody can change it without being noticed. For example, an attacker who quietly
+changes a supplier's bank account number, so the next payment goes to them, has broken integrity.</li>
+<li><strong>Availability:</strong> the people who need it can reach it when they need it. For example, a
+hospital whose scheduling system is locked has lost availability, even if not one record leaves the
+building.</li>
+</ul>
+
+<p>Older breaches were mostly confidentiality failures: data read by the wrong people. Today's most common
+attack, ransomware, is mainly an availability attack. A hospital whose billing system is locked by an
+attacker has lost availability just as completely as if the building had flooded. That is why security
+stopped being only an IT topic and became a boardroom one. When you analyze any incident, name which of
+the three broke first, because the damage and the defense differ for each.</p>
+
+<div class="tryit" id="cia">
+  <div class="tryit-head">Quick quiz &middot; Which property was lost?</div>
+  <p class="tryit-intro">Five incidents. Say which of the three properties failed first, before you check.</p>
+  <div id="ciarows"></div>
+  <p class="tryit-note">Confidentiality: the wrong people can see it. Integrity: it was altered without detection. Availability: the people who need it cannot get to it. Most incidents eventually hit more than one; name the first.</p>
+</div>
+
+<script>
+(function(){
+  var host=document.getElementById('ciarows');
+  if(!host)return;
+  var F=["Confidentiality", "Integrity", "Availability"];
+  var R=[{"t": "Ransomware encrypts a hospital's scheduling system. No data leaves the building.", "a": "Availability", "why": "Nothing was stolen and nothing was changed, and the hospital still cannot see its patients. Availability is the property people forget until it is the only one that matters."}, {"t": "An employee's laptop with an unencrypted spreadsheet of customer Social Security numbers is stolen from a car.", "a": "Confidentiality", "why": "The data is intact and the company still has it. The problem is who else has it now."}, {"t": "An attacker changes the bank account number on a supplier's record so the next payment goes to them.", "a": "Integrity", "why": "The record was altered and nothing flagged it. The payment system worked perfectly on a fact that was no longer true."}, {"t": "A denial-of-service attack floods an online store's servers on the busiest shopping day of the year.", "a": "Availability", "why": "No data was touched. The store simply is not there for the customers who came, which on that day is the whole business."}, {"t": "A researcher finds a public web address that returns any patient's records if you guess the ID number.", "a": "Confidentiality", "why": "Nothing changed and nothing went down. Anyone who wants to look, can. This is the kind of exposure that is a breach whether or not anyone has looked yet."}];
+  R.forEach(function(r){
+    var row=document.createElement('div'); row.className='wrow';
+    row.innerHTML='<div class="wq">'+r.t+'</div><div class="wbtns">'
+      +F.map(function(f){return '<button type="button" data-f="'+f+'">'+f+'</button>';}).join('')
+      +'</div><div class="wout" role="status" aria-live="polite" hidden></div>';
+    host.appendChild(row);
+    var bs=row.querySelectorAll('button'), out=row.querySelector('.wout');
+    bs.forEach(function(b){
+      b.addEventListener('click',function(){
+        if(!out.hidden)return;
+        var ok=b.getAttribute('data-f')===r.a;
+        bs.forEach(function(x){x.disabled=true;});
+        b.className='you '+(ok?'right':'wrong');
+        if(!ok) bs.forEach(function(x){ if(x.getAttribute('data-f')===r.a) x.className='you right'; });
+        out.hidden=false; out.className='wout '+(ok?'yes':'no');
+        out.innerHTML='<b>'+r.a+'.</b> '+r.why;
+      });
+    });
+  });
+})();
+</script>
+
+<h3 id="s1-3">1.3 What encryption actually means</h3>
+
+<p>You have used encryption today, probably dozens of times, without seeing it. Every time a website shows
+a small padlock next to its address, encryption is working. So it is worth knowing what the word actually
+means.</p>
+
+<p><strong>Encryption</strong> is scrambling information so that only someone with the right key can
+unscramble it. The readable version is called <strong>plaintext</strong>. The scrambled version is called
+<strong>ciphertext</strong>. A message like &ldquo;Pay Cascadia $419&rdquo; turns into a string of
+characters that looks like random noise. Anyone can copy that noise. Nobody can read it without the
+key.</p>
+
+<p>The secret is not the method. The methods banks and hospitals use are published, and experts have spent
+decades trying to break them. The secret is the <strong>key</strong>, a very long random number. Guessing a
+modern key by trying every possibility would take ordinary computers far longer than the universe has
+existed. There are two main kinds, and you use both every day:</p>
+
+<ul>
+<li><strong>Symmetric encryption</strong> uses one key to lock and unlock. It is fast, which makes it good
+for large amounts of data, like everything stored on a laptop. The catch is sharing the key safely.</li>
+<li><strong>Public-key encryption</strong> solves that with a pair of keys. Think of a padlock you hand out
+to anyone, while you keep the only key that opens it. Anyone can snap your padlock shut on a box and send
+it to you. Only you can open it. Websites use this pair to agree on a fresh symmetric key with your
+browser, then switch to the faster kind.</li>
+</ul>
+
+<p>Businesses talk about encryption in two places: <strong>in transit</strong>, data moving across a
+network (what the padlock icon means), and <strong>at rest</strong>, data sitting in storage, like a
+customer spreadsheet on a laptop. If that laptop is stolen from a car, encryption at rest decides whether
+you lost a computer or lost your customers' trust.</p>
+
+<p><strong>Encryption is a stack, not a switch.</strong> When the news says encryption &ldquo;failed&rdquo;
+or &ldquo;is at risk,&rdquo; ask which layer they mean, because there are four, and each one fails
+differently:</p>
+
+<ol>
+<li><strong>The math.</strong> Every method rests on a math problem that is easy one way and extremely hard
+the other way. If someone finds a shortcut through the hard direction, every system using that method is
+weakened at once. This is the rarest failure and the most serious.</li>
+<li><strong>The code that does the math.</strong> Programmers turn the math into software, and software has
+bugs. A perfect method in buggy code is a strong lock on a weak door. Most &ldquo;encryption&rdquo; flaws
+in the news live here.</li>
+<li><strong>The keys, and the people who hold them.</strong> A key saved in a shared folder, or a laptop
+password on a sticky note in the laptop bag, defeats any math.</li>
+<li><strong>The login in front of it all.</strong> Passwords and two-factor authentication are not
+encryption. They decide who the system will unlock the data <em>for</em>. If an attacker logs in with a
+real employee's password and a stolen second factor, the system decrypts everything for them, because as
+far as it can tell, they are the employee.</li>
+</ol>
+
+<p>Encryption touches all three sides of the triad from section 1.2. It protects
+<strong>confidentiality</strong>: stolen encrypted data is noise to the thief, as long as the key was not
+stolen with it. It protects <strong>integrity</strong>, the side people miss: the public-key pair can also
+<em>sign</em> things, and a digital signature proves a file came from who it says and was not changed on
+the way. When your phone installs an update, it checks the signature first. And it can turn against
+<strong>availability</strong>: ransomware is encryption used as a weapon, where the attacker encrypts your
+files and keeps the key.</p>
+
+<p>For years, security people could say &ldquo;the math almost never fails.&rdquo; In December 2026 that
+got harder to say. The National Security Agency told operators of national security systems to
+&ldquo;immediately accelerate&rdquo; their move to new encryption methods, after AI companies disclosed
+discoveries affecting some encryption in use today. A joint government statement said the discoveries did
+not present an immediate and widespread threat, and as of this writing nobody had said publicly which
+methods were affected.<sup class="cite"><a href="#src-2" aria-label="Source 2">2</a></sup> Notice which layer the worry is about. It is not a bug in someone's code. It
+is the math. Try the three layers of the idea below.</p>
+
+<style>
+.enc{--green:#1E7A4C;--green-pale:#E3F4EA;--mono:'JetBrains Mono',ui-monospace,Menlo,Consolas,monospace}
+/* ---------- Encryption explorer (scoped to .enc) ---------- */
+.enc{border:1px solid var(--border);background:var(--off-white);margin:28px 0;font-size:15px}
+.enc *{box-sizing:border-box}
+.enc-head{background:var(--black);color:#fff;padding:16px 20px}
+.enc-head .t{font-family:var(--display);font-size:1.15rem;font-weight:600}
+.enc-head .s{color:#B4BBC4;font-size:.88rem;margin-top:2px}
+.enc-tabs{display:flex;border-bottom:1px solid var(--border);background:#fff}
+.enc-tabs button{flex:1;font:500 .85rem var(--sans);padding:12px 8px;border:0;border-bottom:3px solid transparent;background:none;color:var(--text-muted);cursor:pointer}
+.enc-tabs button[aria-selected="true"]{color:var(--text-dark);border-bottom-color:var(--pink)}
+.enc-tabs button:focus-visible,.enc button:focus-visible,.enc textarea:focus-visible,.enc select:focus-visible{outline:2px solid var(--magenta);outline-offset:2px}
+.enc-panel{padding:20px}
+.enc-panel[hidden]{display:none}
+.enc-lead{margin:0 0 14px;color:var(--text-dark)}
+.enc-label{display:block;font:600 .72rem var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--text-light);margin:14px 0 6px}
+.enc textarea{width:100%;min-height:64px;font:15px var(--sans);padding:10px 12px;border:1px solid #C9CED6;background:#fff;resize:vertical}
+.enc-box{font:13px/1.5 var(--mono);background:#fff;border:1px solid var(--border);padding:10px 12px;word-break:break-all;min-height:44px}
+.enc-box.cipher{background:var(--black);color:var(--yellow);border-color:var(--black)}
+.enc-box.key{color:var(--magenta)}
+.enc-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.enc-btn{font:500 .85rem var(--sans);padding:9px 14px;border:1px solid var(--text-dark);background:#fff;color:var(--text-dark);cursor:pointer}
+.enc-btn.primary{background:var(--text-dark);color:#fff}
+.enc-btn:hover{background:var(--magenta-pale)}
+.enc-btn.primary:hover{background:#2A3038}
+.enc-result{margin-top:10px;padding:10px 12px;border-left:4px solid var(--border);background:#fff;min-height:44px}
+.enc-result.ok{border-left-color:var(--green);background:var(--green-pale)}
+.enc-result.bad{border-left-color:var(--magenta);background:var(--magenta-pale)}
+.enc-note{font-size:.85rem;color:var(--text-light);margin:10px 0 0}
+.enc-divider{border:0;border-top:1px solid var(--border);margin:22px 0 4px}
+.enc-guess{display:grid;grid-template-columns:1fr;gap:6px}
+.enc-guess input[type=range]{width:100%;accent-color:var(--magenta)}
+.enc-big{font-family:var(--display);font-size:1.3rem;font-weight:600;margin:4px 0}
+.enc-sub{color:var(--text-muted);font-size:.9rem}
+
+/* padlock stepper */
+.enc-stage{background:#fff;border:1px solid var(--border)}
+.enc-stage svg{display:block;width:100%;height:auto}
+.enc-step-text{margin:12px 0 0;min-height:4.8em}
+.enc-dots{display:flex;gap:6px;align-items:center;margin-left:auto}
+.enc-dots span{width:8px;height:8px;border-radius:50%;background:#C9CED6}
+.enc-dots span.on{background:var(--magenta)}
+.enc .fade{transition:opacity .45s ease, transform .6s ease}
+.enc .off{opacity:0}
+
+/* layers */
+.enc-stack{display:flex;flex-direction:column;gap:6px}
+.enc-layer{display:flex;align-items:center;gap:12px;text-align:left;width:100%;font:500 .95rem var(--sans);padding:12px 14px;border:1px solid var(--border);background:#fff;cursor:pointer;color:var(--text-dark)}
+.enc-layer .n{font-family:var(--display);font-size:1.1rem;color:var(--magenta);width:1.2em}
+.enc-layer .d{font-weight:400;color:var(--text-light);font-size:.85rem;margin-left:auto;text-align:right}
+.enc-layer[aria-pressed="true"]{border-color:var(--text-dark);box-shadow:inset 4px 0 0 var(--pink)}
+.enc-layer.right{background:var(--green-pale);border-color:var(--green)}
+.enc-layer.wrong{background:var(--magenta-pale)}
+.enc-scen{background:#fff;border:1px solid var(--border);padding:14px;margin-bottom:12px}
+.enc-scen .k{font:600 .72rem var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--text-light)}
+.enc-scen p{margin:6px 0 0}
+.enc-score{font-size:.85rem;color:var(--text-light)}
+.enc-noscript{padding:16px 20px;color:var(--text-muted)}
+@media (max-width:480px){.enc-tabs button{font-size:.78rem;padding:10px 4px}.enc-layer .d{display:none}}
+@media (prefers-reduced-motion:reduce){.enc .fade{transition:none}}
+</style>
+<!-- ===== BEGIN encryption explorer block (paste into chapter) ===== -->
+<div class="enc" id="enc">
+  <div class="enc-head">
+    <div class="t">Try it: what encryption actually does</div>
+    <div class="s">Real encryption, running in your browser. Nothing you type leaves this page.</div>
+  </div>
+  <noscript><div class="enc-noscript">This interactive needs JavaScript. The ideas it shows are all in the text above: a key scrambles and unscrambles, a public padlock lets strangers share a secret, and encryption can fail at four different layers.</div></noscript>
+  <div class="enc-tabs" role="tablist" aria-label="Encryption explorer">
+    <button role="tab" id="enc-t1" aria-controls="enc-p1" aria-selected="true">1 · Lock and key</button>
+    <button role="tab" id="enc-t2" aria-controls="enc-p2" aria-selected="false" tabindex="-1">2 · Two keys</button>
+    <button role="tab" id="enc-t3" aria-controls="enc-p3" aria-selected="false" tabindex="-1">3 · Four layers</button>
+  </div>
+
+  <!-- Panel 1: symmetric, real AES -->
+  <div class="enc-panel" role="tabpanel" id="enc-p1" aria-labelledby="enc-t1">
+    <p class="enc-lead">Type a message. Your browser scrambles it with AES-256, a real one-key method that banks and governments use to protect stored data. Then try to unscramble it with the right key, and with the wrong one.</p>
+    <label class="enc-label" for="enc-plain">Your message (plaintext)</label>
+    <textarea id="enc-plain">Refund member 1040 $419 to the card ending 4417</textarea>
+    <span class="enc-label">The key (a very long random number)</span>
+    <div class="enc-box key" id="enc-key" aria-live="polite">making a key...</div>
+    <span class="enc-label">What anyone watching the network sees (ciphertext)</span>
+    <div class="enc-box cipher" id="enc-cipher" aria-live="polite">...</div>
+    <div class="enc-row">
+      <button class="enc-btn primary" id="enc-right">Unlock with the right key</button>
+      <button class="enc-btn" id="enc-wrong">Unlock with a different key</button>
+      <button class="enc-btn" id="enc-newkey">Make a new key</button>
+    </div>
+    <div class="enc-result" id="enc-out" aria-live="polite">Pick a button to try unlocking the message.</div>
+    <p class="enc-note">Notice what happens when you make a new key: same message, completely different noise. Real systems also mix in a random starting value each time, so even the same message with the same key never looks the same twice. This demo leaves that out so you can watch one thing change at a time.</p>
+
+    <hr class="enc-divider">
+    <span class="enc-label">Why not just guess the key?</span>
+    <div class="enc-guess">
+      <label for="enc-bits">Key length: <strong id="enc-bitsval">256</strong> bits</label>
+      <input type="range" id="enc-bits" min="0" max="5" step="1" value="5" aria-describedby="enc-guessout">
+      <div id="enc-guessout" aria-live="polite">
+        <div class="enc-big" id="enc-time">...</div>
+        <div class="enc-sub" id="enc-count">...</div>
+      </div>
+    </div>
+    <p class="enc-note">Assumes an attacker who can try one trillion keys every second and has to try every key. The universe is about 13.8 billion years old.</p>
+    <p class="enc-note"><strong>Careful with "256-bit" in the news.</strong> The number only compares locks of the same kind. Public-key methods (tab 2) use keys of different sizes and rest on different math, so a "256-bit" public-key method can be at risk while one-key AES-256 is still considered strong. Bigger number does not always mean safer. Always ask: 256 bits of <em>what</em>?</p>
+  </div>
+
+  <!-- Panel 2: public key padlock -->
+  <div class="enc-panel" role="tabpanel" id="enc-p2" aria-labelledby="enc-t2" hidden>
+    <p class="enc-lead">One-key encryption has a problem: how do you and a website you have never visited agree on a key, when anyone could be listening? The answer is a padlock you can give to strangers.</p>
+    <div class="enc-stage">
+      <svg viewBox="0 0 640 260" role="img" aria-labelledby="enc-svgt">
+        <title id="enc-svgt">Your browser on the left, a website on the right, and an eavesdropper in the middle of the network.</title>
+        <!-- network line -->
+        <line x1="150" y1="130" x2="490" y2="130" stroke="#C9CED6" stroke-width="2" stroke-dasharray="6 6"/>
+        <text x="320" y="245" text-anchor="middle" font-family="Inter,Arial" font-size="12" fill="#5A626C">the internet (anyone can watch)</text>
+        <!-- browser -->
+        <rect x="20" y="70" width="130" height="120" rx="8" fill="#F7F7F4" stroke="#14181D"/>
+        <rect x="20" y="70" width="130" height="18" rx="4" fill="#14181D"/>
+        <circle cx="31" cy="79" r="3" fill="#FF3D8A"/><circle cx="41" cy="79" r="3" fill="#E4FF32"/>
+        <text x="85" y="210" text-anchor="middle" font-family="Inter,Arial" font-size="13" font-weight="600" fill="#14181D">You (browser)</text>
+        <!-- website -->
+        <rect x="490" y="70" width="130" height="120" rx="8" fill="#F7F7F4" stroke="#14181D"/>
+        <text x="555" y="210" text-anchor="middle" font-family="Inter,Arial" font-size="13" font-weight="600" fill="#14181D">Website</text>
+        <!-- eavesdropper -->
+        <g transform="translate(320,60)">
+          <circle cx="0" cy="0" r="16" fill="#3E454E"/>
+          <rect x="-13" y="-5" width="26" height="8" rx="4" fill="#14181D"/>
+          <text x="0" y="34" text-anchor="middle" font-family="Inter,Arial" font-size="12" fill="#3E454E">eavesdropper</text>
+        </g>
+        <g id="enc-eve-sees" class="fade off"><text x="344" y="64" text-anchor="start" font-family="Inter,Arial" font-size="13" font-weight="600" fill="#D61F69" id="enc-eve-text">sees it</text></g>
+
+        <!-- private key, stays at website -->
+        <g id="enc-priv" class="fade off" transform="translate(585,165)">
+          <circle cx="0" cy="0" r="7" fill="none" stroke="#D61F69" stroke-width="3"/>
+          <rect x="6" y="-2" width="18" height="4" fill="#D61F69"/><rect x="18" y="2" width="3" height="5" fill="#D61F69"/>
+          <text x="-2" y="-12" text-anchor="middle" font-family="Inter,Arial" font-size="10" fill="#D61F69">private key</text>
+        </g>
+        <!-- open padlock (public key) -->
+        <g id="enc-pad" class="fade off" transform="translate(530,120)">
+          <path d="M-9,-4 v-8 a9,9 0 0 1 18,0 v-2" fill="none" stroke="#14181D" stroke-width="3"/>
+          <rect x="-13" y="-4" width="26" height="20" rx="3" fill="#E4FF32" stroke="#14181D" stroke-width="2"/>
+          <text x="0" y="32" text-anchor="middle" font-family="Inter,Arial" font-size="10" fill="#14181D">public padlock</text>
+        </g>
+        <!-- secret key made by browser -->
+        <g id="enc-secret" class="fade off" transform="translate(70,135)">
+          <circle cx="0" cy="0" r="6" fill="none" stroke="#1E7A4C" stroke-width="3"/>
+          <rect x="5" y="-2" width="15" height="4" fill="#1E7A4C"/>
+          <text x="10" y="22" text-anchor="middle" font-family="Inter,Arial" font-size="10" fill="#1E7A4C">new secret key</text>
+        </g>
+        <!-- locked box -->
+        <g id="enc-boxg" class="fade off" transform="translate(110,128)">
+          <rect x="-18" y="-14" width="36" height="28" rx="3" fill="#B5185A"/>
+          <path d="M-6,-14 v-6 a6,6 0 0 1 12,0 v6" fill="none" stroke="#14181D" stroke-width="2.5"/>
+          <rect x="-8" y="-6" width="16" height="12" rx="2" fill="#E4FF32" stroke="#14181D" stroke-width="1.5"/>
+        </g>
+        <!-- shared key on both sides -->
+        <g id="enc-shared" class="fade off">
+          <text x="85" y="160" text-anchor="middle" font-family="Inter,Arial" font-size="11" font-weight="600" fill="#1E7A4C">secret key</text>
+          <text x="555" y="160" text-anchor="middle" font-family="Inter,Arial" font-size="11" font-weight="600" fill="#1E7A4C">secret key</text>
+          <text x="320" y="152" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="12" fill="#14181D">x7Kq9#vR2...</text>
+        </g>
+      </svg>
+    </div>
+    <p class="enc-step-text" id="enc-steptext" aria-live="polite"></p>
+    <div class="enc-row">
+      <button class="enc-btn" id="enc-back">Back</button>
+      <button class="enc-btn primary" id="enc-next">Next</button>
+      <div class="enc-dots" id="enc-dots" aria-hidden="true"></div>
+    </div>
+    <p class="enc-note">Real websites use a cleverer version of this handshake, but the idea is the same: one piece everyone can see, and one piece that never leaves the website. This is the public-key layer that post-quantum cryptography replaces.</p>
+  </div>
+
+  <!-- Panel 3: four layers -->
+  <div class="enc-panel" role="tabpanel" id="enc-p3" aria-labelledby="enc-t3" hidden>
+    <p class="enc-lead">When the news says "encryption failed," it almost never means the same thing twice. Read each case and pick the layer that broke.</p>
+    <div class="enc-scen">
+      <div class="k" id="enc-qnum">Case 1 of 5</div>
+      <p id="enc-q"></p>
+    </div>
+    <div class="enc-stack" id="enc-stack">
+      <button class="enc-layer" data-layer="login" aria-pressed="false"><span class="n">4</span>The login<span class="d">who the data gets unlocked for</span></button>
+      <button class="enc-layer" data-layer="keys" aria-pressed="false"><span class="n">3</span>The keys and people<span class="d">who holds the key, and where</span></button>
+      <button class="enc-layer" data-layer="code" aria-pressed="false"><span class="n">2</span>The code<span class="d">the software that does the math</span></button>
+      <button class="enc-layer" data-layer="math" aria-pressed="false"><span class="n">1</span>The math<span class="d">the hard problem underneath</span></button>
+    </div>
+    <div class="enc-result" id="enc-fb" aria-live="polite">The bottom layer is the foundation. Everything above it depends on it.</div>
+    <div class="enc-row">
+      <button class="enc-btn primary" id="enc-qnext" hidden>Next case</button>
+      <span class="enc-score" id="enc-score"></span>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+  var root=document.getElementById('enc'); if(!root) return;
+  var $=function(id){return document.getElementById(id);};
+
+  /* tabs */
+  var tabs=[].slice.call(root.querySelectorAll('[role=tab]'));
+  function showTab(t){tabs.forEach(function(b){var on=b===t;b.setAttribute('aria-selected',on);b.tabIndex=on?0:-1;$(b.getAttribute('aria-controls')).hidden=!on;});}
+  tabs.forEach(function(b,i){
+    b.addEventListener('click',function(){showTab(b);});
+    b.addEventListener('keydown',function(e){var d=e.key==='ArrowRight'?1:e.key==='ArrowLeft'?-1:0;if(!d)return;var n=tabs[(i+d+tabs.length)%tabs.length];showTab(n);n.focus();});
+  });
+
+  /* panel 1: real AES-GCM */
+  var subtle=window.crypto&&window.crypto.subtle, key=null, enc=new TextEncoder(), dec=new TextDecoder(), iv=new Uint8Array(12), lastCt=null, pending=0;
+  function hex(b){return [].map.call(new Uint8Array(b),function(x){return ('0'+x.toString(16)).slice(-2);}).join('');}
+  function b64(b){var s='',a=new Uint8Array(b);for(var i=0;i<a.length;i++)s+=String.fromCharCode(a[i]);return btoa(s);}
+  function setOut(msg,cls){var o=$('enc-out');o.textContent=msg;o.className='enc-result'+(cls?' '+cls:'');}
+  function newKey(){
+    if(!subtle){$('enc-key').textContent='Your browser blocked the encryption tools on this page. Try opening the book in Chrome, Safari, Edge, or Firefox.';$('enc-cipher').textContent='';return Promise.resolve();}
+    return subtle.generateKey({name:'AES-GCM',length:256},true,['encrypt','decrypt']).then(function(k){key=k;return subtle.exportKey('raw',k);}).then(function(raw){
+      $('enc-key').textContent=hex(raw);setOut('New key made. The message below was scrambled again with it.');return run();});
+  }
+  function run(){
+    if(!key) return Promise.resolve();
+    var my=++pending;
+    return subtle.encrypt({name:'AES-GCM',iv:iv},key,enc.encode($('enc-plain').value)).then(function(ct){if(my!==pending)return;lastCt=ct;$('enc-cipher').textContent=b64(ct);});
+  }
+  $('enc-plain').addEventListener('input',function(){run();setOut('Pick a button to try unlocking the message.');});
+  $('enc-newkey').addEventListener('click',newKey);
+  $('enc-right').addEventListener('click',function(){
+    if(!lastCt)return;
+    subtle.decrypt({name:'AES-GCM',iv:iv},key,lastCt).then(function(pt){setOut('Unlocked: "'+dec.decode(pt)+'"','ok');});
+  });
+  $('enc-wrong').addEventListener('click',function(){
+    if(!lastCt)return;
+    subtle.generateKey({name:'AES-GCM',length:256},false,['decrypt']).then(function(k2){return subtle.decrypt({name:'AES-GCM',iv:iv},k2,lastCt);})
+      .then(function(){setOut('Unlocked?','ok');},function(){setOut('Rejected. A different key gets nothing: not a partial message, not a hint about how close it was. It also cannot tell whether one letter of the noise was changed on the way, so the lock protects integrity too.','bad');});
+  });
+  newKey();
+
+  /* guess meter */
+  var steps=[8,40,56,80,128,256];
+  function fmtYears(log10y){
+    if(log10y<-7) return 'Under a second';
+    var sec=Math.pow(10,log10y)*31557600;
+    if(log10y<-5.5) return Math.round(sec)+' seconds';
+    if(log10y<-3.5) return Math.round(sec/60)+' minutes';
+    if(log10y<-2.5) return Math.round(sec/3600)+' hours';
+    if(log10y<0) return Math.round(sec/86400)+' days';
+    if(log10y<6) return Math.round(Math.pow(10,log10y)).toLocaleString()+' years';
+    if(log10y<9) return (Math.pow(10,log10y)/1e6).toFixed(log10y<7?1:0)+' million years';
+    var times=log10y-Math.log10(13.8e9);
+    if(times<1) return (Math.pow(10,log10y)/1e9).toFixed(1)+' billion years';
+    var m=Math.pow(10,times%1), e=Math.floor(times);
+    return 'About '+m.toFixed(1)+' × 10'+sup(e)+' times the age of the universe';
+  }
+  function sup(n){var map={'0':'⁰','1':'¹','2':'²','3':'³','4':'⁴','5':'⁵','6':'⁶','7':'⁷','8':'⁸','9':'⁹'};return String(n).split('').map(function(c){return map[c];}).join('');}
+  function guess(){
+    var bits=steps[+$('enc-bits').value];$('enc-bitsval').textContent=bits;
+    var log10keys=bits*Math.log10(2), log10years=log10keys-12-Math.log10(31557600);
+    $('enc-time').textContent=fmtYears(log10years);
+    var m=Math.pow(10,log10keys%1), e=Math.floor(log10keys);
+    $('enc-count').textContent=(bits<=40?Math.pow(2,bits).toLocaleString():'About '+m.toFixed(1)+' × 10'+sup(e))+' possible keys'+(bits===8?' (a toy lock)':bits===56?' (the old U.S. standard, retired after it was cracked publicly in the late 1990s)':bits===256?' (what this demo uses)':'');
+  }
+  $('enc-bits').addEventListener('input',guess);guess();
+
+  /* panel 2: padlock stepper */
+  var S=[
+    {show:[],eve:'',t:'You want to send your card number to a website you have never visited. Anyone on the network can see everything that passes. How do you two agree on a secret key without the eavesdropper hearing it?'},
+    {show:['enc-priv','enc-pad'],eve:'',t:'The website has a matched pair. A public padlock that it hands out to anyone, and a private key, the only thing that opens that padlock. The private key never leaves the website.'},
+    {show:['enc-priv','enc-pad'],eve:'sees the open padlock',move:'pad',t:'The website sends you an open copy of its padlock. The eavesdropper gets a copy too. That is fine: a padlock only locks things. It cannot open anything.'},
+    {show:['enc-priv','enc-pad','enc-secret'],eve:'',move:'pad',t:'Your browser makes a brand-new secret key, just for this visit.'},
+    {show:['enc-priv','enc-boxg'],eve:'sees a locked box',move:'boxmid',t:'Your browser puts the secret key in a box and snaps the website\u2019s padlock shut on it. Now even you cannot open the box. The box crosses the network, and the eavesdropper sees only a locked box.'},
+    {show:['enc-priv','enc-boxg'],eve:'',move:'boxend',t:'The website opens the box with its private key. It is the only one in the world that can.'},
+    {show:['enc-priv','enc-shared'],eve:'sees only noise',t:'Now you and the website share a secret key that never crossed the network in the open. From here on you both switch to the fast one-key kind from tab 1. That is what the little padlock next to a web address means.'}
+  ];
+  var cur=0,dots=$('enc-dots');
+  S.forEach(function(){dots.appendChild(document.createElement('span'));});
+  var pos={pad:['translate(530,120)','translate(110,120)'],box:['translate(110,128)','translate(320,128)','translate(530,128)']};
+  function step(i){
+    cur=Math.max(0,Math.min(S.length-1,i));var s=S[cur];
+    ['enc-priv','enc-pad','enc-secret','enc-boxg','enc-shared'].forEach(function(id){$(id).classList.toggle('off',s.show.indexOf(id)<0);});
+    $('enc-pad').setAttribute('transform',s.move==='pad'?pos.pad[1]:pos.pad[0]);
+    $('enc-boxg').setAttribute('transform',s.move==='boxend'?pos.box[2]:s.move==='boxmid'?pos.box[1]:pos.box[0]);
+    $('enc-eve-sees').classList.toggle('off',!s.eve);$('enc-eve-text').textContent=s.eve;
+    $('enc-steptext').textContent=s.t;
+    [].forEach.call(dots.children,function(d,j){d.className=j===cur?'on':'';});
+    $('enc-back').disabled=cur===0;$('enc-next').textContent=cur===S.length-1?'Start over':'Next';
+  }
+  $('enc-next').addEventListener('click',function(){step(cur===S.length-1?0:cur+1);});
+  $('enc-back').addEventListener('click',function(){step(cur-1);});
+  step(0);
+
+  /* panel 3: which layer failed */
+  var Q=[
+    {q:'A sales rep\u2019s laptop is stolen from a car. The disk is encrypted. The password is on a sticky note in the laptop bag.',a:'keys',why:'The math and the code were fine. The key traveled with the lock. That is a people problem.'},
+    {q:'An attacker texts an employee pretending to be IT, gets them to approve a fake sign-in prompt, and logs in to the customer database. Everything inside is encrypted.',a:'login',why:'The system decrypted everything for the attacker, because as far as it could tell, they were the employee. Encryption does not check who is asking. The login does.'},
+    {q:'A bug in a widely used encryption library lets anyone ask a server for a chunk of its memory, which sometimes contains passwords and private keys.',a:'code',why:'The method was sound. The software that carried it out had a bug. Most "encryption flaws" in the news live here, and they get fixed with an update.'},
+    {q:'Researchers announce a shortcut through the hard math problem behind a public-key method used across the internet. Every system using that method is weakened at once.',a:'math',why:'This is the rare one, and the most serious, because no update to one company\u2019s software fixes it. Everyone has to switch methods. That is the worry behind the move to post-quantum cryptography.'},
+    {q:'A company keeps its encryption keys in the same shared folder as the encrypted files, and a contractor\u2019s account gets access to the whole folder.',a:'keys',why:'Storing the key next to the lock is like taping a house key to the front door. Who can reach the keys matters as much as how strong they are.'}
+  ];
+  var qi=0,right=0,answered=false,layers=[].slice.call(root.querySelectorAll('.enc-layer'));
+  var names={login:'the login',keys:'the keys and people',code:'the code',math:'the math'};
+  function showQ(){answered=false;$('enc-qnum').textContent='Case '+(qi+1)+' of '+Q.length;$('enc-q').textContent=Q[qi].q;
+    layers.forEach(function(l){l.className='enc-layer';l.setAttribute('aria-pressed','false');});
+    $('enc-fb').className='enc-result';$('enc-fb').textContent='Which layer broke?';$('enc-qnext').hidden=true;}
+  layers.forEach(function(l){l.addEventListener('click',function(){
+    if(answered)return;answered=true;var q=Q[qi],pick=l.getAttribute('data-layer'),ok=pick===q.a;if(ok)right++;
+    l.setAttribute('aria-pressed','true');l.classList.add(ok?'right':'wrong');
+    layers.forEach(function(x){if(x.getAttribute('data-layer')===q.a)x.classList.add('right');});
+    $('enc-fb').className='enc-result '+(ok?'ok':'bad');
+    $('enc-fb').textContent=(ok?'Yes: ':'Not quite. It was '+names[q.a]+'. ')+q.why;
+    $('enc-score').textContent=right+' of '+(qi+1)+' right';
+    $('enc-qnext').hidden=false;$('enc-qnext').textContent=qi===Q.length-1?'Start over':'Next case';$('enc-qnext').focus();
+  });});
+  $('enc-qnext').addEventListener('click',function(){if(qi===Q.length-1){qi=0;right=0;$('enc-score').textContent='';}else qi++;showQ();});
+  showQ();
+})();
+</script>
+
+
+<div class="kc"><div class="kc-tag">Key concept</div><div class="kc-term">Encryption, in four layers</div>
+<p><strong>Encryption</strong> scrambles plaintext into ciphertext with a <strong>key</strong>.
+<strong>Symmetric</strong> encryption uses one key; <strong>public-key</strong> encryption uses a public
+padlock and a private key. It protects data <strong>in transit</strong> and <strong>at rest</strong>, and it
+can fail at four layers: the math, the code, the keys and people, or the login in front of it.</p></div>
+
+<h3 id="s1-4">1.4 So what can we do?</h3>
+
+<p>The good news is that the fix for the math layer already exists. The hard news is that installing it
+everywhere will take years, which makes it a management problem.</p>
+
+<p><strong>Post-quantum cryptography.</strong> Most public-key encryption today rests on math that a large
+enough quantum computer could solve quickly. No such computer exists yet. But in August 2024, after an
+eight-year public competition, the U.S. National Institute of Standards and Technology (NIST) published
+the first three standards for <strong>post-quantum cryptography</strong>: new methods built on different
+math problems that neither ordinary nor quantum computers are known to solve.<sup class="cite"><a href="#src-3" aria-label="Source 3">3</a></sup> NIST plans to phase
+out the old public-key methods after 2030 and ban them under its standards after 2035.<sup class="cite"><a href="#src-4" aria-label="Source 4">4</a></sup> The
+December 2026 warning did not create this plan. It made everyone want to move faster.</p>
+
+<p><strong>Why move before the threat arrives?</strong> Because of a strategy called <strong>harvest now,
+decrypt later</strong>. An attacker copies encrypted data today, stores it, and waits until they can break
+it.<sup class="cite"><a href="#src-4" aria-label="Source 4">4</a></sup> Most data loses value quickly; a credit card number gets reissued. But medical records,
+trade secrets, and government files stay sensitive for decades, so data stolen in 2026 could still hurt
+someone in 2040. The symmetric kind is in much better shape: strong symmetric encryption with long keys is
+expected to hold up, so most of the urgent work is on the public-key side.</p>
+
+<p><strong>How one company sorts the problem.</strong> In December 2026, Microsoft's president, Brad Smith,
+described three groups. One, which he called &ldquo;256-bit,&rdquo; he said was broadly seen as vulnerable
+already, with the industry working to replace it by mid-March 2027. The second, RSA, protects almost
+everything, including bank accounts, and he said there was real concern it could become breakable by about
+the end of 2027. The third is post-quantum encryption, which the industry had planned to finish by 2030
+and is now pulling forward to 2027.<sup class="cite"><a href="#src-5" aria-label="Source 5">5</a></sup> Notice a trap in that first group. &ldquo;256-bit&rdquo;
+sounds like the AES-256 you just tried in the interactive, which is still considered strong. It most
+likely means a public-key method built on 256-bit elliptic curves. Same number, different lock. Key length
+only compares methods of the same kind, so whenever you hear a number, ask: 256 bits of
+<em>what</em>?</p>
+
+<p><strong>This is a budget decision, not just a technical one.</strong> Nothing visibly improves when a
+company finishes the switch. Customers do not notice, and the website looks the same. That makes it
+exactly the kind of work that gets pushed to next year, which is how the security debt in section 3 piled
+up. One consulting estimate put the cost at about 2.5 to 5 percent of a year's IT budget, spread over
+several years.<sup class="cite"><a href="#src-6" aria-label="Source 6">6</a></sup> Someone has to decide that spending is worth it, and that someone is a manager, not
+a programmer. What organizations can actually do:</p>
+
+<ul>
+<li><strong>Make an inventory.</strong> List every place the organization uses encryption: websites,
+remote access, databases, payment systems, and the vendors behind them. Most companies cannot do this
+today. You cannot fix what you do not know you run.</li>
+<li><strong>Build crypto-agility.</strong> Design systems so the encryption method can be swapped by
+changing a setting, not rebuilding the system. This migration will not be the last one.<sup class="cite"><a href="#src-3" aria-label="Source 3">3</a></sup></li>
+<li><strong>Ask vendors for dates.</strong> Most organizations do not write their own encryption; they buy
+it inside other products. A fair purchasing question now is: when will your product support post-quantum
+methods?</li>
+<li><strong>Protect long-lived data first.</strong> Start with the data that would still matter in fifteen
+years.</li>
+</ul>
+
+<p><strong>Who gets left behind.</strong> Banks and big tech companies have security teams and budgets for
+this. Schools, hospitals, and critical infrastructure, such as water and power utilities, hold some of the
+most sensitive data and often do not. Smith said many older servers and routers cannot be upgraded
+easily, and that these organizations will likely need money from Congress or state legislatures to make the
+switch.<sup class="cite"><a href="#src-5" aria-label="Source 5">5</a></sup> Their data stays sensitive for decades. Their equipment, an imaging machine or a pump
+controller, may run for fifteen years on the software it shipped with. Their budgets are set by a school
+board or city council a year ahead, competing with teachers, nurses, and pipes. And when they fail, the
+harm is availability first: canceled surgeries or a boil-water notice. There is some good news. Much of
+what they use day to day, such as email and websites, is rented from large vendors that are upgrading for
+everyone; Cloudflare has had post-quantum encryption on by default since 2022 and reported that about 73
+percent of human connections to its network already used it.<sup class="cite"><a href="#src-7" aria-label="Source 7">7</a></sup> The hard part is the old
+equipment nobody rents and nobody thinks about until it fails.</p>
+
+<p>And what you can do as one person: keep two-factor authentication on, use a password manager, install
+updates when your phone and browser ask, and be suspicious of anyone who emails offering a
+&ldquo;quantum-safe upgrade.&rdquo; Real upgrades arrive inside software updates. They never ask for your
+password.</p>
+
+<div class="kc"><div class="kc-tag">Key concept</div><div class="kc-term">Post-quantum cryptography and crypto-agility</div>
+<p><strong>Post-quantum cryptography</strong> is new public-key encryption built on math problems quantum
+computers are not known to solve. <strong>Harvest now, decrypt later</strong> is why the move is urgent.
+<strong>Crypto-agility</strong> means being able to swap encryption methods by changing a setting rather
+than rebuilding a system.</p></div>
+
+<h2 id="defense"><span class="num">2</span>How attacks work, and who owns the defense</h2>
+
+<p>Most attacks are not clever. They come through an ordinary door that somebody left open. This section
+covers the doors, the business model behind most attacks, the path an attacker takes once inside, and the
+question underneath all of it: whose job was it to close the door?</p>
+<h3 id="s2-1">2.1 Passwords, and the second step</h3>
+
+<p>Most attacks do not begin with clever code. They begin with a real username and password that somebody
+stole. Stolen passwords are cheap and everywhere. They come from phishing emails, from old breaches at other
+sites, and from people who reuse the same password, and they are sold in bulk on criminal markets.</p>
+
+<p><strong>Multi-factor authentication</strong>, or <strong>MFA</strong>, makes a stolen password useless on its own.
+It asks for more than one kind of proof before letting someone in:</p>
+
+<ul>
+<li><strong>Something you know,</strong> such as a password.</li>
+<li><strong>Something you have,</strong> such as a code sent to your phone, or a small physical key like the one
+in the photo.</li>
+<li><strong>Something you are,</strong> such as a fingerprint or face scan.</li>
+</ul>
+
+<figure class="diagram" style="margin:1.9rem auto;max-width:360px">
+<img src="security-key.jpg" width="720" height="720" loading="lazy" style="width:100%;height:auto"
+ alt="A small black hardware security key lying on a plain white surface. It is about the size of a house key, with a gold circular touch pad near one end marked with the letter y, a round hole for a key ring at the top, and gold USB contacts at the bottom end that plug into a computer.">
+<figcaption style="font-family:var(--sans);font-size:.95rem;color:var(--text-light);margin-top:.55rem;line-height:1.55">
+A hardware security key, one form of &ldquo;something you have.&rdquo; Someone who steals your password from
+across the world still cannot log in without this physical object. That is the whole idea of MFA, and it is
+why one missing second step can matter more than any amount of clever software.
+<br><br>Photograph: Tony Webster, via Wikimedia Commons, CC BY 2.0.
+</figcaption>
+</figure>
+
+<p>MFA is not exotic, expensive, or new. It is one of the highest-value controls most organizations can turn
+on, and you probably already use it for your university or bank account. The best-known example of what happens without it is below.</p>
+
+<p><strong>The missing second step.</strong> On 12 February 2024, criminals logged in to a Change Healthcare
+remote-access portal with a real username and a real password. Change is the plumbing between American
+doctors, pharmacies, and insurers: by its own figures it touched about 1 in every 3 U.S. patient
+records.<sup class="cite"><a href="#src-8" aria-label="Source 8">8</a></sup> The portal asked for nothing more than the password. In sworn testimony to Congress,
+the chief executive of its parent company, UnitedHealth Group, said the portal did not have multi-factor
+authentication.<sup class="cite"><a href="#src-9" aria-label="Source 9">9</a></sup> The attackers moved around inside for nine days, copied data, and then locked the
+systems with ransomware. For weeks, pharmacies struggled to confirm coverage and doctors' offices could not
+get paid. The company paid a $22 million ransom, and the data leaked anyway.<sup class="cite"><a href="#src-10" aria-label="Source 10">10</a></sup> Data on about 192.7
+million people was taken, and the attack cost UnitedHealth about $3.1 billion in 2024.<sup class="cite"><a href="#src-11" aria-label="Source 11">11</a></sup> No clever
+code, no exotic exploit: one known, cheap control that nobody had turned on. Keep that pattern in mind. It
+comes back in the main case at the scale of whole industries.</p>
+<h3 id="s2-2">2.2 Ransomware as a business</h3>
+
+<p><strong>Ransomware</strong> is malicious software that locks an organization's data, usually by encrypting
+it, and demands payment for the key. Modern ransomware adds a second threat called <strong>double
+extortion</strong>. The attackers copy the data out first, so even a victim with perfect backups faces a
+second demand: pay, or we publish what we took.</p>
+
+<p>The most important thing to understand about ransomware is that it is an industry, not a prank. Many
+groups run what is called <strong>ransomware-as-a-service</strong>. A core team builds the malware and rents
+it to partners, called affiliates, who carry out the attacks and split the money. It has revenue models,
+help desks for victims, and, like any business, partners who cheat each other.</p>
+
+<p>That last point matters when a victim decides whether to pay. A payment buys a promise, such as
+&ldquo;we will delete your data,&rdquo; from people whose business is breaking promises. Nothing makes that promise
+enforceable. Change Healthcare's payment, in section 2.1, bought exactly that.</p>
+<h3 id="s2-3">2.3 The kill chain, and where to break it</h3>
+
+<p>Security analysts describe an intrusion as a <strong>kill chain</strong>: a series of stages the attacker
+has to complete, in order. You do not need to memorize the stages. You need to see that there are stages,
+because each one is a place to stop the attack. In plain terms, an attacker has to:</p>
+
+<ul>
+<li><strong>Get in.</strong> For example, log in with a stolen password.</li>
+<li><strong>Move around.</strong> Spread from the first machine to the ones holding valuable data. This is
+called <strong>lateral movement</strong>, and it often takes days or weeks.</li>
+<li><strong>Take or lock the data.</strong> Copy it out, encrypt it, or both.</li>
+</ul>
+
+<p>The attacker has to win at every stage. The defender only has to win at one. So defenders stack ordinary
+controls in layers, each one assuming the one before it might fail:</p>
+
+<ul>
+<li><strong>MFA</strong> stops most stolen-password logins at the door.</li>
+<li><strong>Least privilege</strong> means every account gets only the access its job needs. For example, a
+receptionist's login cannot reach the payroll system, so a stolen receptionist password is worth very
+little.</li>
+<li><strong>Network segmentation</strong> divides systems into fenced-off zones. For example, the guest Wi-Fi
+cannot reach the billing servers, so getting into one zone is not getting into all of them.</li>
+<li><strong>Monitoring</strong> means somebody watches for unusual activity, such as one account suddenly
+copying huge amounts of data at 3 a.m.</li>
+<li><strong>Backups</strong>, kept separate from the main systems, mean locked data can be restored without
+paying.</li>
+</ul>
+
+<figure class="diagram" style="margin:1.8rem auto;max-width:470px">
+<svg viewBox="0 0 470 260" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="kcT kcD" style="width:100%;height:auto;font-family:var(--sans)">
+<title id="kcT">The kill chain, and where to break it</title>
+<desc id="kcD">Five boxes in a row joined by arrows, labelled entry, foothold, move deeper, take the data, and encrypt. Under each arrow a control that would have broken the chain at that point: multi-factor authentication, least privilege, segmentation, monitoring, and backups. A note says most breaches skip a control the organization already knew how to use.</desc>
+<defs><marker id="kca" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="var(--text-light)"/></marker></defs>
+<rect x="12" y="70" width="78" height="46" fill="var(--off-white)" stroke="var(--text-dark)" stroke-width="1.2"/>
+<text x="51" y="89" text-anchor="middle" font-size="9.5" font-weight="700" fill="var(--text-dark)">ENTRY</text>
+<text x="51" y="104" text-anchor="middle" font-size="9" fill="var(--text-light)">stolen password</text>
+<path d="M92 93 L102 93" stroke="var(--text-light)" stroke-width="1.6" fill="none" marker-end="url(#kca)"/>
+<rect x="104" y="70" width="78" height="46" fill="var(--off-white)" stroke="var(--text-dark)" stroke-width="1.2"/>
+<text x="143" y="89" text-anchor="middle" font-size="9.5" font-weight="700" fill="var(--text-dark)">FOOTHOLD</text>
+<text x="143" y="104" text-anchor="middle" font-size="9" fill="var(--text-light)">first machine</text>
+<path d="M184 93 L194 93" stroke="var(--text-light)" stroke-width="1.6" fill="none" marker-end="url(#kca)"/>
+<rect x="196" y="70" width="78" height="46" fill="var(--off-white)" stroke="var(--text-dark)" stroke-width="1.2"/>
+<text x="235" y="89" text-anchor="middle" font-size="9.5" font-weight="700" fill="var(--text-dark)">MOVE DEEPER</text>
+<text x="235" y="104" text-anchor="middle" font-size="9" fill="var(--text-light)">days or weeks</text>
+<path d="M276 93 L286 93" stroke="var(--text-light)" stroke-width="1.6" fill="none" marker-end="url(#kca)"/>
+<rect x="288" y="70" width="78" height="46" fill="var(--off-white)" stroke="var(--text-dark)" stroke-width="1.2"/>
+<text x="327" y="89" text-anchor="middle" font-size="9.5" font-weight="700" fill="var(--text-dark)">TAKE THE DATA</text>
+<text x="327" y="104" text-anchor="middle" font-size="9" fill="var(--text-light)">copy it out</text>
+<path d="M368 93 L378 93" stroke="var(--text-light)" stroke-width="1.6" fill="none" marker-end="url(#kca)"/>
+<rect x="380" y="70" width="78" height="46" fill="var(--off-white)" stroke="var(--text-dark)" stroke-width="1.2"/>
+<text x="419" y="89" text-anchor="middle" font-size="9.5" font-weight="700" fill="var(--text-dark)">ENCRYPT</text>
+<text x="419" y="104" text-anchor="middle" font-size="9" fill="var(--text-light)">the ransom note</text>
+<path d="M91 99 L103 87 M91 87 L103 99" stroke="var(--good)" stroke-width="2.4"/><path d="M97 102 L97 150" stroke="var(--good)" stroke-width="1.2" stroke-dasharray="3 3" fill="none"/>
+<text x="97" y="164" text-anchor="middle" font-size="9.5" font-weight="600" fill="var(--good)">MFA</text>
+<path d="M183 99 L195 87 M183 87 L195 99" stroke="var(--good)" stroke-width="2.4"/><path d="M189 102 L189 150" stroke="var(--good)" stroke-width="1.2" stroke-dasharray="3 3" fill="none"/>
+<text x="189" y="164" text-anchor="middle" font-size="9.5" font-weight="600" fill="var(--good)">least privilege</text>
+<path d="M275 99 L287 87 M275 87 L287 99" stroke="var(--good)" stroke-width="2.4"/><path d="M281 102 L281 150" stroke="var(--good)" stroke-width="1.2" stroke-dasharray="3 3" fill="none"/>
+<text x="281" y="164" text-anchor="middle" font-size="9.5" font-weight="600" fill="var(--good)">segmentation</text>
+<path d="M367 99 L379 87 M367 87 L379 99" stroke="var(--good)" stroke-width="2.4"/><path d="M373 102 L373 150" stroke="var(--good)" stroke-width="1.2" stroke-dasharray="3 3" fill="none"/>
+<text x="373" y="164" text-anchor="middle" font-size="9.5" font-weight="600" fill="var(--good)">monitoring</text>
+<path d="M419 122 L419 150" stroke="var(--good)" stroke-width="1.4" fill="none"/><path d="M412 132 L426 118 M412 118 L426 132" stroke="var(--good)" stroke-width="2"/><text x="419" y="178" text-anchor="middle" font-size="9.5" font-weight="600" fill="var(--good)">backups</text>
+<text x="235" y="40" text-anchor="middle" font-size="10.5" fill="var(--text-light)">The attacker must win every link. The defender has to break one.</text>
+<text x="235" y="196" text-anchor="middle" font-size="10" fill="var(--warn)" font-weight="600">Most breaches you will read about skipped a control</text><text x="235" y="210" text-anchor="middle" font-size="10" fill="var(--warn)" font-weight="600">the organization already knew how to use.</text>
+<text x="235" y="240" text-anchor="middle" font-size="10" fill="var(--text-light)">Each green mark is an ordinary control. None is new. All were available.</text>
+</svg>
+<figcaption style="font-family:var(--sans);font-size:.95rem;color:var(--text-light);margin-top:.55rem;line-height:1.55">
+Read the chain from left to right as the attacker does, then read the green marks as the controls that end it. Multi-factor authentication stops the first link. Least privilege and segmentation stop the second and third. Monitoring catches the fourth, and backups take the power out of the fifth. The attacker needs every link. The defender needs one.
+</figcaption>
+</figure>
+
+<p>Nearly every breach you will read about is a failure to apply a known control, not the work of an
+unstoppable genius. That is oddly good news. It means most security is a management problem, and
+management is learnable.</p>
+<h3 id="s2-4">2.4 Your suppliers are part of your system</h3>
+
+<p>The last idea steps back from the front door. Every organization depends on outside companies: a
+payroll processor, a cloud email provider, a payments company. Their security is part of yours. The risk
+that comes from the companies you rely on is called <strong>third-party risk</strong>, or vendor risk, and it
+includes the companies <em>they</em> rely on.</p>
+
+<p>A related danger is <strong>concentration risk</strong>: too much of something critical depending on a single
+point, such as one vendor, one data center, or one system. Concentration usually is not chosen. It builds
+up quietly, as many separate decisions all happen to lead to the same supplier.</p>
+
+<p>The answer to both is <strong>business continuity planning</strong>: preparing, before the crisis, to keep
+operating when a critical dependency fails. That means backups, a second vendor, and manual workarounds,
+tested and ready. The planning question is simple to ask and hard to answer: what do we do on the day this
+thing is gone? It is a business question, not a technical one.</p>
+
+<h3 id="s2-5">2.5 Who owns security: four questions</h3>
+
+<p>Every control in this section, MFA, backups, a second vendor, only works if somebody owns it.
+<strong>IT governance</strong> is deciding who is responsible for technology and making sure someone
+checks. It comes down to four questions, and every security control needs a person's name next to each:</p>
+
+<ul>
+<li><strong>Decide:</strong> who sets the rule? (Example: the security chief writes &ldquo;every remote
+login needs MFA.&rdquo;)</li>
+<li><strong>Do:</strong> who does the work? (The IT team turns MFA on, server by server.)</li>
+<li><strong>Check:</strong> who verifies it was done? (An auditor scans every login page each month.)</li>
+<li><strong>Answer:</strong> who is accountable when it goes wrong? (The executive, by name, who explains
+it to the board, or to Congress.)</li>
+</ul>
+
+<p>A control with no named owner is not a control. One blank box and the loop never closes, and nothing
+tells you it is open. The credit bureau Equifax is the classic example. In March 2017 a fix for a serious
+flaw in software it used was published, and the company's policy said to apply such fixes within 48 hours.
+The order went out by email to an outdated list, nobody was named for the server that ran the dispute
+portal, and the scan that should have caught the miss could not see that server. A monitoring tool that
+might have spotted the attackers had been switched off for 19 months because a certificate had
+expired.<sup class="cite"><a href="#src-12" aria-label="Source 12">12</a></sup> Attackers got in that May, and about 147 million people were exposed.<sup class="cite"><a href="#src-13" aria-label="Source 13">13</a></sup>
+Equifax had the fix and the policy. What it lacked was a name in the &ldquo;do&rdquo; and
+&ldquo;check&rdquo; boxes. When NIST updated its Cybersecurity Framework in 2024, it added a sixth function
+for exactly this reason: govern.<sup class="cite"><a href="#src-14" aria-label="Source 14">14</a></sup></p>
+
+<div class="kc"><div class="kc-tag">Key concept</div><div class="kc-term">IT governance: decide, do, check, answer</div>
+<p><strong>IT governance</strong> assigns a named person to four jobs for every control: who decides the
+rule, who does the work, who checks it was done, and who answers when it goes wrong.</p></div>
+
+<h2 id="debt"><span class="num">3</span>Security debt: the problem left for later</h2>
+
+<p>Chapter 5 introduced <strong>technical debt</strong>: problems left for later, which cost more the longer
+they wait. Every organization carries some. A system gets launched with a shortcut that was supposed to be
+fixed next quarter, and next quarter brings new projects instead.</p>
+
+<p><strong>Security debt</strong> is technical debt where the problem left for later is a known security
+flaw: an update not installed, an old server nobody wants to touch, a password rule nobody enforced. Like
+any debt, it grows interest. The longer a flaw sits, the more attackers learn about it, and the more other
+systems come to depend on the old version, which makes the fix riskier. Security debt is common. One
+software security company found that 82 percent of organizations it studied in 2026 carried flaws more than
+a year old, up from 71 percent in 2024.<sup class="cite"><a href="#src-15" aria-label="Source 15">15</a></sup></p>
+
+<p>For years, the interest stayed low for a simple reason: finding flaws was slow. It took skilled people
+weeks to read through software looking for weak spots, so most flaws sat unnoticed, by defenders and
+attackers alike. Organizations made a reasonable-sounding bet: spend the money on new features now, and fix
+the old problems when someone finds them. Change Healthcare and Equifax both lost that bet, one company at
+a time. The main case is what happened when the cost of finding flaws dropped for everyone at once.</p>
+
+<div class="kc"><div class="kc-tag">Key concept</div><div class="kc-term">Security debt</div>
+<p><strong>Security debt</strong> is the pile of known security flaws an organization has left unfixed. It
+grows interest: the longer flaws sit, the more attackers know and the harder the fix. When finding flaws
+gets cheap, the whole pile comes due at once.</p></div>
+
+<h2 id="case"><span class="num">4</span>Main case &middot; The bill comes due: AI finds decades of skipped fixes</h2>
+
+<p>AI did not create the security crisis of 2026. It audited it. Most of the flaws AI found had been sitting
+in software for years, sometimes decades, because organizations kept choosing new features over fixing
+what they had. This case follows what happened when finding those flaws suddenly became cheap.</p>
+
+<h3 id="s4-1">4.1 The flaws were already there</h3>
+
+<p>Start with how old the problems were. Among the flaws AI tools turned up in 2026 were one in the
+OpenBSD operating system in code written in 1998, and one in FreeBSD that let an outsider take over a
+computer and had gone unnoticed for 17 years.<sup class="cite"><a href="#src-16" aria-label="Source 16">16</a></sup> Nobody wrote these flaws in 2026. They were
+written before most of the people reading this chapter were born, and they sat in software that banks,
+universities, and phone companies ran every day.</p>
+
+<p>That is the first thing to understand about this case. The flood of security fixes that followed was not
+a flood of new mistakes. It was the accumulated security debt of decades, found all at once.</p>
+
+<h3 id="s4-2">4.2 April 2026: an AI that reads code for weak spots</h3>
+
+<p>In April 2026, Anthropic announced that an internal AI model, Claude Mythos Preview, could find and
+exploit software flaws on its own, and gave access to a limited group of organizations so they could find
+and fix flaws in important software before attackers had tools this capable.<sup class="cite"><a href="#src-17" aria-label="Source 17">17</a></sup> In the program's
+first month, the model turned up more than 10,000 high or critical flaws.<sup class="cite"><a href="#src-18" aria-label="Source 18">18</a></sup> OpenAI said its
+models could do similar work, and that October one of its models found two critical flaws in PHP, a
+programming language that runs a large share of the world's websites, sending companies and government
+agencies scrambling to patch.<sup class="cite"><a href="#src-19" aria-label="Source 19">19</a></sup></p>
+
+<p>Finding outran fixing from the first week. By late May, the program had 1,726 confirmed findings and had
+reported 1,596 of them to the people who maintain the software, across 281 projects. Only 97 had been
+fixed upstream, in the original software that everyone else copies.<sup class="cite"><a href="#src-20" aria-label="Source 20">20</a></sup> The bottleneck was never
+finding the flaw. It was people: volunteers and small teams who maintain widely used software in their
+spare time, suddenly handed hundreds of urgent reports.</p>
+
+<h3 id="s4-3">4.3 The update flood</h3>
+
+<p>Every fix that gets made becomes an update, and every update becomes a to-do item for every organization
+running that software. In 2026 the to-do lists exploded. Google said AI helped it fix 1,072 security bugs
+in two versions of the Chrome browser, more than in the previous 23 versions combined.<sup class="cite"><a href="#src-21" aria-label="Source 21">21</a></sup> Large
+software vendors shipped monthly security updates many times larger than in earlier years.<sup class="cite"><a href="#src-16" aria-label="Source 16">16</a></sup> The
+chart below shows the count of serious flaws published each month.</p>
+
+<figure class="diagram" style="margin:1.9rem auto;max-width:560px">
+<svg viewBox="0 0 560 340" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="cveT cveD" style="width:100%;height:auto;font-family:var(--sans)">
+<title id="cveT">Serious software flaws published per month, January 2025 to October 2026</title>
+<desc id="cveD">A stacked bar chart of software flaws published each month by 21 major software makers and open-source projects, split into high severity and critical severity. From January 2025 to March 2026 the bars stay low, between about 270 and 570 a month, with a high of 565, and critical flaws are a thin slice of each bar. A dashed line marks April 2026, when an AI model able to find flaws on its own was announced. After it the bars climb every month, to 1,551 in June and a peak of 3,514 in September, and the critical slice grows to about 600 a month. October, counted only through the 27th, is about 2,900.</desc>
+<line x1="58" y1="282.0" x2="548" y2="282.0" stroke="var(--border)" stroke-width="1"/>
+<text x="52" y="285.5" text-anchor="end" font-size="10" fill="var(--text-light)">0</text>
+<line x1="58" y1="219.2" x2="548" y2="219.2" stroke="var(--border)" stroke-width="1"/>
+<text x="52" y="222.7" text-anchor="end" font-size="10" fill="var(--text-light)">1,000</text>
+<line x1="58" y1="156.4" x2="548" y2="156.4" stroke="var(--border)" stroke-width="1"/>
+<text x="52" y="159.9" text-anchor="end" font-size="10" fill="var(--text-light)">2,000</text>
+<line x1="58" y1="93.7" x2="548" y2="93.7" stroke="var(--border)" stroke-width="1"/>
+<text x="52" y="97.2" text-anchor="end" font-size="10" fill="var(--text-light)">3,000</text>
+<rect x="62.1" y="261.3" width="14" height="20.7" fill="var(--magenta)"/>
+<rect x="62.1" y="258.0" width="14" height="3.3" fill="var(--text-dark)"/>
+<text x="69.1" y="298" text-anchor="middle" font-size="10" fill="var(--text-light)">Jan 2025</text>
+<rect x="84.4" y="255.0" width="14" height="27.0" fill="var(--magenta)"/>
+<rect x="84.4" y="252.6" width="14" height="2.4" fill="var(--text-dark)"/>
+<rect x="106.7" y="264.9" width="14" height="17.1" fill="var(--magenta)"/>
+<rect x="106.7" y="261.2" width="14" height="3.8" fill="var(--text-dark)"/>
+<rect x="129.0" y="260.2" width="14" height="21.8" fill="var(--magenta)"/>
+<rect x="129.0" y="258.3" width="14" height="1.9" fill="var(--text-dark)"/>
+<rect x="151.2" y="258.8" width="14" height="23.2" fill="var(--magenta)"/>
+<rect x="151.2" y="256.1" width="14" height="2.6" fill="var(--text-dark)"/>
+<rect x="173.5" y="266.9" width="14" height="15.1" fill="var(--magenta)"/>
+<rect x="173.5" y="265.2" width="14" height="1.8" fill="var(--text-dark)"/>
+<rect x="195.8" y="256.9" width="14" height="25.1" fill="var(--magenta)"/>
+<rect x="195.8" y="251.4" width="14" height="5.5" fill="var(--text-dark)"/>
+<rect x="218.0" y="261.0" width="14" height="21.0" fill="var(--magenta)"/>
+<rect x="218.0" y="258.3" width="14" height="2.7" fill="var(--text-dark)"/>
+<rect x="240.3" y="250.3" width="14" height="31.7" fill="var(--magenta)"/>
+<rect x="240.3" y="246.7" width="14" height="3.6" fill="var(--text-dark)"/>
+<rect x="262.6" y="253.9" width="14" height="28.1" fill="var(--magenta)"/>
+<rect x="262.6" y="250.8" width="14" height="3.1" fill="var(--text-dark)"/>
+<rect x="284.9" y="265.2" width="14" height="16.8" fill="var(--magenta)"/>
+<rect x="284.9" y="263.6" width="14" height="1.6" fill="var(--text-dark)"/>
+<rect x="307.1" y="251.1" width="14" height="30.9" fill="var(--magenta)"/>
+<rect x="307.1" y="246.5" width="14" height="4.6" fill="var(--text-dark)"/>
+<text x="314.1" y="240.5" text-anchor="middle" font-size="10" font-weight="700" fill="var(--text-dark)">565</text>
+<rect x="329.4" y="265.2" width="14" height="16.8" fill="var(--magenta)"/>
+<rect x="329.4" y="263.2" width="14" height="2.0" fill="var(--text-dark)"/>
+<text x="336.4" y="298" text-anchor="middle" font-size="10" fill="var(--text-light)">Jan 2026</text>
+<rect x="351.7" y="264.9" width="14" height="17.1" fill="var(--magenta)"/>
+<rect x="351.7" y="262.0" width="14" height="2.9" fill="var(--text-dark)"/>
+<rect x="374.0" y="257.8" width="14" height="24.2" fill="var(--magenta)"/>
+<rect x="374.0" y="253.9" width="14" height="4.0" fill="var(--text-dark)"/>
+<rect x="396.2" y="244.5" width="14" height="37.5" fill="var(--magenta)"/>
+<rect x="396.2" y="238.4" width="14" height="6.2" fill="var(--text-dark)"/>
+<rect x="418.5" y="224.9" width="14" height="57.1" fill="var(--magenta)"/>
+<rect x="418.5" y="215.8" width="14" height="9.1" fill="var(--text-dark)"/>
+<rect x="440.8" y="208.0" width="14" height="74.0" fill="var(--magenta)"/>
+<rect x="440.8" y="184.6" width="14" height="23.4" fill="var(--text-dark)"/>
+<text x="447.8" y="178.6" text-anchor="middle" font-size="10" font-weight="700" fill="var(--text-dark)">1,551</text>
+<rect x="463.0" y="162.4" width="14" height="119.6" fill="var(--magenta)"/>
+<rect x="463.0" y="124.4" width="14" height="38.0" fill="var(--text-dark)"/>
+<rect x="485.3" y="134.2" width="14" height="147.8" fill="var(--magenta)"/>
+<rect x="485.3" y="94.6" width="14" height="39.6" fill="var(--text-dark)"/>
+<rect x="507.6" y="99.6" width="14" height="182.4" fill="var(--magenta)"/>
+<rect x="507.6" y="61.4" width="14" height="38.2" fill="var(--text-dark)"/>
+<text x="514.6" y="55.4" text-anchor="middle" font-size="10" font-weight="700" fill="var(--text-dark)">3,514</text>
+<rect x="529.9" y="123.9" width="14" height="158.1" fill="var(--magenta)" fill-opacity=".5"/>
+<rect x="529.9" y="100.6" width="14" height="23.4" fill="var(--text-dark)" fill-opacity=".5"/>
+<text x="536.9" y="298" text-anchor="middle" font-size="9" fill="var(--text-light)">Oct*</text>
+<line x1="397.3" y1="50" x2="397.3" y2="282" stroke="var(--text-dark)" stroke-width="1.2" stroke-dasharray="4 3"/>
+<text x="391.3" y="64" text-anchor="end" font-size="10" fill="var(--text-dark)">April 2026: an AI model that</text>
+<text x="391.3" y="77" text-anchor="end" font-size="10" fill="var(--text-dark)">finds flaws on its own is announced</text>
+<line x1="58" y1="282" x2="548" y2="282" stroke="var(--text-dark)" stroke-width="1"/>
+<text x="58" y="18" font-size="10.5" fill="var(--text-light)">Serious flaws published per month</text>
+<rect x="58" y="28" width="10" height="10" fill="var(--magenta)"/><text x="73" y="37" font-size="10" fill="var(--text-dark)">High (score 7.0 to 8.9)</text>
+<rect x="208" y="28" width="10" height="10" fill="var(--text-dark)"/><text x="223" y="37" font-size="10" fill="var(--text-dark)">Critical (score 9.0 to 10)</text>
+<text x="548" y="328" text-anchor="end" font-size="9" fill="var(--text-light)">*October counted through the 27th</text>
+</svg>
+<figcaption style="font-family:var(--sans);font-size:.95rem;color:var(--text-light);margin-top:.55rem;line-height:1.55">
+For more than a year, these 21 software makers and projects published a few hundred serious flaws a month.
+Six months after April 2026 they were publishing over 3,500. Nothing in the chart says the work of fixing
+them got any faster.
+<br><br>Data: Epoch AI, Cyber Vulnerabilities explorer, CC BY.
+</figcaption>
+</figure>
+
+<p>The chart counts flaws that were published, not attacks, and much of the jump reflects AI being used to
+look for them.<sup class="cite"><a href="#src-17" aria-label="Source 17">17</a></sup> But attackers read the same lists. Every published flaw is a race: can the
+organization install the fix before someone uses the flaw against it?</p>
+
+<h3 id="s4-4">4.4 Why the pile was so big: years of neglect</h3>
+
+<p>The flood was so large because the pile underneath it was so large, and the pile had been growing for a
+long time before any AI looked at it. Section 3's numbers tell the story: the share of organizations
+carrying old security flaws rose every year, from 71 percent in 2024 to 82 percent in 2026.<sup class="cite"><a href="#src-15" aria-label="Source 15">15</a></sup>
+Organizations were also getting slower at fixing the flaws attackers were known to be using. In 2025, they
+fully fixed only 26 percent of those flaws in their systems, down from 38 percent the year before, and the
+typical time to install a fix rose from 32 days to 43.<sup class="cite"><a href="#src-16" aria-label="Source 16">16</a></sup> That was before AI made finding flaws
+cheap.</p>
+
+<p>Why would sensible organizations let this happen? Michael Daniel, who coordinated cybersecurity for the
+White House under President Obama, put it in terms of incentives: organizations are rewarded for keeping
+software running as long as possible, and nobody counts the security risk as part of the software's
+cost. The cost stays hidden until something like this exposes it.<sup class="cite"><a href="#src-19" aria-label="Source 19">19</a></sup> Fixing old flaws has no launch
+party. Customers do not see it, and it rarely makes a quarterly report look better. So, year after year,
+it lost the budget fight to new features, and the debt grew.</p>
+
+<h3 id="s4-5">4.5 Finding is cheap, fixing is not: break or breach</h3>
+
+<p>Installing a fix sounds simple: click Update. For an organization it is not. First, it needs a list of
+what it runs, and many do not have one. Then someone has to test each fix, because an update can break the
+systems it touches. Then someone has to decide when to take a system offline to install it: Saturday
+morning at the card readers, or a night shift at the hospital. CrowdStrike's chief executive, George Kurtz,
+described the choice many companies now face as <strong>break or breach</strong>.<sup class="cite"><a href="#src-22" aria-label="Source 22">22</a></sup> Install fast and
+risk breaking something, or wait and risk being breached.</p>
+
+<p>Both sides are real. Chapter 5 told the story of the July 2024 CrowdStrike update that crashed Windows
+computers around the world and grounded flights: a fix, installed everywhere at once, broke everything at
+once. When several major services failed in late 2026, the security expert Dmitri Alperovitch said there
+was no sign they were connected or caused by hackers, and that error explains more failures than malice.
+In the same interview he noted that more flaws were found in 2026 than in the previous thirty years
+combined, because of AI.<sup class="cite"><a href="#src-23" aria-label="Source 23">23</a></sup> That is the squeeze in one sentence: more fixes than ever,
+and every fix a chance to break something.</p>
+
+<p>And some equipment cannot be fixed at all. An old remote-access box, a ten-year-old medical device, a
+controller at a water plant: if the vendor stopped making updates, the only fix is replacement, which is a
+purchase, a project, and a budget request.</p>
+
+<h3 id="s4-6">4.6 The encryption warning</h3>
+
+<p>The case took one more turn in December 2026. The flaws in sections 4.1 to 4.5 lived in code, the second
+layer of section 1.3's stack. Then the NSA warned that AI companies had made discoveries affecting some
+encryption in use today, the math layer, and told operators of national security systems to speed up the
+move to post-quantum methods.<sup class="cite"><a href="#src-2" aria-label="Source 2">2</a></sup> Microsoft's president said industry was pulling its post-quantum
+plans forward from 2030 to 2027.<sup class="cite"><a href="#src-5" aria-label="Source 5">5</a></sup> The same pattern appears at a deeper level: the replacement
+methods had been published since 2024, and most organizations had put the migration on next year's list.
+Section 1.4 covered what they can do about it now.</p>
+
+<h3 id="s4-7">4.7 The five components in the patch flood</h3>
+
+<ul>
+<li><strong>Software:</strong> old code, written decades ago, still running everywhere. The flaws were in
+it all along.</li>
+<li><strong>Data:</strong> what a flaw exposes. Records that must stay private for decades are worth
+harvesting now and decrypting later.</li>
+<li><strong>Hardware:</strong> old equipment that cannot take an update and must be replaced.</li>
+<li><strong>Networks:</strong> anything facing the internet is reachable by anyone, so internet-facing
+systems are found first and attacked first.</li>
+<li><strong>People:</strong> the weakest component again. The fixes existed. What was missing were people
+with the time, the budget, and a name in the &ldquo;do&rdquo; box from section 2.5 to install them.</li>
+</ul>
+
+<p>Run the weakest component rule from Chapter 1. Software looks like the problem, because that is where the
+flaws are. But software had always had flaws. What changed in 2026 was that finding them got cheap, and
+the component that could not keep up was people: too few, too busy, and never budgeted for upkeep.</p>
+<h3 id="s4-8">4.8 What business people actually do in security</h3>
+
+<p>Students often assume cybersecurity is a coding job they are not qualified for. Some of it is. But the U.S. Bureau of
+Labor Statistics projects jobs for information security analysts will grow about 21 percent from 2025 to
+2035, against about 3 percent for all jobs, and many security roles are business roles.<sup class="cite"><a href="#src-24" aria-label="Source 24">24</a></sup> Most of what decides whether an organization gets breached is decisions, not code.
+A few of the jobs a business graduate actually does:</p>
+
+<ul>
+<li><strong>Governance, risk, and compliance (GRC).</strong> Deciding which risks the organization will accept,
+reduce, or insure against, and proving to regulators and auditors that required controls exist. This is
+spreadsheets, policy, and judgment, not hacking.</li>
+<li><strong>Third-party and vendor risk management.</strong> Change Healthcare was a vendor to much of the
+healthcare system, and MOVEit reached victims through a vendor's vendor. Someone has to check whether the
+companies you depend on are secure, and that someone reads contracts and audit reports.</li>
+<li><strong>Security awareness and training.</strong> Because stolen passwords and phishing start so many
+breaches, the people who design how a workforce is trained and tested are doing frontline security work with
+no code at all.</li>
+<li><strong>Incident response and business continuity.</strong> When an incident hits, someone has to run the
+response as a business operation: who is told, who decides, when regulators and customers are notified, and
+how the company keeps working.</li>
+<li><strong>The CISO.</strong> The chief information security officer sits on or near the executive team and
+answers to the board. The job is mostly about explaining risk in business terms, setting priorities against
+a budget, and building a culture.</li>
+</ul>
+
+<p>The point for this course: the most important security decisions in this case were management decisions
+that went unmade. Requiring MFA everywhere, fencing the network into zones, and bringing an acquired company up
+to standard needed no code. They needed someone who understood the business well enough to insist, which is
+exactly what an MIS degree prepares you for.</p>
+
+<h3 id="s4-9">4.9 What a business technology manager takes from this case</h3>
+
+<ul>
+<li><strong>Know what you run.</strong> A list of every system, its vendor, its age, and whether it still
+gets updates is the starting point for everything else, and most organizations do not have one.</li>
+<li><strong>Budget for upkeep, not just launches.</strong> Every system you buy comes with years of fixes.
+Put them in the plan on day one.</li>
+<li><strong>Treat &ldquo;we'll fix it later&rdquo; as a loan with interest.</strong> Sometimes borrowing is
+the right call. Write down what you borrowed, and when you will pay it back.</li>
+<li><strong>Put a name in every box.</strong> Decide, do, check, answer. A fix with no named owner is the
+Equifax story waiting to happen.</li>
+</ul>
+
+<h2 id="other"><span class="num">5</span>The downside: who pays the interest</h2>
+
+<h3 id="s5-1">5.1 The organizations least able to pay</h3>
+
+<p>The organizations that pay the most interest on security debt are the ones least able to afford it.
+Section 1.4 named them: schools, hospitals, and critical infrastructure such as water and power, with old
+equipment, budgets set by someone else, and data that stays sensitive for decades. In December 2026,
+AI-assisted attacks on state and local government systems left families in many states unable to reach
+their unemployment benefits, a reminder that availability is where public systems hurt most.<sup class="cite"><a href="#src-25" aria-label="Source 25">25</a></sup></p>
+
+<p>The volunteers who maintain widely used open-source software pay too. Section 4.2 showed hundreds of
+urgent reports landing on small teams who never signed up to be the world's security department. When
+their software runs inside the products of companies worth billions, the question of who should pay them
+for that work stops being a technical question.</p>
+
+<h3 id="s5-2">5.2 Who should pay?</h3>
+
+<p>There is no clean answer, and you should not expect one. Taxpayers could fund upgrades for public
+systems, as Microsoft's president suggested.<sup class="cite"><a href="#src-5" aria-label="Source 5">5</a></sup> Organizations could raise prices or cut other
+spending. Vendors that sold equipment they later stopped updating could be made to share the cost. Each
+answer moves the bill to someone else, which is why the bill has sat unpaid for so long.</p>
+
+<h3 id="s5-3">5.3 So, will we come out safer?</h3>
+
+<p>After a chapter like this, it is fair to ask whether things are getting worse. The honest answer is:
+worse for a while, then probably better, but only for the organizations that do the work.</p>
+
+<p>Start with what the flood actually is. Every flaw AI found in 2026 was already there. Attackers could
+have found it with enough time and skill, and some of them probably did. A flaw that has been found can be
+fixed. A flaw nobody has found just waits. In that sense the AI audit is the best thing to happen to old
+software in decades, even though it does not feel that way to the people installing the fixes.</p>
+
+<p>There is also evidence that software can get safer, not just patched. Google moved new code in Android to
+programming languages that rule out a whole family of common mistakes, and the share of Android's flaws
+from that family fell from about three quarters in 2019 to under a fifth by 2025.<sup class="cite"><a href="#src-26" aria-label="Source 26">26</a></sup> The same AI
+tools that find flaws are starting to write the fixes, and to catch new flaws before code ever ships.
+Alperovitch put the trade-off plainly: we will come out the other side with safer systems, but with a lot
+of disruption along the way.<sup class="cite"><a href="#src-27" aria-label="Source 27">27</a></sup> His advice for individuals is the advice in section 1.4: update
+automatically, and use two-factor authentication and strong passwords.<sup class="cite"><a href="#src-23" aria-label="Source 23">23</a></sup></p>
+
+<p>That last part is where you come in. Safer systems will not arrive on their own. They arrive when someone
+keeps a list of what the organization runs, budgets for upkeep and not just launches, replaces equipment
+that cannot be fixed, and asks vendors hard questions before signing. None of that is coding. All of it is
+management.</p>
+
+<p>Someone has to do that work, and the government expects a lot more people doing it. The U.S. Bureau of
+Labor Statistics projects that jobs for information security analysts will grow about 21 percent from 2025
+to 2035, compared with about 6 percent for computer jobs overall and 3 percent for all jobs, roughly 14,000
+openings a year, at a median pay of about $129,000 in 2025.<sup class="cite"><a href="#src-28" aria-label="Source 28">28</a></sup> Two honest notes. Hiring is bumpy year
+to year: U.S. cybersecurity job postings fell in 2026, even as demand for people who can secure AI systems
+jumped, so the field is shifting, not just growing.<sup class="cite"><a href="#src-29" aria-label="Source 29">29</a></sup> And many of these jobs are not coding jobs,
+as section 4.8 showed.</p>
+
+<p>The bill for decades of skipped security work is coming due. Paying it down will take years, and it will
+take people who understand both the technology and the business. That could be you.</p>
+
+<div class="takeaways"><span class="obj-tag">Key takeaways</span>
+<ul>
+<li>Networks connect the other four components, and everything a business does online crosses equipment it does not own.</li>
+<li>Every attack takes confidentiality, integrity, or availability first. Ransomware takes availability.</li>
+<li>Encryption is a stack: the math, the code, the keys and people, and the login. Most failures are in the code or the people, but in 2026 the math layer came into question too.</li>
+<li>Most attacks come through an ordinary open door. One missing second step stopped a third of American healthcare claims.</li>
+<li>A control with no named owner is not a control: decide, do, check, answer.</li>
+<li>The AI flood is an audit, not just an attack. Found flaws can be fixed. Whether an organization comes out safer depends on management choices, not luck.</li>
+</ul>
+</div>
+<h2 id="vocab"><span class="num">6</span>Vocabulary</h2>
+<dl class="vocab">
+  <div><dt>Network</dt><dd>The connections that let devices send data to each other.</dd></div>
+  <div><dt>Packet</dt><dd>A small, numbered chunk of a message, labeled with where it came from and where it is going.</dd></div>
+  <div><dt>Router</dt><dd>A computer that reads each packet&rsquo;s label and sends it one step closer to where it is going.</dd></div>
+  <div><dt>Protocol</dt><dd>A shared rule for how networks pass data, so separately owned pieces fit together.</dd></div>
+  <div><dt>Encryption</dt><dd>Scrambling information so only someone with the right key can unscramble it.</dd></div>
+  <div><dt>Plaintext / ciphertext</dt><dd>The readable version of a message, and its scrambled version.</dd></div>
+  <div><dt>Symmetric encryption</dt><dd>Encryption that uses one key to lock and unlock.</dd></div>
+  <div><dt>Public-key encryption</dt><dd>Encryption that uses a public key anyone can use to lock, and a private key only the owner can use to unlock.</dd></div>
+  <div><dt>Encryption in transit / at rest</dt><dd>Protecting data while it moves across a network, and while it sits in storage.</dd></div>
+  <div><dt>Digital signature</dt><dd>Proof, made with a key pair, that a file came from who it says and was not changed.</dd></div>
+  <div><dt>Post-quantum cryptography</dt><dd>Public-key encryption built on math problems quantum computers are not known to solve.</dd></div>
+  <div><dt>Harvest now, decrypt later</dt><dd>Stealing encrypted data today to read it once the encryption can be broken.</dd></div>
+  <div><dt>Crypto-agility</dt><dd>Being able to swap encryption methods by changing a setting rather than rebuilding a system.</dd></div>
+  <div><dt>IT governance</dt><dd>Deciding who is responsible for technology and making sure someone checks: decide, do, check, answer.</dd></div>
+  <div><dt>Security debt</dt><dd>Known security flaws left unfixed, which grow riskier the longer they sit.</dd></div>
+  <div><dt>Break or breach</dt><dd>The choice between installing a fix fast and risking an outage, or waiting and risking an attack.</dd></div>
+  <div><dt>CIA triad</dt><dd>The three properties security protects: confidentiality, integrity, availability.</dd></div>
+  <div><dt>Confidentiality / integrity / availability</dt><dd>Only the right people can read it; nobody can change it unnoticed; the people who need it can reach it.</dd></div>
+  <div><dt>Ransomware</dt><dd>Malicious software that locks an organization's data and demands payment for the key.</dd></div>
+  <div><dt>Double extortion</dt><dd>Copying the data out before locking it, so the victim also pays to keep it from being published.</dd></div>
+  <div><dt>Ransomware-as-a-service</dt><dd>A core group rents its ransomware to affiliates who carry out attacks and split the money.</dd></div>
+  <div><dt>Multi-factor authentication</dt><dd>Requiring more than a password, so a stolen one is not enough.</dd></div>
+  <div><dt>Kill chain</dt><dd>The stages an attack must complete in order; defenders need to break only one.</dd></div>
+  <div><dt>Least privilege</dt><dd>Every account gets only the access its job needs.</dd></div>
+  <div><dt>Third-party (vendor) risk</dt><dd>The security risk that comes from the outside companies you rely on, and the ones they rely on.</dd></div>
+  <div><dt>Concentration risk</dt><dd>Danger from too much depending on a single vendor, system, or point.</dd></div>
+  <div><dt>Business continuity planning</dt><dd>Preparing, before a crisis, to keep operating when a critical dependency fails.</dd></div>
+</dl>
+<h2 id="discussion"><span class="num">7</span>Discussion questions</h2>
+<p>None of these can be answered from the text alone. Pick a side and defend it.</p>
+<ol class="dq">
+<li><strong>Who should pay?</strong> Schools, hospitals, and utilities say they need public money to upgrade old systems. Should taxpayers pay, should the organizations raise prices or cut elsewhere, or should vendors that stopped updating their equipment share the cost?</li>
+<li><strong>Break or breach.</strong> You run IT for a small chain of stores. A critical fix for your card readers arrives Friday afternoon. Installing it means taking checkout down Saturday morning. Do you install now or wait until Monday? What would change your answer?</li>
+<li><strong>Invest before it breaks.</strong> Fixing old flaws has no launch party and customers never see it. How would you convince a CEO to spend money on security debt instead of a new feature?</li>
+<li><strong>Is the AI flood good or bad?</strong> AI found thousands of old flaws and handed defenders a huge to-do list. Attackers have the same tools. On balance, does this make the internet safer or more dangerous over the next five years?</li>
+<li><strong>The link.</strong> Change Healthcare and Equifax both had the fix available. Was each one a technology failure, a people failure, or a governance failure? Use the four questions.</li>
+</ol>
+<h2 id="lab"><span class="num">8</span>From lecture to lab</h2>
+<div class="callout callout-bridge"><strong>Week 8 &middot; Lab 8</strong>
+<p>This chapter's habit is checking a claim against a record the sender does not control, and putting a name in every box. In
+<a href="lab8-security.html"><strong>Lab 8</strong></a> you sort seven messages in Cascadia's inbox into real requests and attacks by
+checking each one against the co-op's records, then set the governance rules for an AI agent and watch its first month. Every judgment
+in the lab is one from this chapter, at co-op scale.</p>
+  <a class="lablink" href="lab8-security.html">Go to Lab 8 &#8594;</a>
+</div>
+
+<details class="srcbox">
+<summary>
+<h2 id="sources"><span class="num">9</span>Sources and further reading</h2></summary>
+<ul class="sources">
+<li id="src-1"><span class="srcnum">1</span> TeleGeography, <a href="https://www2.telegeography.com/submarine-cable-faqs-frequently-asked-questions" target="_blank" rel="noopener">submarine cable FAQs</a>, on undersea cables carrying the great majority of intercontinental internet traffic. Section 1.1.</li>
+<li id="src-2"><span class="srcnum">2</span> NPR, <a href="https://www.wunc.org/2026-12-03/nsa-and-ai-companies-say-data-encryption-is-at-risk-heres-what-that-means" target="_blank" rel="noopener">&ldquo;NSA and AI companies say data encryption is at risk. Here&rsquo;s what that means,&rdquo; 3 December 2026</a>; and Technology.org, <a href="https://www.technology.org/2026/12/03/nsa-ai-discoveries-encryption-threat-post-quantum-cisa-joint-statement/" target="_blank" rel="noopener">3 December 2026</a>, for the NSA&rsquo;s 2 December statement (&ldquo;immediately accelerate&rdquo;) and the joint NSA, CISA and ONCD statement that the discoveries &ldquo;do not present an immediate and widespread threat.&rdquo; Sections 1.3 and 4.6.</li>
+<li id="src-3"><span class="srcnum">3</span> Entrust, <a href="https://www.entrust.com/blog/2026/08/migrating-for-post-quantum-cryptography" target="_blank" rel="noopener">&ldquo;How to Migrate Your Platform for Post-Quantum Cryptography,&rdquo; August 2026</a>, for NIST&rsquo;s first three post-quantum standards (FIPS 203, 204 and 205, August 2024), crypto-agility, and harvest now, decrypt later. Section 1.4.</li>
+<li id="src-4"><span class="srcnum">4</span> Help Net Security, <a href="https://www.helpnetsecurity.com/2026/10/28/nist-post-quantum-cryptography-migration-roadmap/" target="_blank" rel="noopener">&ldquo;NIST starts the countdown to retire quantum-vulnerable encryption,&rdquo; 28 October 2026</a>, on NIST IR 8547: harvest now, decrypt later, and quantum-vulnerable public-key methods deprecated after 2030 and disallowed after 2035. Section 1.4.</li>
+<li id="src-5"><span class="srcnum">5</span> Brad Smith, interviewed by Steve Inskeep, <a href="https://www.npr.org/2026/12/15/nx-s1-6078611/microsoft-president-discusses-his-warning-of-ai-risks" target="_blank" rel="noopener">NPR Morning Edition, 15 December 2026</a>, and Inskeep&rsquo;s <a href="https://steveinskeep.substack.com/p/brad-smiths-sobering-warning-about" target="_blank" rel="noopener">write-up</a>, for Microsoft&rsquo;s three groups of encryption, the end-of-2027 concern about RSA, the move of post-quantum plans to 2027, and the need for public money for schools, hospitals, and critical infrastructure. Sections 1.4 and 4.6.</li>
+<li id="src-6"><span class="srcnum">6</span> Boston Consulting Group estimate of 2.5 to 5 percent of a year&rsquo;s IT budget for the post-quantum move, as reported secondhand. Section 1.4. Verify against the original before relying on it.</li>
+<li id="src-7"><span class="srcnum">7</span> Cloudflare, <a href="https://blog.cloudflare.com/project-quantum-leap/" target="_blank" rel="noopener">&ldquo;Project Quantum Leap&rdquo;</a>, for 73 percent of human connections to its network using post-quantum encryption, and <a href="https://heise.de/-11250028" target="_blank" rel="noopener">heise online</a> for post-quantum encryption on by default since 2022. Section 1.4.</li>
+<li id="src-8"><span class="srcnum">8</span> American Hospital Association, <a href="https://www.aha.org/lettercomment/2024-02-26-aha-letter-hhs-implications-change-healthcare-cyberattack" target="_blank" rel="noopener">letter to HHS, 26 February 2024</a>, quoting Change Healthcare&rsquo;s own figures of 15 billion transactions a year and 1 in 3 patient records; and <a href="https://www.aha.org/2024-03-15-aha-survey-change-healthcare-cyberattack-significantly-disrupts-patient-care-hospitals-finances" target="_blank" rel="noopener">AHA hospital survey, March 2024</a>, nearly 1,000 hospitals, for the 94 percent and 67 percent figures.</li>
+<li id="src-9"><span class="srcnum">9</span> Andrew Witty, then UnitedHealth Group CEO, <a href="https://www.finance.senate.gov/imo/media/doc/0501_witty_testimony.pdf" target="_blank" rel="noopener">written testimony to the Senate Finance Committee</a> and <a href="https://docs.house.gov/meetings/IF/IF02/20240501/117242/HHRG-118-IF02-Wstate-WittyS-20240501-U5.pdf" target="_blank" rel="noopener">the House Energy and Commerce Committee</a>, 1 May 2024, for the 12 February entry through a Citrix portal without MFA, lateral movement and data theft, ransomware nine days later, cutting off the data centers, the ransom decision, the rebuild, and pharmacy recovery by 7 March; and <a href="https://techcrunch.com/2024/05/01/unitedhealth-ceo-tells-senate-all-systems-now-have-multi-factor-authentication-after-hack" target="_blank" rel="noopener">TechCrunch, 1 May 2024</a>, for his answers on why MFA was missing and its later rollout. Sections 4.2 to 4.7 and 4.9.</li>
+<li id="src-10"><span class="srcnum">10</span> <a href="https://www.theregister.com/2024/04/30/unitedhealth_ceo_ransom/" target="_blank" rel="noopener">The Register, 30 April 2024</a> (updated 1 May), for the confirmed $22 million payment; <a href="https://www.bankinfosecurity.com/change-healthcare-attack-cost-estimate-reaches-nearly-29b-a-26541" target="_blank" rel="noopener">BankInfoSecurity, October 2024</a>, for the ALPHV exit scam and the RansomHub demand; and <a href="https://www.govinfosecurity.com/change-healthcare-attack-devastating-to-doc-practices-a-24842" target="_blank" rel="noopener">GovInfoSecurity, April 2024</a>, for RansomHub&rsquo;s threat to sell 4 terabytes. The attackers&rsquo; claims about data volume varied (ALPHV claimed about 6 terabytes), so the chapter says &ldquo;several terabytes.&rdquo;</li>
+<li id="src-11"><span class="srcnum">11</span> UnitedHealth Group, <a href="https://www.sec.gov/Archives/edgar/data/731766/000073176625000063/unh-20241231.htm" target="_blank" rel="noopener">Form 10-K for 2024</a>, for $2.2 billion in direct response costs, $867 million in business disruption, and more than $9 billion in interest-free loans to providers.</li>
+<li id="src-12"><span class="srcnum">12</span> U.S. House Committee on Oversight and Government Reform, <a href="https://oversight.house.gov/wp-content/uploads/2018/12/Equifax-Report.pdf" target="_blank" rel="noopener"><em>The Equifax Data Breach</em>, majority staff report, December 2018</a>, for the out-of-date email list, the unpatched dispute portal, and the monitoring tool that had been inactive for 19 months because of an expired certificate. Section 2.5.</li>
+<li id="src-13"><span class="srcnum">13</span> U.S. Government Accountability Office, <a href="https://www.gao.gov/products/GAO-18-559" target="_blank" rel="noopener">GAO-18-559, August 2018</a>, for the March 2017 notice of the flaw and the timeline to the September announcement. Section 2.5.</li>
+<li id="src-14"><span class="srcnum">14</span> NIST, <a href="https://www.nist.gov/news-events/news/2024/02/nist-releases-version-20-landmark-cybersecurity-framework" target="_blank" rel="noopener">&ldquo;NIST Releases Version 2.0 of Landmark Cybersecurity Framework,&rdquo; 26 February 2024</a>, for the sixth function, Govern. Section 2.5.</li>
+<li id="src-15"><span class="srcnum">15</span> Veracode, <a href="https://www.veracode.com/blog/security-debt-crisis" target="_blank" rel="noopener">&ldquo;The Security Debt Crisis,&rdquo; on the 2026 State of Software Security report</a>, for organizations carrying security debt: 71 percent in 2024, 74 percent in 2025, 82 percent in 2026. Sections 3 and 4.4.</li>
+<li id="src-16"><span class="srcnum">16</span> Eugene H. Spafford, <a href="https://spaf.cerias.purdue.edu/pers/Spafford-DontBlameTheAuditor-preprint.pdf" target="_blank" rel="noopener">&ldquo;Don&rsquo;t Blame the Auditor,&rdquo; preprint</a>, <em>IEEE Security &amp; Privacy</em>, 2026, for the age of flaws AI found (an OpenBSD flaw in code from 1998, a FreeBSD flaw unnoticed for 17 years), the 2026 vendor patch volumes, and Verizon DBIR figures on fixing known-exploited flaws (26 percent fully fixed in 2025, down from 38; median time to patch up from 32 to 43 days). Sections 4.1, 4.3 and 4.4. Confirm against the published version.</li>
+<li id="src-17"><span class="srcnum">17</span> Epoch AI, <a href="https://epoch.ai/data/cve" target="_blank" rel="noopener">Cyber Vulnerabilities explorer</a>, and its data insights for <a href="https://epoch.ai/data-insights/cve-severity-spike" target="_blank" rel="noopener">June</a> and <a href="https://epoch.ai/data-insights/cve-severity-spike-july-2026" target="_blank" rel="noopener">July 2026</a>, for the monthly counts of high and critical CVEs from 21 notable organizations, the April 2026 Claude Mythos Preview announcement, the OpenAI models and programs that followed, and Epoch&rsquo;s reading of the jump. Counts are by publication date, not discovery date, and include only flaws made public. CC BY. <strong>Recheck annually:</strong> these figures were moving month to month in 2026.</li>
+<li id="src-18"><span class="srcnum">18</span> TechTarget, <a href="https://www.techtarget.com/cybersecurity/news/366643606/First-month-of-Mythos-Preview-testing-exposes-10K-flaws" target="_blank" rel="noopener">&ldquo;First month of Mythos Preview testing exposes 10K flaws&rdquo;</a>, for more than 10,000 high or critical flaws found in the program&rsquo;s first month. Section 4.2.</li>
+<li id="src-19"><span class="srcnum">19</span> AFP, via <a href="https://citizen.digital/article/tech-debt-coming-due-ai-found-flaw-signals-chaos-ahead-n392712" target="_blank" rel="noopener">Citizen Digital, &ldquo;Tech debt coming due: AI-found flaw signals chaos ahead,&rdquo; October 2026</a>, for the critical PHP flaws found by an OpenAI model and Michael Daniel&rsquo;s comments on software incentives. Sections 4.2 and 4.4.</li>
+<li id="src-20"><span class="srcnum">20</span> eWeek, <a href="https://www.eweek.com/news/anthropic-mythos-patching-lags/" target="_blank" rel="noopener">&ldquo;Anthropic Mythos: patching lags&rdquo;</a>, for 1,726 confirmed findings, 1,596 reports to maintainers across 281 projects, and 97 upstream patches. Section 4.2.</li>
+<li id="src-21"><span class="srcnum">21</span> BleepingComputer, <a href="https://bleepingcomputer.com/news/google/google-says-ai-helped-chrome-fix-1-072-security-bugs-in-two-releases" target="_blank" rel="noopener">&ldquo;Google says AI helped Chrome fix 1,072 security bugs in two releases,&rdquo; 30 July 2026</a>, for 1,072 fixes in Chrome 149 and 150, more than the previous 23 versions combined. Section 4.3.</li>
+<li id="src-22"><span class="srcnum">22</span> George Kurtz, CrowdStrike chief executive, on <a href="https://dealroom.co/news/talk-o6KIjtkRdOI-ai-agents-give-every-hacker-nation-state-capabilities-and-leave-companie/" target="_blank" rel="noopener">the All-In interview, November 2026</a>, for &ldquo;break or breach.&rdquo; Section 4.5.</li>
+<li id="src-23"><span class="srcnum">23</span> Dmitri Alperovitch, interviewed by Sacha Pfeiffer, <a href="https://www.npr.org/transcripts/nx-s1-6045707" target="_blank" rel="noopener">NPR, &ldquo;Air travel, Microsoft, banking: Why are our IT systems failing?&rdquo; 17 November 2026</a>, for outages explained by error rather than attack, more flaws found in 2026 than in the previous thirty years combined, and the advice to update automatically and use two-factor authentication. Sections 4.5 and 5.3.</li>
+<li id="src-24"><span class="srcnum">24</span> U.S. Bureau of Labor Statistics, <a href="https://www.bls.gov/ooh/computer-and-information-technology/information-security-analysts.htm" target="_blank" rel="noopener">Occupational Outlook Handbook: Information Security Analysts</a>, 2025 to 2035 projections (21 percent growth; 3 percent for all occupations).</li>
+<li id="src-25"><span class="srcnum">25</span> NPR, <a href="https://npr.org/2026/12/15/nx-s1-6079858/officials-continue-to-grapple-with-ai-assisted-hacks-at-state-and-local-levels" target="_blank" rel="noopener">&ldquo;Officials continue to grapple with AI-assisted hacks at state and local levels,&rdquo; 15 December 2026</a>, for attacks on state unemployment systems. Section 5.1. A developing story; recheck before teaching.</li>
+<li id="src-26"><span class="srcnum">26</span> Google Security Blog, on the share of Android vulnerabilities caused by memory-safety errors falling as new code moved to memory-safe languages (76 percent in 2019; under 20 percent by 2025, as cited by Spafford). Section 5.3. Confirm the latest figure on Google&rsquo;s blog.</li>
+<li id="src-27"><span class="srcnum">27</span> Yahoo Tech, <a href="https://tech.yahoo.com/cybersecurity/articles/ai-hackpocalypse-coming-heres-ready-100000966.html" target="_blank" rel="noopener">&ldquo;The AI &lsquo;hackpocalypse&rsquo; is coming for you, here&rsquo;s how to get ready,&rdquo; December 2026</a>, for Dmitri Alperovitch on coming out the other side with safer systems. Section 5.3.</li>
+<li id="src-28"><span class="srcnum">28</span> U.S. Bureau of Labor Statistics, <a href="https://www.bls.gov/ooh/computer-and-information-technology/information-security-analysts.htm" target="_blank" rel="noopener">Occupational Outlook Handbook: Information Security Analysts</a>, 2025 to 2035 projections: 21 percent growth, about 40,600 jobs, about 14,100 openings a year, median pay $129,180 in May 2025; 6 percent for computer occupations and 3 percent for all occupations. Section 5.3.</li>
+<li id="src-29"><span class="srcnum">29</span> SecurityWeek, <a href="https://www.securityweek.com/us-cybersecurity-job-postings-fall-26-as-ai-security-engineer-demand-soars/" target="_blank" rel="noopener">&ldquo;US Cybersecurity Job Postings Fall 26% as AI Security Engineer Demand Soars&rdquo;</a>, on CyberSN&rsquo;s 2026 jobs report. Section 5.3.</li>
+</ul>
+<ul class="sources">
+<li><strong>Winter 2027 edition, December 2026.</strong> Rebuilt as the networks chapter. Sections 1.2, 2.1 to 2.4, and the
+Epoch chart come from the Fall 2026 security chapter, which was checked in October and November 2026; its Change Healthcare case
+is condensed into section 2.1, and the full version is in the <a href="editions/fall-2026/chapter9-changehealthcare.html">Fall 2026 edition</a>.
+New material in sections 1.1, 1.3, 1.4, 2.5, 3, 4, and 5 was drafted from the sources above. Still to verify before Week 8: the
+Spafford figures against the published article, the secondhand consulting estimate in 1.4, the Android figure in 5.3, the state
+unemployment story in 5.1, and whether any encryption method has since been named in the NSA disclosure. The reading that Smith&rsquo;s
+&ldquo;256-bit&rdquo; means elliptic-curve public-key methods is the author&rsquo;s inference.</li>
+</ul>
+</details>
+
+<nav class="pn" aria-label="Chapters"><a class="pn-prev" href="chapter7-nike-sap.html"><span class="pn-k">&larr; Chapter 7</span><span class="pn-t">Enterprise Systems: Nike/SAP</span></a><a class="pn-next" href="chapter9-cloud.html"><span class="pn-k">Chapter 9 &rarr;</span><span class="pn-t">Hardware &amp; the Cloud: NASA JPL</span></a></nav>
+</main>
+<a href="#toc" class="tocbtn" id="tocbtn" hidden>Contents &uarr;</a>
+<script>(function(){var t=document.getElementById('toc'),b=document.getElementById('tocbtn');if(!t||!b)return;function u(){b.hidden=t.getBoundingClientRect().bottom>0;}window.addEventListener('scroll',u,{passive:true});u();})();</script>
+
+<script>
+(function(){
+  function openFor(h){
+    if(!h||h.indexOf('#src-')!==0)return;
+    var box=document.querySelector('details.srcbox'); if(box) box.open=true;
+    var t=document.getElementById(h.slice(1)); if(t) t.scrollIntoView();
+  }
+  document.addEventListener('click',function(e){
+    var a=e.target.closest&&e.target.closest('.cite a'); if(!a)return;
+    e.preventDefault(); var h=a.getAttribute('href'); history.replaceState(null,'',h); openFor(h);
+  });
+  openFor(location.hash);
+})();
+</script>
+
+<!--NAVJS-->
+<script>
+(function(){
+  var btns=[].slice.call(document.querySelectorAll('.dd-btn'));
+  function closeAll(except){
+    btns.forEach(function(b){
+      var m=document.getElementById(b.getAttribute('data-dd'));
+      if(m&&m!==except){m.classList.remove('open');b.setAttribute('aria-expanded','false');}
+    });
+  }
+  btns.forEach(function(b){
+    b.addEventListener('click',function(e){
+      e.stopPropagation();
+      var m=document.getElementById(b.getAttribute('data-dd'));
+      var open=m.classList.contains('open');
+      closeAll();
+      if(!open){m.classList.add('open');b.setAttribute('aria-expanded','true');}
+    });
+  });
+  document.addEventListener('click',function(){closeAll();});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape')closeAll();});
+  document.querySelectorAll('.dd-menu').forEach(function(m){
+    m.addEventListener('click',function(e){e.stopPropagation();});
+  });
+})();
+</script>
+
+<script>
+/* a collapsed <details> does not print; open them all first */
+(function(){
+  function openAll(){ document.querySelectorAll('details').forEach(function(d){ d.open = true; }); }
+  window.addEventListener('beforeprint', openAll);
+  if (window.matchMedia) {
+    var mq = window.matchMedia('print');
+    if (mq.addEventListener) mq.addEventListener('change', function(e){ if (e.matches) openAll(); });
+  }
+})();
+</script>
+</body>
+</html>
