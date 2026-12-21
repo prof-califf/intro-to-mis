@@ -517,6 +517,34 @@ from the inside.</p>
 <p>Excel is where analysis happens. A database is where the truth lives. The skill this lab teaches is
 going to the truth directly.</p></div>
 
+<h3 id="excel-to-sql">You already know most of this</h3>
+<p>SQL is new, but most of what it does is not. You have been filtering, summing, and building pivot tables since Lab 2. SQL asks the same questions with different words. Here is the same Cascadia question answered both ways. The Excel column assumes the sales table is on a sheet with its columns in order, so <strong>C</strong> is store_id, <strong>F</strong> is quantity, and <strong>G</strong> is unit_price. Bellingham is store 4.</p>
+<div style="overflow-x:auto">
+<table class="sumtable">
+<tr><th>The question</th><th>In Excel</th><th>In SQL</th></tr>
+<tr><td>Show only Bellingham&#x27;s sales</td><td>Filter<code style="font-family:ui-monospace,Menlo,monospace;font-size:.82rem;white-space:pre;display:block;margin-top:.3rem">=FILTER(A2:G2900, C2:C2900=4)</code></td><td><code style="font-family:ui-monospace,Menlo,monospace;font-size:.82rem;white-space:pre;display:block">SELECT * FROM sales
+WHERE store_id = 4;</code></td></tr>
+<tr><td>Put the biggest orders first</td><td>Sort<code style="font-family:ui-monospace,Menlo,monospace;font-size:.82rem;white-space:pre;display:block;margin-top:.3rem">=SORT(A2:G2900, 6, -1)</code></td><td><code style="font-family:ui-monospace,Menlo,monospace;font-size:.82rem;white-space:pre;display:block">SELECT * FROM sales
+ORDER BY quantity DESC;</code></td></tr>
+<tr><td>Work out the revenue on each sale</td><td>A formula in a new column<code style="font-family:ui-monospace,Menlo,monospace;font-size:.82rem;white-space:pre;display:block;margin-top:.3rem">=F2*G2</code></td><td><code style="font-family:ui-monospace,Menlo,monospace;font-size:.82rem;white-space:pre;display:block">SELECT sale_id,
+  quantity * unit_price AS revenue
+FROM sales;</code></td></tr>
+<tr><td>How many units did the co-op sell?</td><td>SUM<code style="font-family:ui-monospace,Menlo,monospace;font-size:.82rem;white-space:pre;display:block;margin-top:.3rem">=SUM(F2:F2900)</code></td><td><code style="font-family:ui-monospace,Menlo,monospace;font-size:.82rem;white-space:pre;display:block">SELECT SUM(quantity) FROM sales;</code></td></tr>
+<tr><td>What is the average price paid?</td><td>AVERAGE<code style="font-family:ui-monospace,Menlo,monospace;font-size:.82rem;white-space:pre;display:block;margin-top:.3rem">=AVERAGE(G2:G2900)</code></td><td><code style="font-family:ui-monospace,Menlo,monospace;font-size:.82rem;white-space:pre;display:block">SELECT AVG(unit_price) FROM sales;</code></td></tr>
+<tr><td>How many sales were there?</td><td>COUNT<code style="font-family:ui-monospace,Menlo,monospace;font-size:.82rem;white-space:pre;display:block;margin-top:.3rem">=COUNT(A2:A2900)</code></td><td><code style="font-family:ui-monospace,Menlo,monospace;font-size:.82rem;white-space:pre;display:block">SELECT COUNT(*) FROM sales;</code></td></tr>
+<tr><td>How many units did Bellingham sell?</td><td>SUMIF<code style="font-family:ui-monospace,Menlo,monospace;font-size:.82rem;white-space:pre;display:block;margin-top:.3rem">=SUMIF(C2:C2900, 4, F2:F2900)</code></td><td><code style="font-family:ui-monospace,Menlo,monospace;font-size:.82rem;white-space:pre;display:block">SELECT SUM(quantity) FROM sales
+WHERE store_id = 4;</code></td></tr>
+<tr><td>Units sold at every store, side by side</td><td>Pivot table: store_id in Rows, Sum of quantity in Values</td><td><code style="font-family:ui-monospace,Menlo,monospace;font-size:.82rem;white-space:pre;display:block">SELECT store_id, SUM(quantity)
+FROM sales
+GROUP BY store_id;</code></td></tr>
+<tr><td>Show the store&#x27;s name, not its number</td><td>XLOOKUP into a second sheet<code style="font-family:ui-monospace,Menlo,monospace;font-size:.82rem;white-space:pre;display:block;margin-top:.3rem">=XLOOKUP(C2, Stores!A:A, Stores!B:B)</code></td><td><code style="font-family:ui-monospace,Menlo,monospace;font-size:.82rem;white-space:pre;display:block">SELECT sales.*, stores.store_name
+FROM sales
+JOIN stores
+  ON sales.store_id = stores.store_id;</code></td></tr>
+</table>
+</div>
+<p>The row to remember is the pivot table. <strong>GROUP BY</strong> is a pivot table written as a sentence: pick the column to group on, pick what to add up, and SQL does one row per group. You will use it in almost every question below. The last row, <strong>JOIN</strong>, is the database version of a lookup, and it is how the store_id pointer turns back into a name.</p>
+
 <h2><span class="num">Tool</span>The sandbox: where every query in this lab gets typed</h2>
 <p>The dark box below is not a checkpoint and nothing you type in it is graded. It is your workbench.
 Every step in Part 2 says "type this into the sandbox"; this is the sandbox. Press <strong>Dock</strong>
