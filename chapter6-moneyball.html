@@ -444,13 +444,12 @@ main h3{font-family:var(--display);font-weight:600;font-size:1.12rem;text-transf
 <div class="toc" id="toc"><strong>Contents</strong>
 <a href="#bi"><span class="tnum">1.</span> Big data, and what business analytics does with it</a>
 <a href="#traps"><span class="tnum">2.</span> Reading and showing numbers honestly</a>
-<a href="#cases"><span class="tnum">3.</span> Mini-cases: when people shape the numbers</a>
-<a href="#oakland"><span class="tnum">4.</span> Main case. The Oakland A's: the team that measured differently</a>
-<a href="#other"><span class="tnum">5.</span> The downside: being measured</a>
-<a href="#vocab"><span class="tnum">6.</span> Vocabulary</a>
-<a href="#discussion"><span class="tnum">7.</span> Discussion questions</a>
-<a href="#lab"><span class="tnum">8.</span> From lecture to lab</a>
-<a href="#sources"><span class="tnum">9.</span> Sources and further reading</a>
+<a href="#oakland"><span class="tnum">3.</span> Main case. The Oakland A's: the team that measured differently</a>
+<a href="#other"><span class="tnum">4.</span> The downside: being measured</a>
+<a href="#vocab"><span class="tnum">5.</span> Vocabulary</a>
+<a href="#discussion"><span class="tnum">6.</span> Discussion questions</a>
+<a href="#lab"><span class="tnum">7.</span> From lecture to lab</a>
+<a href="#sources"><span class="tnum">8.</span> Sources and further reading</a>
 
 </div>
 <p class="printbox"><span>Wanna go analog?</span><button type="button" onclick="window.print()" aria-label="Print here: print this page or save it as a PDF">&#9113;&nbsp; Print here</button><span>or save it as a PDF; the navigation drops out</span></p>
@@ -540,7 +539,7 @@ The shape is the argument. Each type asks a harder question than the one before 
 
 <p>Baseball in 2001 was a perfect specimen of a descriptive-analytics industry. It had more data per event than almost any business on earth, a box score for every game since the 1870s, and it used that mountain of data mostly to describe, not to question. The questioning, when it came, came from outside. A night-shift statistician named Bill James had spent two decades publishing analyses, under the name <strong>sabermetrics</strong>, showing that some of baseball's most cherished numbers barely predicted winning. The Oakland A's were simply the first team desperate enough to act on it.</p>
 
-<p>The most cherished of those numbers was <strong>batting average</strong>, the headline measure of a hitter for a century. It ignores walks entirely. A walk puts a runner on base without using up an out, and batting average records it as if it never happened. That is a validity problem hiding in plain sight, and section 4 shows what one team did when it noticed.</p>
+<p>The most cherished of those numbers was <strong>batting average</strong>, the headline measure of a hitter for a century. It ignores walks entirely. A walk puts a runner on base without using up an out, and batting average records it as if it never happened. That is a validity problem hiding in plain sight, and section 3 shows what one team did when it noticed.</p>
 
 <p>When descriptive analytics goes wrong, the usual damage is a misleading slide or a report nobody questions. That sounds small, and it is the cheapest step in the figure. But every other type of analytics is built on top of a description, so a bad one travels.</p>
 
@@ -762,7 +761,7 @@ The dashed line is what the report shows: app users spend more. The solid arrows
 
 <p>That hidden third factor has a name: a <strong>confounding variable</strong>, something that drives both of the numbers you are comparing. Two other explanations are worth checking every time. The cause might run the other way: heavy spenders might download the app because they already visit so often. Or the pattern might be coincidence, which becomes likely when somebody has compared enough pairs of numbers.</p>
 
-<p>The way a business gets from correlation to causation is an <strong>experiment</strong>. Give a change to a randomly chosen half of customers and not to the other half, then compare the two groups. Online companies call this an <strong>A/B test</strong>, and they run them constantly, on page layouts, prices, and email subject lines. Random assignment does the work: loyal and casual customers end up in both groups, so the confounder cancels out. When an experiment is not possible, the next best thing is a correlation with a believable mechanism behind it, which is exactly what the main case in section 4 relies on.</p>
+<p>The way a business gets from correlation to causation is an <strong>experiment</strong>. Give a change to a randomly chosen half of customers and not to the other half, then compare the two groups. Online companies call this an <strong>A/B test</strong>, and they run them constantly, on page layouts, prices, and email subject lines. Random assignment does the work: loyal and casual customers end up in both groups, so the confounder cancels out. When an experiment is not possible, the next best thing is a correlation with a believable mechanism behind it, which is exactly what the main case in section 3 relies on.</p>
 
 <h3 id="s2-3">2.3 Sample size: how much data is enough?</h3>
 
@@ -826,7 +825,13 @@ target, and then the measured number improved while the real thing decayed.</p>
 
 <p>Goodhart's law is why choosing metrics is a management decision, not a reporting chore. The professional habit
 is to pair every target with a counter-metric that catches the gaming: handle time with resolution
-rate, units shipped with returns. Section 3 opens with a case where this happened inside a hospital system, with patients waiting on the other side of the number.</p>
+rate, units shipped with returns. The VA example below is what happens without one, with patients waiting on the other side of the number.</p>
+
+<div class="callout"><strong>Example · The VA, 2014: the wait that shrank on paper</strong>
+<p>Before 2014, the Department of Veterans Affairs judged its medical centers partly on one number: how long veterans waited for an appointment. The target was 14 days, and it counted toward managers' reviews and awards. The scheduling system measured the wait from a "desired date" field that schedulers typed in. Type a later date and the recorded wait shrank, while the veteran's real wait did not change.</p>
+<p>In 2014 the VA's inspector general looked at a sample of veterans in Phoenix. The records showed an average wait of about 24 days for a first appointment. The real average was 115 days, and about 1,700 veterans were waiting without being on the official list at all. A national audit found schedulers at 90 clinics who said they had entered other dates to improve performance measures. The VA Secretary resigned, and the 14-day goal came out of performance contracts.</p>
+<p>Nothing was wrong with the software's arithmetic. Leaders tied rewards to a target the clinics could not meet, and measured it with a field the people being measured could edit. The measure became a target, and it stopped measuring.</p>
+</div>
 
 <h3 id="s2-5">2.5 Where the numbers live: the BI stack</h3>
 
@@ -902,92 +907,13 @@ Read the stack left to right and the data moves further from where it was record
 
 <p>The statistician Edward Tufte later redrew the evidence with every flight on one temperature axis, and in that version the danger is obvious at a glance. His redrawing became a standard example in how to show quantitative information, because the engineers' argument was <em>in</em> their data and was not <em>in</em> their charts. Leaving out the flights where nothing happened removed the comparison that would have made the point. Nobody lacked the numbers, and nobody miscalculated. The display decided what a room full of decision-makers could see.</p>
 
-<p>The same power works in the other direction. If the choices in a chart decide what a room sees, then a person who wants the room to see something can make those choices on purpose. Section 3's second case is about exactly that.</p>
+<p>The same power works in the other direction. If the choices in a chart decide what a room sees, then a person who wants the room to see something can make those choices on purpose.</p>
 
 <div class="callout"><strong>The one-sentence version</strong>
 <p>Business analytics is not having data. Everyone has data. It is choosing the measure that tracks what you actually
 care about, reading it honestly, and showing it where decisions get made.</p></div>
 
-<h2 id="cases"><span class="num">3</span>Mini-cases: when people shape the numbers</h2>
-
-<p>Before the main case, here are two short ones. In both, the data passed through people before it reached a decision, and those people changed what the decision-maker saw. The first is a metric that became a target, from section 2.4. The second is a chart built to tell one story, from section 2.7. Neither failure needed a calculation error.</p>
-
-<h3 id="s3-1">3.1 Mini-case 1 &middot; 2014: the wait that shrank on paper</h3>
-
-<p>The Department of Veterans Affairs runs one of the largest health care systems in the United States. In the years before 2014, it judged its medical centers partly on one number: how long veterans waited for an appointment. The target for new appointments was 14 days, and wait times counted toward managers' performance reviews and awards.</p>
-
-<p>The wait was calculated by the VA's electronic scheduling system, using a field called the "desired date," meaning the date the veteran wanted to be seen. That design had a weak point. If a scheduler typed a later date into the field, the recorded wait got shorter, and the veteran's actual wait did not change at all. Veterans could also be kept on paper or unofficial lists instead of the official electronic wait list. As far as the system knew, their wait had not started.</p>
-
-<p>In 2014 Sam Foote, a doctor who had worked at the Phoenix VA, went public with allegations of long delays and hidden lists. The VA's inspector general investigated. For a sample of veterans in Phoenix, the official data showed an average wait of about 24 days for a first primary care appointment. The actual average for that same sample was 115 days. The inspector general also found about 1,700 veterans waiting for appointments who were not on the official wait list at all, and said they were at risk of being "forgotten or lost."</p>
-
-<p>Phoenix was not unusual. The Secretary of Veterans Affairs, Eric Shinseki, resigned at the end of May. A nationwide VA audit published in June covered 731 facilities. Thirteen percent of the scheduling staff it interviewed said they had been told to enter a date other than the one the veteran asked for, and schedulers at 90 clinics said they had done it to improve performance measures. The audit concluded that the 14-day target was not attainable with the doctors and appointment slots the VA had, and the VA removed the 14-day goal from employee performance contracts.</p>
-
-<p>Reports that veterans had died while waiting for care made this a national story. The inspector general later said it could not conclude that the delays caused those deaths, while documenting serious delays and concerns about the quality of care. Both halves of that finding matter. The veterans were real, and so were the waits, whatever the records said.</p>
-
-<p><strong>The type: descriptive. The component: data, corrupted by people under pressure.</strong> Nothing was wrong with the scheduling software's arithmetic. Leaders set a target that could not be met, tied rewards to it, and measured it with a field that the people being measured could edit. Goodhart's law did the rest. The measure became a target, and it stopped measuring.</p>
-
-<div class="mcq"><b>Check yourself</b>The VA's wait-time metric was the gap between two dates. Say who
-controlled each date, and explain why that made the metric easy to game. Then name one counter-metric
-you would have put beside it.
-<details style="margin-top:.6rem"><summary style="cursor:pointer;font-family:var(--sans);font-size:.85rem;font-weight:600">Show the answer</summary><p>One date was the appointment itself. The other, the desired date, was typed in by a scheduler working inside the facility whose performance the number judged. A metric that the people being measured can change by typing is not a measure of their work. It is a measure of how much pressure they are under. Good counter-metrics are ones nobody inside the clinic can edit. One is the date the veteran first called, stamped automatically by the phone or request system. Another is a survey asking veterans how long they actually waited. A third is a regular audit counting veterans who are waiting but not on the official list. The rule from section 2.4 holds: pair every target with a number the people being measured cannot move.</p></details></div>
-
-<h3 id="s3-2">3.2 Mini-case 2 &middot; 1995 to 2007: the chart that made a drug look gentler</h3>
-
-<p>In December 1995 the U.S. Food and Drug Administration approved OxyContin, an opioid painkiller made by Purdue Pharma. Its selling point was a timed-release design meant to spread one dose over about twelve hours. The label the FDA approved said that this delayed absorption was "believed to reduce the abuse liability" of the drug. Purdue had no studies showing that it did.</p>
-
-<p>The label also carried a graph of the drug's level in the blood over time, drawn on a <strong>logarithmic scale</strong>. On that kind of axis, each step up multiplies the value, usually by ten, instead of adding a fixed amount. A level that falls steeply after its peak can look like a gentle, steady slope. To a busy doctor glancing at the page, the picture said smooth and steady. Redrawn on an ordinary scale, the levels rise quickly and fall quickly.</p>
-
-<figure class="diagram" style="margin:1.8rem auto;max-width:620px">
-<svg viewBox="0 0 620 260" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="lgT lgD" style="width:100%;height:auto;font-family:var(--sans)">
-<title id="lgT">The same numbers drawn on a logarithmic scale and on an ordinary scale</title>
-<desc id="lgD">Two charts of the same made-up numbers: a level in the blood over twelve hours after one dose. On the left, the vertical axis is logarithmic, marked 1, 10 and 100. The line rises and then slopes down gently and evenly, and looks steady. On the right, the vertical axis is ordinary, marked 0 to 100. The same line shoots up, then loses about two thirds of its height within three hours and most of the rest by twelve.</desc>
-<rect x="50" y="40" width="230" height="170" fill="var(--off-white)" stroke="var(--border)"/>
-<line x1="50" x2="280" y1="210.0" y2="210.0" stroke="var(--border)"/><text x="44" y="214.0" text-anchor="end" font-size="10.5" fill="var(--text-light)">1</text>
-<line x1="50" x2="280" y1="125.0" y2="125.0" stroke="var(--border)"/><text x="44" y="129.0" text-anchor="end" font-size="10.5" fill="var(--text-light)">10</text>
-<line x1="50" x2="280" y1="40.0" y2="40.0" stroke="var(--border)"/><text x="44" y="44.0" text-anchor="end" font-size="10.5" fill="var(--text-light)">100</text>
-<polyline points="50.0,195.0 54.8,59.9 59.6,47.0 64.4,42.8 69.2,41.1 74.0,44.6 78.8,48.1 83.5,51.6 88.3,55.2 93.1,58.7 97.9,62.2 102.7,65.7 107.5,69.2 112.3,72.7 117.1,76.2 121.9,79.7 126.7,83.2 131.5,86.7 136.2,90.2 141.0,93.7 145.8,97.2 150.6,100.7 155.4,104.2 160.2,107.8 165.0,111.3 169.8,114.8 174.6,118.3 179.4,121.8 184.2,125.3 189.0,128.8 193.8,132.3 198.5,135.8 203.3,139.3 208.1,142.8 212.9,146.3 217.7,149.8 222.5,153.3 227.3,156.9 232.1,160.4 236.9,163.9 241.7,167.4 246.5,170.9 251.2,174.4 256.0,177.9 260.8,181.4 265.6,184.9 270.4,188.4 275.2,191.9 280.0,195.0" fill="none" stroke="var(--magenta)" stroke-width="2.2"/>
-<text x="165.0" y="28" text-anchor="middle" font-size="13" font-weight="700" fill="var(--text-dark)">Logarithmic scale</text>
-<text x="50.0" y="225" text-anchor="middle" font-size="10.5" fill="var(--text-light)">0h</text>
-<text x="165.0" y="225" text-anchor="middle" font-size="10.5" fill="var(--text-light)">6h</text>
-<text x="280.0" y="225" text-anchor="middle" font-size="10.5" fill="var(--text-light)">12h</text>
-<rect x="360" y="40" width="230" height="170" fill="var(--off-white)" stroke="var(--border)"/>
-<line x1="360" x2="590" y1="210.0" y2="210.0" stroke="var(--border)"/><text x="354" y="214.0" text-anchor="end" font-size="10.5" fill="var(--text-light)">0</text>
-<line x1="360" x2="590" y1="167.5" y2="167.5" stroke="var(--border)"/><text x="354" y="171.5" text-anchor="end" font-size="10.5" fill="var(--text-light)">25</text>
-<line x1="360" x2="590" y1="125.0" y2="125.0" stroke="var(--border)"/><text x="354" y="129.0" text-anchor="end" font-size="10.5" fill="var(--text-light)">50</text>
-<line x1="360" x2="590" y1="82.5" y2="82.5" stroke="var(--border)"/><text x="354" y="86.5" text-anchor="end" font-size="10.5" fill="var(--text-light)">75</text>
-<line x1="360" x2="590" y1="40.0" y2="40.0" stroke="var(--border)"/><text x="354" y="44.0" text-anchor="end" font-size="10.5" fill="var(--text-light)">100</text>
-<polyline points="360.0,210.0 364.8,110.9 369.6,69.5 374.4,52.3 379.2,45.1 384.0,60.0 388.8,73.6 393.5,86.0 398.3,97.2 403.1,107.5 407.9,116.7 412.7,125.2 417.5,132.9 422.3,139.9 427.1,146.2 431.9,152.0 436.7,157.3 441.5,162.0 446.2,166.4 451.0,170.3 455.8,173.9 460.6,177.2 465.4,180.2 470.2,182.9 475.0,185.3 479.8,187.6 484.6,189.6 489.4,191.5 494.2,193.1 499.0,194.7 503.8,196.1 508.5,197.3 513.3,198.5 518.1,199.5 522.9,200.5 527.7,201.3 532.5,202.1 537.3,202.8 542.1,203.5 546.9,204.1 551.7,204.6 556.5,205.1 561.2,205.5 566.0,205.9 570.8,206.3 575.6,206.6 580.4,206.9 585.2,207.2 590.0,207.5" fill="none" stroke="var(--magenta)" stroke-width="2.2"/>
-<text x="475.0" y="28" text-anchor="middle" font-size="13" font-weight="700" fill="var(--text-dark)">Ordinary scale</text>
-<text x="360.0" y="225" text-anchor="middle" font-size="10.5" fill="var(--text-light)">0h</text>
-<text x="475.0" y="225" text-anchor="middle" font-size="10.5" fill="var(--text-light)">6h</text>
-<text x="590.0" y="225" text-anchor="middle" font-size="10.5" fill="var(--text-light)">12h</text>
-<text x="310" y="252" text-anchor="middle" font-size="10.5" fill="var(--text-light)">Illustrative numbers, not data from any drug label</text></svg>
-<figcaption style="font-family:var(--sans);font-size:.95rem;color:var(--text-light);margin-top:.55rem;line-height:1.55">
-Same numbers, two pictures. On the left the line looks like a gentle, steady slope. On the right it has lost most of its height within a few hours. Neither chart is false. The scale decides which story a reader in a hurry walks away with.
-</figcaption>
-</figure>
-
-<p>The sales force then pushed the visual argument further. In 2007 Purdue Frederick, the Purdue company that sold OxyContin, pleaded guilty to a federal felony charge of misbranding the drug, and three of its executives pleaded guilty to a misdemeanor charge. In the statement of facts filed with the court, the company admitted that its sales representatives had told some health care providers that OxyContin had less euphoric effect and less abuse potential than other opioids. It admitted that this message was delivered partly through graphs that exaggerated the differences in blood levels between OxyContin and other pain medications. The company and the executives paid more than $600 million.</p>
-
-<p>The opioid crisis that followed has killed hundreds of thousands of people in the United States, and it has many causes. This chapter does not try to say how much of it one drug or one chart produced. The narrower point is the one this chapter is about. The numbers in a graph can be accurate and the graph can still tell a false story, because a person chose the scale, the comparison, and the words beside it. Here, one version of that story passed a regulator's review, and the sales training carried a stronger version into doctors' offices.</p>
-
-<p><strong>The type: descriptive. The component: people.</strong> The measurements were real. The story around them was built, and it was built by people who knew what they wanted the reader to conclude. This is data storytelling with its purpose reversed.</p>
-
-<div class="mcq"><b>Check yourself</b>A logarithmic scale is a legitimate tool, and scientists use one every
-day. So what exactly was wrong here? Explain the difference between using a log scale honestly and using
-it to mislead, and say what the reader needed that the chart did not give them.
-<details style="margin-top:.6rem"><summary style="cursor:pointer;font-family:var(--sans);font-size:.85rem;font-weight:600">Show the answer</summary><p>The scale itself was not the problem. A log scale is the right choice when values range from very small to very large, or when the reader cares about rates of change, and a pharmacologist reads one easily. The problem was the match between the chart and its reader. A busy prescriber looking at a sales graph sees a flat line and reads "steady." An honest chart picks a scale its audience will read correctly, labels it plainly, and says in words what the reader should take away. The misleading use depended on the reader not noticing the scale, and paired the picture with a claim, less abuse potential, that the data did not support. The questions from section 2.7 catch it: who is the reader, and what will they conclude in five seconds?</p></details></div>
-
-<h3 id="s3-3">3.3 What the two have in common</h3>
-
-<p>Two cases, and neither was caused by bad arithmetic. The VA's software subtracted dates correctly. Purdue's blood-level data came from real measurements. In both, the failure sat in the people component: in who set the target and who could edit the field, and in who chose the scale and what claim went beside it.</p>
-
-<p>That is the argument of this chapter, stated before the main case. Business analytics is not a calculation problem.
-It is a series of judgments about what to measure, how to show it, what to compare it against, and how
-far to let it act on its own. The case that follows is what it looks like when an organization gets the
-first of those judgments right while an entire industry gets it wrong.</p>
-
-<h2 id="oakland"><span class="num">4</span>Main case &middot; The Oakland A's: the team that measured differently</h2>
+<h2 id="oakland"><span class="num">3</span>Main case &middot; The Oakland A's: the team that measured differently</h2>
 
 <p>Everything so far in this chapter has been a concept with a short example. This case puts all of it in one place, in one organization, over one season and the twenty years after it. You will watch a baseball team with very little money use descriptive data that everyone owned, ask a diagnostic question nobody else asked, build a simple predictive model, and turn it into prescriptive decisions about whom to hire. You will see the five components of its information system, the fight inside the organization over whether to believe the numbers, and what happened once every competitor copied the idea.</p>
 
@@ -1000,7 +926,7 @@ first of those judgments right while an entire industry gets it wrong.</p>
 <figcaption style="font-family:var(--sans);font-size:.95rem;color:var(--text-light);margin-top:.55rem;line-height:1.55">Trailer for <em>Moneyball</em> (Columbia Pictures, 2011). If the video does not load, <a href="https://youtu.be/D1R-LwHbld4" target="_blank" rel="noopener">watch it on YouTube</a>.<sup class="cite"><a href="#src-9" aria-label="Source 9">9</a></sup></figcaption>
 </figure>
 
-<h3 id="s4-1">4.1 The problem: three stars gone and a third of the money</h3>
+<h3 id="s4-1">3.1 The problem: three stars gone and a third of the money</h3>
 
 <p>After the 2001 season, the Oakland Athletics lost their best hitter, Jason Giambi, to the New York Yankees on a seven-year, $120 million contract.<sup class="cite"><a href="#src-10" aria-label="Source 10">10</a></sup> The same winter they lost outfielder Johnny Damon to Boston and closer Jason Isringhausen to St. Louis.<sup class="cite"><a href="#src-12" aria-label="Source 12">12</a></sup> Giambi had led the American League in on-base percentage in 2001, so Oakland lost exactly the kind of player this case is about.<sup class="cite"><a href="#src-11" aria-label="Source 11">11</a></sup></p>
 
@@ -1037,7 +963,7 @@ The bars are the argument. Both teams won 103 games, and one of them paid about 
 
 <p>General manager Billy Beane and his assistant Paul DePodesta could not buy the players everyone agreed were good, so they asked a more basic question: is everyone right about who is good? Baseball had a century of statistics and a settled consensus about which ones mattered. Beane and DePodesta treated that consensus as a hypothesis rather than a fact, tested it against the data, and found it wrong in a way they could use.<sup class="cite"><a href="#src-17" aria-label="Source 17">17</a></sup> In the language of section 1, they took the industry's descriptive numbers and asked a diagnostic question of them.</p>
 
-<h3 id="s4-2">4.2 The question nobody was asking</h3>
+<h3 id="s4-2">3.2 The question nobody was asking</h3>
 
 <p>Before you can buy an undervalued player, you have to know what value is, and that is where the Oakland argument actually starts. Baseball in 2001 judged hitters mainly by batting average, home runs, and runs batted in. It also relied on scouts, who had watched thousands of players and could tell you who looked like a ballplayer.<sup class="cite"><a href="#src-17" aria-label="Source 17">17</a></sup></p>
 
@@ -1105,7 +1031,7 @@ Read this the way section 2 taught you. Both measures correlate with runs, but o
 
 <p>That is the part to take into business. The A's did not have better data. They had the same data as thirty other clubs, and a century of it in the public record. Their advantage was a better model of what the data meant, held while everyone else held a worse one. Chapter 2 said information has value only when it changes a decision. Here is the cleanest example in the book: the same numbers, on everybody's desk, changing exactly one organization's decisions.</p>
 
-<h3 id="s4-3">4.3 Buying what the market mispriced</h3>
+<h3 id="s4-3">3.3 Buying what the market mispriced</h3>
 
 <p>A quality that is measured badly becomes an asset that is priced badly. Because the market paid for batting average, home runs, and how an athlete looked in uniform, players whose main skill was getting on base were cheap. Hatteberg, coming off an injury that had damaged his throwing arm, was exactly that. His on-base skills made him a bargain, and in 2002 he posted a .374 OBP.<sup class="cite"><a href="#src-15" aria-label="Source 15">15</a></sup> Reliever Chad Bradford threw nearly underhand, looked unusual, got outs, and cost little.<sup class="cite"><a href="#src-17" aria-label="Source 17">17</a></sup> The roster was built on a <strong>market inefficiency</strong>: a price that had drifted away from the value it was supposed to track.</p>
 
@@ -1115,7 +1041,7 @@ Read this the way section 2 taught you. Both measures correlate with runs, but o
 
 <p>Connect this to Chapter 3. The A's found a competitive advantage grounded in information. Everyone had the same raw data, but Oakland turned it into a truer model of value than its rivals used. That let a payroll of about $40 million compete with teams spending three times as much.</p>
 
-<h3 id="s4-4">4.4 The five components of the 2002 A's</h3>
+<h3 id="s4-4">3.4 The five components of the 2002 A's</h3>
 
 <p>Students expect a business analytics case to involve expensive technology, so it is worth saying plainly how ordinary Oakland's system was. Walk through it the way you have mapped every case in this course, and notice which components were common and which were scarce.</p>
 
@@ -1158,7 +1084,7 @@ Read this the way section 2 taught you. Both measures correlate with runs, but o
 <text x="570" y="262" text-anchor="middle" font-size="10.5" font-weight="700" letter-spacing=".08em" fill="var(--magenta-dark)">PEOPLE</text>
 <text x="320" y="288" text-anchor="middle" font-size="10.5" fill="var(--text-light)">Networks: published statistics every club could read, and a scouting network of people</text></svg>
 <figcaption style="font-family:var(--sans);font-size:.95rem;color:var(--text-light);margin-top:.55rem;line-height:1.55">
-Follow the arrows and notice where the expensive parts are not. The data was public, the computers were ordinary, and the model fit in a spreadsheet. The scarce parts were the two pink boxes: a front office willing to believe the model, and the point where its answer had to pass through a manager and a culture that did not yet believe it. Section 4.5 is about that dashed band.
+Follow the arrows and notice where the expensive parts are not. The data was public, the computers were ordinary, and the model fit in a spreadsheet. The scarce parts were the two pink boxes: a front office willing to believe the model, and the point where its answer had to pass through a manager and a culture that did not yet believe it. Section 3.5 is about that dashed band.
 </figcaption>
 </figure>
 
@@ -1173,7 +1099,7 @@ Follow the arrows and notice where the expensive parts are not. The data was pub
 
 <p>Put the four types of analytics from sections 1.2 to 1.5 against this system. Descriptive analytics is what baseball already had, as section 1.2 said. Oakland's diagnostic question was why runs happen. Its model was predictive: it estimated how many runs a set of skills would produce, and so how many wins a player was worth. Then it became prescriptive, because each projection came with a price, which told the front office whom to sign and whom to let go. The calculation was the easy part.</p>
 
-<h3 id="s4-5">4.5 The fight inside the building: analytics meets culture</h3>
+<h3 id="s4-5">3.5 The fight inside the building: analytics meets culture</h3>
 
 <p>An information advantage has to survive the organization that holds it, and this one nearly did not. The reason is the part of business analytics that no software vendor sells.</p>
 
@@ -1197,7 +1123,7 @@ Follow the arrows and notice where the expensive parts are not. The data was pub
 
 <p>Businesses face the same fight. Google's engineers were famously skeptical that managers added any value at all. In the account Harvard Business Review published in 2013, Google did not win that argument with a memo. Its people-analytics team studied its own managers with the kind of data and rigor the engineers respected, found that better managers mattered, and turned the findings into specific behaviors and feedback surveys.<sup class="cite"><a href="#src-19" aria-label="Source 19">19</a></sup> The lesson runs both ways. Analytics changes a culture fastest when it speaks the culture's own language of evidence. And a culture that will not accept any evidence against its beliefs will beat the best model in the building.</p>
 
-<h3 id="s4-6">4.6 What's next: baseball catches up</h3>
+<h3 id="s4-6">3.6 What's next: baseball catches up</h3>
 
 <p>Chapter 3 predicted the ending of this story. An advantage built on information lasts only as long as the information stays scarce. This one did not stay scarce, partly because Michael Lewis published a book explaining it in 2003.</p>
 
@@ -1207,7 +1133,7 @@ Follow the arrows and notice where the expensive parts are not. The data was pub
 
 <p>Then the analysis worked so well that the sport changed its rules to stop it. Teams had used data to reposition fielders, moving three infielders to one side of the field against hitters who almost always hit the ball there. It worked, and it also removed base hits that fans had paid to see. Before the 2023 season Major League Baseball banned the practice, requiring two infielders on each side of second base. Batting average on balls in play rose that season.<sup class="cite"><a href="#src-23" aria-label="Source 23">23</a></sup> A later study that compared affected and unaffected hitters, the kind of comparison section 2.2 recommends, found the ban raised left-handed hitters' results by a modest amount.<sup class="cite"><a href="#src-24" aria-label="Source 24">24</a></sup></p>
 
-<p>The 2026 World Series is a fresh test of that story. It matched the Milwaukee Brewers against the Tampa Bay Rays, two clubs with payrolls in the bottom half of the league. Neither had ever won a title.<sup class="cite"><a href="#src-25" aria-label="Source 25">25</a></sup> Both are known as analytics teams, and both run two of the largest analytics staffs in the sport. A Baseball America count found the other half of the picture. Entering the season, the Rays had 84 people on their scouting staff, the fifth most in the league, and the Brewers had 78. They are two of only six clubs that rank in the top ten for both analytics and scouting. The Brewers&rsquo; vice president of scouting said the data had made his scouts better, because they could use it.<sup class="cite"><a href="#src-26" aria-label="Source 26">26</a></sup> So the edge in 2026 is not data instead of scouts. It is an organization where the scout&rsquo;s report and the model from section 4.5 both reach the decision. Read that evidence the way section 2.2 taught you, though. Hiring scouts and analysts costs money, so it is fair to ask whether successful clubs build big staffs or big staffs build successful clubs.</p>
+<p>The 2026 World Series is a fresh test of that story. It matched the Milwaukee Brewers against the Tampa Bay Rays, two clubs with payrolls in the bottom half of the league. Neither had ever won a title.<sup class="cite"><a href="#src-25" aria-label="Source 25">25</a></sup> Both are known as analytics teams, and both run two of the largest analytics staffs in the sport. A Baseball America count found the other half of the picture. Entering the season, the Rays had 84 people on their scouting staff, the fifth most in the league, and the Brewers had 78. They are two of only six clubs that rank in the top ten for both analytics and scouting. The Brewers&rsquo; vice president of scouting said the data had made his scouts better, because they could use it.<sup class="cite"><a href="#src-26" aria-label="Source 26">26</a></sup> So the edge in 2026 is not data instead of scouts. It is an organization where the scout&rsquo;s report and the model from section 3.5 both reach the decision. Read that evidence the way section 2.2 taught you, though. Hiring scouts and analysts costs money, so it is fair to ask whether successful clubs build big staffs or big staffs build successful clubs.</p>
 
 <figure class="diagram" style="margin:1.8rem auto;max-width:620px">
 <svg viewBox="0 0 620 410" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="tlT tlD" style="width:100%;height:auto;font-family:var(--sans)">
@@ -1248,19 +1174,19 @@ Follow the arrows and notice where the expensive parts are not. The data was pub
 <circle cx="190" cy="398" r="5" fill="var(--magenta)"/><text x="200" y="402" font-size="10.5" fill="var(--text-light)">business</text>
 <circle cx="275" cy="398" r="5" fill="var(--white)" stroke="var(--magenta-dark)" stroke-width="2"/><text x="285" y="402" font-size="10.5" fill="var(--text-light)">the people being measured push back</text></svg>
 <figcaption style="font-family:var(--sans);font-size:.95rem;color:var(--text-light);margin-top:.55rem;line-height:1.55">
-Read the timeline in three layers. First the method spreads, from one writer to one team to every team. Then it spreads to other sports and to ordinary companies. Then, in the hollow dots, the people on the other end of the measurement start setting limits on it. That last layer is section 5.
+Read the timeline in three layers. First the method spreads, from one writer to one team to every team. Then it spreads to other sports and to ordinary companies. Then, in the hollow dots, the people on the other end of the measurement start setting limits on it. That last layer is section 4.
 </figcaption>
 </figure>
 
-<h3 id="s4-7">4.7 Beyond baseball: other sports follow</h3>
+<h3 id="s4-7">3.7 Beyond baseball: other sports follow</h3>
 
 <p>Basketball went through the same change on a bigger scale. A three-point shot is worth 50 percent more than a two-point shot, and analysts pointed out that a long two-point jump shot is usually the least efficient shot on the floor. Daryl Morey, general manager of the Houston Rockets, built his team around that arithmetic. In the 2017&ndash;18 season the Rockets became the first team in NBA history to attempt more three-pointers than two-pointers, and they won 65 games.<sup class="cite"><a href="#src-27" aria-label="Source 27">27</a></sup></p>
 
 <p>The rest of the league copied it. Teams averaged about 22 three-point attempts a game around 2015, and partway through the 2024&ndash;25 season the figure was about 37.5.<sup class="cite"><a href="#src-27" aria-label="Source 27">27</a></sup> Then the same pattern as baseball's shift appeared. Morey himself said in 2025 that the three-pointer had reached the point where it was starting to make the game worse.<sup class="cite"><a href="#src-27" aria-label="Source 27">27</a></sup> When every competitor optimizes the same number, the product the customer watches can change in ways nobody chose.</p>
 
-<p>Other sports now employ analysts too, and players in several major leagues wear sensors or are tracked by cameras. That raised a question Oakland never faced: who owns the data about a player's body? Section 5 comes back to the players' answer.</p>
+<p>Other sports now employ analysts too, and players in several major leagues wear sensors or are tracked by cameras. That raised a question Oakland never faced: who owns the data about a player's body? Section 4 comes back to the players' answer.</p>
 
-<h3 id="s4-8">4.8 Beyond sports: what organizations took from Oakland</h3>
+<h3 id="s4-8">3.8 Beyond sports: what organizations took from Oakland</h3>
 
 <p>"Moneyball" became business shorthand for finding value that a market misprices because it measures the wrong thing. Strip away the sport, and four patterns from this case show up in ordinary organizations.</p>
 
@@ -1272,7 +1198,7 @@ Read the timeline in three layers. First the method spreads, from one writer to 
 
 <p><strong>Watch what happens when everyone optimizes the same number.</strong> The shift ban and the three-point debate are Goodhart's law at the level of a whole industry. In business the same thing happens when every company optimizes for clicks, or for the same hiring score, or for the same delivery speed. Chapter 10 looks at what that does when the optimizing is done by a machine learning model.</p>
 
-<h3 id="s4-9">4.9 What a business technology manager takes from this case</h3>
+<h3 id="s4-9">3.9 What a business technology manager takes from this case</h3>
 
 <p>Strip the Oakland case down to what you can reuse in any company. Four decisions came up in it, and each one is a decision you will be in the room for.</p>
 
@@ -1284,7 +1210,7 @@ Read the timeline in three layers. First the method spreads, from one writer to 
 
 <p><strong>Expect the advantage to end when everybody catches up.</strong> Within about a decade every team measured what Oakland measured, and the edge was gone. By 2023 the league had changed the rules to undo what the measuring produced. A measurement advantage is real, and it is never permanent. The lasting advantage is the habit of asking whether the consensus is right, and that habit is a person, not a system.</p>
 
-<h2 id="other"><span class="num">5</span>The downside: when a person becomes a row of numbers</h2>
+<h2 id="other"><span class="num">4</span>The downside: when a person becomes a row of numbers</h2>
 
 <p>Every measurement system turns people into rows. A row is useful: it lets a club compare a thousand players, or a company compare ten thousand workers. But a row only holds what somebody chose to record, and the person it describes has no say in what that was. This section asks what that costs, in sports and at work.</p>
 
@@ -1309,7 +1235,7 @@ Read the timeline in three layers. First the method spreads, from one writer to 
 </ul>
 </div>
 
-<h2 id="vocab"><span class="num">6</span>Vocabulary</h2>
+<h2 id="vocab"><span class="num">5</span>Vocabulary</h2>
 
 <dl class="vocab">
 <div><dt>Big data</dt><dd>Data collected in huge volume, at high velocity, and in a wide variety of forms, made possible by cheap storage.</dd></div>
@@ -1342,7 +1268,7 @@ Read the timeline in three layers. First the method spreads, from one writer to 
   about, then judge for yourself which would survive this chapter's validity test.</p></div>
 </div>
 
-<h2 id="discussion"><span class="num">7</span>Discussion questions</h2>
+<h2 id="discussion"><span class="num">6</span>Discussion questions</h2>
 <p>None of these get handed in. On Wednesday you run the discussion and I steer it, which means the
 class is only as good as what you walk in with. Read the chapter, pick the question you have the
 strongest opinion about, and be ready to say it first.</p>
@@ -1356,10 +1282,9 @@ strongest opinion about, and be ready to say it first.</p>
   not read this chapter where the advantage actually came from, and then say why Chapter 3 would have
   predicted it could not last. <span class="tag">Systems</span></li>
 
-  <li>The VA schedulers and Purdue's sales force both changed what a decision-maker saw. One group was
-  hitting a target a manager had set; the other was selling a product. Is one more to blame than the
-  other, and who else in each story shares the responsibility? Then name a number you have been judged on
-  that shaped what you reported. <span class="tag">Analyze</span></li>
+  <li>The VA schedulers changed what a decision-maker saw by typing a different date. Were they to blame,
+  or was the leader who tied rewards to a target nobody could meet? Who else shares the responsibility?
+  Then name a number you have been judged on that shaped what you reported. <span class="tag">Analyze</span></li>
 
   <li>Cascadia's revenue looked fine on every standard report while the member attach rate was
   collapsing. Design the dashboard that would have caught it: name the three numbers on it, say who
@@ -1372,7 +1297,7 @@ strongest opinion about, and be ready to say it first.</p>
   <span class="tag tag-hard">Ethics</span></li>
 </ol>
 
-<h2 id="lab"><span class="num">8</span>From lecture to lab</h2>
+<h2 id="lab"><span class="num">7</span>From lecture to lab</h2>
 
 <div class="callout callout-bridge"><strong>Week 6 &middot; Lab 6</strong>
 <p>This chapter argues that the work is choosing the measure and putting it where decisions get made.
@@ -1385,39 +1310,39 @@ the room saw.</p>
 </div>
 
 <details class="srcbox">
-<summary><h2 id="sources"><span class="num">9</span>Sources and further reading</h2></summary>
+<summary><h2 id="sources"><span class="num">8</span>Sources and further reading</h2></summary>
 <ul class="sources">
 <li id="src-1"><span class="srcnum">1</span> Edward Tufte's analysis of the Challenger pre-launch charts in <em>Visual Explanations</em> (1997), and the Rogers Commission report (1986), for the Challenger example in section 2.7. Tufte's reading has been debated; the uncontested part is that the presented charts did not plot damage against temperature across all flights.</li>
 <li id="src-2"><span class="srcnum">2</span> Zillow's November 2021 announcement and contemporary reporting, for the closure of Zillow Offers, the writedowns of up to $569 million, and the workforce reduction (section 1.5).</li>
 <li id="src-3"><span class="srcnum">3</span> UPS, <a href="https://app.3blmedia.com/news/ups-accelerates-use-routing-optimization-software-reduce-100-million-miles-driven" target="_blank" rel="noopener">&ldquo;UPS Accelerates Use of Routing Optimization Software to Reduce 100 Million Miles Driven&rdquo;</a> (company release, 3 March 2015), for ORION's expected 100 million miles a year at full deployment and the 200,000 route options per route; and <a href="https://www.ttnews.com/articles/ups-routing-program-orion-helps-drivers-trim-miles-reduce-costs" target="_blank" rel="noopener">Transport Topics</a> for Jack Levis's statement that one mile per driver per day is worth $50 million a year to UPS. Section 1.5.</li>
-<li id="src-4"><span class="srcnum">4</span> VA Office of Inspector General, interim report on the Phoenix VA Health Care System (28 May 2014), for the 115-day actual and roughly 24-day reported average waits in the reviewed sample and the 1,700 veterans not on the electronic wait list; summarized in the inspector general's <a href="https://www.vaoig.gov/sites/default/files/document/2023-08/VAOIG-statement-20140917-griffin.pdf" target="_blank" rel="noopener">September 2014 congressional statement</a>. The reported 24-day figure is taken from contemporary coverage of the interim report rather than read from the report itself. Mini-case 1.</li>
-<li id="src-5"><span class="srcnum">5</span> Veterans Health Administration, <a href="https://www.va.gov/health/docs/vaaccessauditfindingsreport.pdf" target="_blank" rel="noopener">Access Audit: System-Wide Review of Access</a> (June 2014), for the 731 facilities, the 13 percent of scheduling staff instructed to enter a different desired date, and the finding that the 14-day target was not attainable; NPR's coverage of the audit for the 90 clinics where schedulers cited performance measures. Mini-case 1.</li>
-<li id="src-6"><span class="srcnum">6</span> NPR, <a href="https://www.npr.org/2014/08/26/343326196/probe-no-proof-va-delays-caused-phoenix-veterans-to-die" target="_blank" rel="noopener">&ldquo;Probe: No Proof VA Delays Caused Phoenix Veterans To Die&rdquo;</a> (26 August 2014), for the inspector general's final finding on the deaths and Sam Foote's role as the source of the allegations. Mini-case 1.</li>
-<li id="src-7"><span class="srcnum">7</span> U.S. Attorney's Office, Western District of Virginia, <a href="https://media.defense.gov/2007/May/10/2001711223/-1/-1/1/purduefrederick1.pdf" target="_blank" rel="noopener">news release on the Purdue Frederick guilty pleas</a> (10 May 2007), quoting the agreed statement of facts, for the misbranding plea, the admission about graphs that exaggerated blood-level differences, and the label's &ldquo;reduce the abuse liability&rdquo; sentence; <a href="https://www.statnews.com/2020/01/09/prescriber-fears-oxycontin-misuse-purdue-pharma-sales-reps-misleadingly-played-up-safety/" target="_blank" rel="noopener">STAT</a> (2020) for the statement of facts' finding that Purdue had no studies showing OxyContin was less addictive. Mini-case 2.</li>
-<li id="src-8"><span class="srcnum">8</span> Jim Edwards, CBS MoneyWatch, <a href="https://www.cbsnews.com/news/who-signed-off-on-purdues-misleading-oxycontin-chart-judge-may-want-answers" target="_blank" rel="noopener">&ldquo;Who Signed Off on Purdue's Misleading OxyContin Chart?&rdquo;</a> (2010), for the logarithmic-scale blood-level graph in OxyContin's labeling and a linear redrawing of it. The figure in mini-case 2 is illustrative and uses made-up numbers, not the label's data. Mini-case 2.</li>
-<li id="src-9"><span class="srcnum">9</span> <em>Moneyball</em> (2011), directed by Bennett Miller, Columbia Pictures; <a href="https://youtu.be/D1R-LwHbld4" target="_blank" rel="noopener">official trailer on YouTube</a>. A dramatization: it changes names (Paul DePodesta appears as a fictional assistant) and compresses events, so section 4 relies on the sources below rather than the film. Check the trailer link each term.</li>
-<li id="src-10"><span class="srcnum">10</span> ESPN, <a href="https://www.espn.com/mlb/news/2001/1213/1295293.html" target="_blank" rel="noopener">&ldquo;Giambi tops Yankees&rsquo; arsenal of new additions&rdquo;</a> (13 December 2001), for Giambi&rsquo;s seven-year, $120 million contract with the Yankees. Section 4.1.</li>
-<li id="src-11"><span class="srcnum">11</span> <em>Sports Illustrated</em>, <a href="https://vault.si.com/vault/2001/12/24/rich-get-richer-by-acquiring-four-new-regulars-including-potent-yet-patient-superstar-jason-giambi-the-yankees-returned-to-the-roots-of-their-recent-successes" target="_blank" rel="noopener">&ldquo;Rich Get Richer&rdquo;</a> (24 December 2001), for Giambi&rsquo;s league-leading .477 on-base percentage in 2001. Section 4.1.</li>
-<li id="src-12"><span class="srcnum">12</span> UPI, <a href="https://www.upi.com/Sports_News/2001/12/13/Yankees-sign-Giambi/86051008272258" target="_blank" rel="noopener">&ldquo;Yankees sign Giambi&rdquo;</a> (13 December 2001), for Isringhausen&rsquo;s signing with St. Louis; Baseball-Reference&rsquo;s <a href="https://www.baseball-reference.com/leagues/MLB/2002-transactions.shtml" target="_blank" rel="noopener">2002 transactions page</a> and Lewis (below) for Damon&rsquo;s move to Boston. Section 4.1.</li>
-<li id="src-13"><span class="srcnum">13</span> MLB.com, <a href="https://www.mlb.com/news/ten-years-later-the-as-are-back/c-37848808" target="_blank" rel="noopener">&ldquo;Ten Years Later: The A&rsquo;s Are Back&rdquo;</a> (2012), for the 2002 payroll of about $40.0 million, 28th of 30; the team&rsquo;s rank of seventh in on-base percentage and sixteenth in batting average; and the Zito, Hudson and Mulder rotation. Sections 4.1 and 4.3.</li>
-<li id="src-14"><span class="srcnum">14</span> The USA Today MLB salary database, for the Yankees&rsquo; 2002 payroll of roughly $125 million. Payroll figures differ slightly between sources depending on what they count, so the chapter rounds them. Not linked: the database has moved since 2002. Section 4.1.</li>
-<li id="src-15"><span class="srcnum">15</span> Baseball-Reference, <a href="https://www.baseball-reference.com/teams/OAK/2002.shtml" target="_blank" rel="noopener">2002 Oakland Athletics season page</a>, for the 103&ndash;59 record, the twenty-game winning streak from 13 August to 4 September, Hatteberg&rsquo;s walk-off home run in the twentieth game, and his .374 on-base percentage. Cleveland&rsquo;s 22-game streak in 2017 passed Oakland&rsquo;s American League mark. Sections 4.1 and 4.3.</li>
-<li id="src-16"><span class="srcnum">16</span> Baseball-Reference, <a href="https://www.baseball-reference.com/leagues/AL/2002.shtml" target="_blank" rel="noopener">2002 American League team statistics</a>, for the Yankees&rsquo; 103&ndash;58 record, Zito&rsquo;s Cy Young Award, and the team batting average, on-base percentage and runs per game used in the section 4.2 figure. The correlations in that figure were calculated by the authors from those fourteen rows. Sections 4.1 and 4.2.</li>
-<li id="src-17"><span class="srcnum">17</span> Michael Lewis, <em>Moneyball: The Art of Winning an Unfair Game</em> (W. W. Norton, 2003), for the front office&rsquo;s reasoning, Hatteberg and Bradford, replacing Giambi in the aggregate, the 2002 draft, DePodesta&rsquo;s background, the scouting meetings, and the mid-season trade that settled who would play first base. It is a journalist&rsquo;s account written with the front office&rsquo;s cooperation, so read it as their version of events; participants have disputed parts of it. Sections 4.1 to 4.5.</li>
+<li id="src-4"><span class="srcnum">4</span> VA Office of Inspector General, interim report on the Phoenix VA Health Care System (28 May 2014), for the 115-day actual and roughly 24-day reported average waits in the reviewed sample and the 1,700 veterans not on the electronic wait list; summarized in the inspector general's <a href="https://www.vaoig.gov/sites/default/files/document/2023-08/VAOIG-statement-20140917-griffin.pdf" target="_blank" rel="noopener">September 2014 congressional statement</a>. The reported 24-day figure is taken from contemporary coverage of the interim report rather than read from the report itself. Section 2.4.</li>
+<li id="src-5"><span class="srcnum">5</span> Veterans Health Administration, <a href="https://www.va.gov/health/docs/vaaccessauditfindingsreport.pdf" target="_blank" rel="noopener">Access Audit: System-Wide Review of Access</a> (June 2014), for the 731 facilities, the 13 percent of scheduling staff instructed to enter a different desired date, and the finding that the 14-day target was not attainable; NPR's coverage of the audit for the 90 clinics where schedulers cited performance measures. Section 2.4.</li>
+<li id="src-6"><span class="srcnum">6</span> NPR, <a href="https://www.npr.org/2014/08/26/343326196/probe-no-proof-va-delays-caused-phoenix-veterans-to-die" target="_blank" rel="noopener">&ldquo;Probe: No Proof VA Delays Caused Phoenix Veterans To Die&rdquo;</a> (26 August 2014), for the inspector general's final finding on the deaths and Sam Foote's role as the source of the allegations. Section 2.4.</li>
+<li id="src-7"><span class="srcnum">7</span> U.S. Attorney's Office, Western District of Virginia, <a href="https://media.defense.gov/2007/May/10/2001711223/-1/-1/1/purduefrederick1.pdf" target="_blank" rel="noopener">news release on the Purdue Frederick guilty pleas</a> (10 May 2007), quoting the agreed statement of facts, for the misbranding plea, the admission about graphs that exaggerated blood-level differences, and the label's &ldquo;reduce the abuse liability&rdquo; sentence; <a href="https://www.statnews.com/2020/01/09/prescriber-fears-oxycontin-misuse-purdue-pharma-sales-reps-misleadingly-played-up-safety/" target="_blank" rel="noopener">STAT</a> (2020) for the statement of facts' finding that Purdue had no studies showing OxyContin was less addictive. Further reading on misleading charts.</li>
+<li id="src-8"><span class="srcnum">8</span> Jim Edwards, CBS MoneyWatch, <a href="https://www.cbsnews.com/news/who-signed-off-on-purdues-misleading-oxycontin-chart-judge-may-want-answers" target="_blank" rel="noopener">&ldquo;Who Signed Off on Purdue's Misleading OxyContin Chart?&rdquo;</a> (2010), for the logarithmic-scale blood-level graph in OxyContin's labeling and a linear redrawing of it. Further reading on misleading charts.</li>
+<li id="src-9"><span class="srcnum">9</span> <em>Moneyball</em> (2011), directed by Bennett Miller, Columbia Pictures; <a href="https://youtu.be/D1R-LwHbld4" target="_blank" rel="noopener">official trailer on YouTube</a>. A dramatization: it changes names (Paul DePodesta appears as a fictional assistant) and compresses events, so section 3 relies on the sources below rather than the film. Check the trailer link each term.</li>
+<li id="src-10"><span class="srcnum">10</span> ESPN, <a href="https://www.espn.com/mlb/news/2001/1213/1295293.html" target="_blank" rel="noopener">&ldquo;Giambi tops Yankees&rsquo; arsenal of new additions&rdquo;</a> (13 December 2001), for Giambi&rsquo;s seven-year, $120 million contract with the Yankees. Section 3.1.</li>
+<li id="src-11"><span class="srcnum">11</span> <em>Sports Illustrated</em>, <a href="https://vault.si.com/vault/2001/12/24/rich-get-richer-by-acquiring-four-new-regulars-including-potent-yet-patient-superstar-jason-giambi-the-yankees-returned-to-the-roots-of-their-recent-successes" target="_blank" rel="noopener">&ldquo;Rich Get Richer&rdquo;</a> (24 December 2001), for Giambi&rsquo;s league-leading .477 on-base percentage in 2001. Section 3.1.</li>
+<li id="src-12"><span class="srcnum">12</span> UPI, <a href="https://www.upi.com/Sports_News/2001/12/13/Yankees-sign-Giambi/86051008272258" target="_blank" rel="noopener">&ldquo;Yankees sign Giambi&rdquo;</a> (13 December 2001), for Isringhausen&rsquo;s signing with St. Louis; Baseball-Reference&rsquo;s <a href="https://www.baseball-reference.com/leagues/MLB/2002-transactions.shtml" target="_blank" rel="noopener">2002 transactions page</a> and Lewis (below) for Damon&rsquo;s move to Boston. Section 3.1.</li>
+<li id="src-13"><span class="srcnum">13</span> MLB.com, <a href="https://www.mlb.com/news/ten-years-later-the-as-are-back/c-37848808" target="_blank" rel="noopener">&ldquo;Ten Years Later: The A&rsquo;s Are Back&rdquo;</a> (2012), for the 2002 payroll of about $40.0 million, 28th of 30; the team&rsquo;s rank of seventh in on-base percentage and sixteenth in batting average; and the Zito, Hudson and Mulder rotation. Sections 3.1 and 3.3.</li>
+<li id="src-14"><span class="srcnum">14</span> The USA Today MLB salary database, for the Yankees&rsquo; 2002 payroll of roughly $125 million. Payroll figures differ slightly between sources depending on what they count, so the chapter rounds them. Not linked: the database has moved since 2002. Section 3.1.</li>
+<li id="src-15"><span class="srcnum">15</span> Baseball-Reference, <a href="https://www.baseball-reference.com/teams/OAK/2002.shtml" target="_blank" rel="noopener">2002 Oakland Athletics season page</a>, for the 103&ndash;59 record, the twenty-game winning streak from 13 August to 4 September, Hatteberg&rsquo;s walk-off home run in the twentieth game, and his .374 on-base percentage. Cleveland&rsquo;s 22-game streak in 2017 passed Oakland&rsquo;s American League mark. Sections 3.1 and 3.3.</li>
+<li id="src-16"><span class="srcnum">16</span> Baseball-Reference, <a href="https://www.baseball-reference.com/leagues/AL/2002.shtml" target="_blank" rel="noopener">2002 American League team statistics</a>, for the Yankees&rsquo; 103&ndash;58 record, Zito&rsquo;s Cy Young Award, and the team batting average, on-base percentage and runs per game used in the section 3.2 figure. The correlations in that figure were calculated by the authors from those fourteen rows. Sections 3.1 and 3.2.</li>
+<li id="src-17"><span class="srcnum">17</span> Michael Lewis, <em>Moneyball: The Art of Winning an Unfair Game</em> (W. W. Norton, 2003), for the front office&rsquo;s reasoning, Hatteberg and Bradford, replacing Giambi in the aggregate, the 2002 draft, DePodesta&rsquo;s background, the scouting meetings, and the mid-season trade that settled who would play first base. It is a journalist&rsquo;s account written with the front office&rsquo;s cooperation, so read it as their version of events; participants have disputed parts of it. Sections 3.1 to 3.5.</li>
 <li id="src-18"><span class="srcnum">18</span> Bill James&rsquo;s <em>Baseball Abstract</em> series (1977 to 1988), for the sabermetric work that preceded the A&rsquo;s; summarized in SABR&rsquo;s <a href="https://sabr.org/journal/article/henry-chadwick-award-bill-james/" target="_blank" rel="noopener">Henry Chadwick Award profile of James</a>. Sections 1.2 and 4.2.</li>
-<li id="src-19"><span class="srcnum">19</span> David A. Garvin, <a href="https://hbr.org/2013/12/how-google-sold-its-engineers-on-management" target="_blank" rel="noopener">&ldquo;How Google Sold Its Engineers on Management&rdquo;</a>, <em>Harvard Business Review</em> (December 2013), for Project Oxygen and the engineers&rsquo; skepticism about managers. Section 4.5.</li>
-<li id="src-20"><span class="srcnum">20</span> ESPN, <a href="https://www.espn.com/mlb/s/2002/1105/1456563.html" target="_blank" rel="noopener">&ldquo;Red Sox hire James in advisory capacity&rdquo;</a> (November 2002), and the SABR profile above, for James joining Boston in November 2002 and the 2004 World Series. Section 4.6.</li>
-<li id="src-21"><span class="srcnum">21</span> The Athletics&rsquo; final Oakland game in September 2024, the move to West Sacramento, and the planned 2028 opening in Las Vegas are from contemporary reporting and need a date check each year. Section 4.6.</li>
-<li id="src-22"><span class="srcnum">22</span> MLB.com, <a href="https://mlb.com/glossary/statcast" target="_blank" rel="noopener">Statcast glossary</a>, for Statcast&rsquo;s installation in all 30 parks in 2015 and what it tracks. Section 4.6.</li>
-<li id="src-23"><span class="srcnum">23</span> MLB.com, <a href="https://www.mlb.com/news/effect-of-new-rules-early-2023" target="_blank" rel="noopener">&ldquo;MLB maintaining trend of quicker games, more steals and hits&rdquo;</a> (May 2023), for the 2023 shift restriction and the early-season rise in batting average on balls in play. Section 4.6.</li>
-<li id="src-24"><span class="srcnum">24</span> Lee Kennedy-Shaffer, <a href="https://arxiv.org/abs/2411.15075v1" target="_blank" rel="noopener">&ldquo;The Effects of Major League Baseball&rsquo;s Ban on Infield Shifts: A Quasi-Experimental Analysis&rdquo;</a> (2024 preprint, not yet peer reviewed when checked), for the difference-in-differences estimate of a modest gain for left-handed hitters. Section 4.6.</li>
-<li id="src-25"><span class="srcnum">25</span> MLB.com, <a href="https://www.mlb.com/news/brewers-vs-rays-world-series-preview" target="_blank" rel="noopener">&ldquo;How to sound smart when discussing this World Series matchup&rdquo;</a> (20 October 2026), for the Brewers&ndash;Rays matchup and neither club having won a World Series; <em>Sports Illustrated</em>, <a href="https://www.si.com/mlb/comparing-payrolls-brewers-rays-world-series" target="_blank" rel="noopener">&ldquo;Comparing the Payrolls of the Brewers and Rays With Other North American Championship Teams&rdquo;</a> (October 2026), for both payrolls ranking in the bottom half of the league. Exact payroll figures differ between sources depending on what they count, so the chapter gives the ranking only. The series was in progress when this was written; add the result once it ends. Section 4.6.</li>
-<li id="src-26"><span class="srcnum">26</span> Kyle Glaser, <em>Baseball America</em>, <a href="https://www.baseballamerica.com/stories/scouting-not-just-analytics-powered-brewers-rays-world-series-runs/" target="_blank" rel="noopener">&ldquo;Scouting, Not Just Analytics, Powered Brewers, Rays World Series Runs&rdquo;</a> (22 October 2026; the original headline uses dashes), for the scouting staff counts entering 2026 (Rays 84, fifth; Brewers 78, tied for tenth), the six clubs ranking in the top ten for both scouting and analytics staff size, both clubs having two of the largest analytics staffs, and James Armstrong&rsquo;s remarks. The counts come from team media guides and are a snapshot. Section 4.6.</li>
-<li id="src-27"><span class="srcnum">27</span> Kevin Pelton, ESPN, <a href="https://www.espn.com.au/nba/story/_/id/44422379/too-many-3-pointers-why-nba-think-issue" target="_blank" rel="noopener">&ldquo;Too many 3-pointers? Why the NBA doesn&rsquo;t think it&rsquo;s an issue&rdquo;</a> (March 2025), for the Rockets&rsquo; 2017&ndash;18 season, league three-point attempts per game, and Morey&rsquo;s 2025 remark. Section 4.7.</li>
-<li id="src-28"><span class="srcnum">28</span> <em>Sports Business Daily</em>, <a href="https://www.sportsbusinessdaily.com/Daily/Issues/2017/06/09/Technology/the-delicate-balance-of-incorporating-player-tracking-data-into-the-nba.aspx" target="_blank" rel="noopener">&ldquo;The delicate balance of incorporating player tracking data into the NBA&rdquo;</a> (June 2017), for the wearables provisions in the 2017 NBA collective bargaining agreement. Section 5.</li>
-<li id="src-29"><span class="srcnum">29</span> NBC News, <a href="https://www.nbcnews.com/business/business-news/california-passes-bill-targeting-amazon-s-productivity-quotas-can-penalize-n1278807" target="_blank" rel="noopener">&ldquo;California passes bill targeting Amazon&rsquo;s productivity quotas&rdquo;</a> (2021), for &ldquo;time off task&rdquo; and the retail coalition&rsquo;s opposition; the Associated Press via <a href="https://www.cbsnews.com/sanfrancisco/news/ab701-newsom-signs-bill-targeting-warehouse-productivity-quotas-amazon-mega-retailers/" target="_blank" rel="noopener">CBS San Francisco</a> for the law&rsquo;s signing and its requirements. Section 5.</li>
-<li><strong>Verification note, 24 October 2026 (2026 World Series).</strong> The new paragraph at the end of section 4.6 was checked against entries 25 and 26. A Substack column by Mark Kreidler prompted it but is not cited: its analytics counts trace to Zack Scott&rsquo;s staff chart and its scouting counts to Baseball America, and its &ldquo;league average of about 68&rdquo; appears to be a different Baseball America measure that also counts front-office staff. Recheck after the series for the result.</li>
-<li><strong>Verification note, October 2026 (section 4 and 5 rebuild).</strong> Sections 4 and 5 were rebuilt on 21 October 2026, and each claim now carries a numbered marker pointing to its entry above. Corrected on that pass: the 2002 payroll is given as about $40 million (MLB.com) rather than $41 million. Still not confirmed from a primary document: the Yankees&rsquo; payroll figure and the relocation details in entry 21. The trailer is embedded from YouTube and should be checked each term.</li>
+<li id="src-19"><span class="srcnum">19</span> David A. Garvin, <a href="https://hbr.org/2013/12/how-google-sold-its-engineers-on-management" target="_blank" rel="noopener">&ldquo;How Google Sold Its Engineers on Management&rdquo;</a>, <em>Harvard Business Review</em> (December 2013), for Project Oxygen and the engineers&rsquo; skepticism about managers. Section 3.5.</li>
+<li id="src-20"><span class="srcnum">20</span> ESPN, <a href="https://www.espn.com/mlb/s/2002/1105/1456563.html" target="_blank" rel="noopener">&ldquo;Red Sox hire James in advisory capacity&rdquo;</a> (November 2002), and the SABR profile above, for James joining Boston in November 2002 and the 2004 World Series. Section 3.6.</li>
+<li id="src-21"><span class="srcnum">21</span> The Athletics&rsquo; final Oakland game in September 2024, the move to West Sacramento, and the planned 2028 opening in Las Vegas are from contemporary reporting and need a date check each year. Section 3.6.</li>
+<li id="src-22"><span class="srcnum">22</span> MLB.com, <a href="https://mlb.com/glossary/statcast" target="_blank" rel="noopener">Statcast glossary</a>, for Statcast&rsquo;s installation in all 30 parks in 2015 and what it tracks. Section 3.6.</li>
+<li id="src-23"><span class="srcnum">23</span> MLB.com, <a href="https://www.mlb.com/news/effect-of-new-rules-early-2023" target="_blank" rel="noopener">&ldquo;MLB maintaining trend of quicker games, more steals and hits&rdquo;</a> (May 2023), for the 2023 shift restriction and the early-season rise in batting average on balls in play. Section 3.6.</li>
+<li id="src-24"><span class="srcnum">24</span> Lee Kennedy-Shaffer, <a href="https://arxiv.org/abs/2411.15075v1" target="_blank" rel="noopener">&ldquo;The Effects of Major League Baseball&rsquo;s Ban on Infield Shifts: A Quasi-Experimental Analysis&rdquo;</a> (2024 preprint, not yet peer reviewed when checked), for the difference-in-differences estimate of a modest gain for left-handed hitters. Section 3.6.</li>
+<li id="src-25"><span class="srcnum">25</span> MLB.com, <a href="https://www.mlb.com/news/brewers-vs-rays-world-series-preview" target="_blank" rel="noopener">&ldquo;How to sound smart when discussing this World Series matchup&rdquo;</a> (20 October 2026), for the Brewers&ndash;Rays matchup and neither club having won a World Series; <em>Sports Illustrated</em>, <a href="https://www.si.com/mlb/comparing-payrolls-brewers-rays-world-series" target="_blank" rel="noopener">&ldquo;Comparing the Payrolls of the Brewers and Rays With Other North American Championship Teams&rdquo;</a> (October 2026), for both payrolls ranking in the bottom half of the league. Exact payroll figures differ between sources depending on what they count, so the chapter gives the ranking only. The series was in progress when this was written; add the result once it ends. Section 3.6.</li>
+<li id="src-26"><span class="srcnum">26</span> Kyle Glaser, <em>Baseball America</em>, <a href="https://www.baseballamerica.com/stories/scouting-not-just-analytics-powered-brewers-rays-world-series-runs/" target="_blank" rel="noopener">&ldquo;Scouting, Not Just Analytics, Powered Brewers, Rays World Series Runs&rdquo;</a> (22 October 2026; the original headline uses dashes), for the scouting staff counts entering 2026 (Rays 84, fifth; Brewers 78, tied for tenth), the six clubs ranking in the top ten for both scouting and analytics staff size, both clubs having two of the largest analytics staffs, and James Armstrong&rsquo;s remarks. The counts come from team media guides and are a snapshot. Section 3.6.</li>
+<li id="src-27"><span class="srcnum">27</span> Kevin Pelton, ESPN, <a href="https://www.espn.com.au/nba/story/_/id/44422379/too-many-3-pointers-why-nba-think-issue" target="_blank" rel="noopener">&ldquo;Too many 3-pointers? Why the NBA doesn&rsquo;t think it&rsquo;s an issue&rdquo;</a> (March 2025), for the Rockets&rsquo; 2017&ndash;18 season, league three-point attempts per game, and Morey&rsquo;s 2025 remark. Section 3.7.</li>
+<li id="src-28"><span class="srcnum">28</span> <em>Sports Business Daily</em>, <a href="https://www.sportsbusinessdaily.com/Daily/Issues/2017/06/09/Technology/the-delicate-balance-of-incorporating-player-tracking-data-into-the-nba.aspx" target="_blank" rel="noopener">&ldquo;The delicate balance of incorporating player tracking data into the NBA&rdquo;</a> (June 2017), for the wearables provisions in the 2017 NBA collective bargaining agreement. Section 4.</li>
+<li id="src-29"><span class="srcnum">29</span> NBC News, <a href="https://www.nbcnews.com/business/business-news/california-passes-bill-targeting-amazon-s-productivity-quotas-can-penalize-n1278807" target="_blank" rel="noopener">&ldquo;California passes bill targeting Amazon&rsquo;s productivity quotas&rdquo;</a> (2021), for &ldquo;time off task&rdquo; and the retail coalition&rsquo;s opposition; the Associated Press via <a href="https://www.cbsnews.com/sanfrancisco/news/ab701-newsom-signs-bill-targeting-warehouse-productivity-quotas-amazon-mega-retailers/" target="_blank" rel="noopener">CBS San Francisco</a> for the law&rsquo;s signing and its requirements. Section 4.</li>
+<li><strong>Verification note, 24 October 2026 (2026 World Series).</strong> The new paragraph at the end of section 3.6 was checked against entries 25 and 26. A Substack column by Mark Kreidler prompted it but is not cited: its analytics counts trace to Zack Scott&rsquo;s staff chart and its scouting counts to Baseball America, and its &ldquo;league average of about 68&rdquo; appears to be a different Baseball America measure that also counts front-office staff. Recheck after the series for the result.</li>
+<li><strong>Verification note, October 2026 (sections 3 and 4 rebuild).</strong> Sections 3 and 4 were rebuilt on 21 October 2026, and each claim now carries a numbered marker pointing to its entry above. Corrected on that pass: the 2002 payroll is given as about $40 million (MLB.com) rather than $41 million. Still not confirmed from a primary document: the Yankees&rsquo; payroll figure and the relocation details in entry 21. The trailer is embedded from YouTube and should be checked each term.</li>
 <li><strong>Verification note, October 2026 (sections 1 to 3).</strong> Sections 1 to 3 were rebuilt on 21 October 2026. The VA, Purdue and UPS material was checked that day against the sources linked above. Not yet confirmed from a primary document: the reported 24-day Phoenix figure (from news coverage of the interim report), the size of Purdue&rsquo;s total payments (stated conservatively as more than $600 million), and the opioid death toll, which is stated only as &ldquo;hundreds of thousands&rdquo; and should be checked against current CDC figures. The correlation, sample-size and log-scale figures in sections 2 and 3 use simulated or made-up data and say so. The Big Data song link in section 1 should be checked once a term to confirm it still plays.</li>
 <li><strong>Verification note, September 2026.</strong> The earlier pass corrected two wordings: the twenty-game streak was an American League record only until 2017, and the rise in batting average on balls in play came in the 2023 season itself. The claim that Oakland competed with teams spending three times as much is the book&rsquo;s argument rather than a measured figure.</li>
 </ul>

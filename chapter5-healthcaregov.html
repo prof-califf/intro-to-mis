@@ -464,13 +464,12 @@ main h3{font-family:var(--display);font-weight:600;font-size:1.12rem;text-transf
 <a href="#why"><span class="tnum">1.</span> Systems analysis and design</a>
 <a href="#questions"><span class="tnum">2.</span> Systems analysis and design, question by question</a>
 <a href="#sdlc"><span class="tnum">3.</span> The software development life cycle</a>
-<a href="#cases"><span class="tnum">4.</span> Mini-cases: two short failures, two phases</a>
-<a href="#healthcaregov"><span class="tnum">5.</span> Main case. Healthcare.gov: the first day</a>
-<a href="#other"><span class="tnum">6.</span> The downside: who gets asked</a>
-<a href="#vocab"><span class="tnum">7.</span> Vocabulary</a>
-<a href="#discussion"><span class="tnum">8.</span> Discussion questions</a>
-<a href="#lab"><span class="tnum">9.</span> From lecture to lab</a>
-<a href="#sources"><span class="tnum">10.</span> Sources and further reading</a>
+<a href="#healthcaregov"><span class="tnum">4.</span> Main case. Healthcare.gov: the first day</a>
+<a href="#other"><span class="tnum">5.</span> The downside: who gets asked</a>
+<a href="#vocab"><span class="tnum">6.</span> Vocabulary</a>
+<a href="#discussion"><span class="tnum">7.</span> Discussion questions</a>
+<a href="#lab"><span class="tnum">8.</span> From lecture to lab</a>
+<a href="#sources"><span class="tnum">9.</span> Sources and further reading</a>
 
 </div>
 <p class="printbox"><span>Wanna go analog?</span><button type="button" onclick="window.print()" aria-label="Print here: print this page or save it as a PDF">&#9113;&nbsp; Print here</button><span>or save it as a PDF; the navigation drops out</span></p>
@@ -777,7 +776,7 @@ happens to be largest.</p>
 <p>Where the role is vacant, a distinctive failure follows, and it does not look like failure until the
 end. Every vendor delivers its own piece to its own specification. Every piece passes its own tests. The
 assembled system does not work, nobody has breached a contract, and there is no clause to invoke. You will
-see this twice in this chapter, once in a mini-case and once in the main case, at national scale.</p>
+see it in the main case, at national scale.</p>
 
 <h3 id="s2-4">2.4 Systems analysis: How will we know it works?</h3>
 
@@ -1082,6 +1081,24 @@ the answer may be embarrassing, and because the people who made the decisions ha
 organization that never does it cannot learn from its own projects, which is why the same failures keep
 appearing in this chapter across decades.</p>
 
+<div class="callout"><strong>Example · CrowdStrike, 2024: the update that went everywhere at once</strong>
+<p>Early on 19 July 2024, computer screens at airports around the world turned blue at almost the same moment. CrowdStrike sells security software that runs deep inside Windows. That morning it sent a routine update, a small file listing new threats to look for, to every customer at once. The file had a fault that crashed Windows on startup, every time, so the machines could not be fixed remotely.</p>
+<p>Microsoft later estimated about 8.5 million devices were affected. Airlines went back to handwritten boarding passes, hospitals postponed procedures, and much of the recovery meant a person visiting each machine.</p>
+<p>The update had been tested. What it had not been through was a rollout: no small first group to hit the fault while everyone else kept working. That is the maintenance lesson. A system changes far more often after launch than before it, and every change is a small deployment with the same choice to make. CrowdStrike's fix afterwards was to release updates in stages.</p>
+<figure class="diagram" style="margin:1.7rem 0">
+<img alt="A baggage claim hall at LaGuardia Airport in New York. In the foreground, a tall digital advertising screen mounted on a pillar shows the Windows crash screen: a solid blue background, a sad face drawn as a colon and bracket, a QR code, and a message saying the computer ran into a problem and needs to restart. Farther back, several more screens above the empty baggage carousels show the same blue error." src="crowdstrike-airport-2024.jpg" style="max-height:300px;width:auto;max-width:100%;height:auto;display:block;margin:0 auto;border:1px solid var(--rule)"/>
+<figcaption style="font-family:var(--sans);font-size:.95rem;color:var(--muted);margin-top:.55rem;line-height:1.55">
+Every one of these screens received the same update within the same few minutes, which is the whole case
+in one picture. A pilot would have put a small share of machines like these in a first wave, and the fault
+would have been found there.
+<br/><br/>
+Baggage claim at LaGuardia Airport, New York, 19 July 2024. Photograph by Smishra1,
+<a href="https://commons.wikimedia.org/wiki/File:CrowdStrike_BSOD_at_LGA.jpg" target="_blank" rel="noopener">Wikimedia Commons</a>,
+<a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>.
+</figcaption>
+</figure>
+</div>
+
 <h3 id="s3-3">3.3 Waterfall versus agile: two ways through the phases</h3>
 
 <p>The SDLC tells you which phases a project goes through. It does not tell you how many times you go
@@ -1250,102 +1267,9 @@ requirements gets more out of AI. A team without them gets its problems sooner.<
 whom, and how you will know it works is becoming the most valuable part of building one. Chapter 4 made this
 point about processes. It is the same point about projects.</p>
 
-<h2 id="cases"><span class="num">4</span>Mini-cases: two short failures, two phases</h2>
-<p>Before the main case, here are two short ones. Section 1 claimed that a mistake gets more expensive at
-every phase it survives. That claim is easier to believe when you watch it happen. The first mini-case is
-about the boundary between two systems, which section 2 treated as an analysis question. The second is
-about the last two phases of the SDLC from section 3: how a change reaches real users, and what happens
-when it reaches all of them at once. In each one the fix was available earlier and would have cost almost
-nothing there. Both had working code.</p>
-
-<h3 id="s4-1">4.1 Mini-case 1 &middot; 1999: the spacecraft that used the wrong units</h3>
-
-<p>NASA launched the Mars Climate Orbiter in December 1998 on a mission costing around $193 million.
-Nine months later it reached Mars, fired its engine to enter orbit, and was never heard from again. It
-had come in far too low and broke apart in the atmosphere.</p>
-
-<figure class="diagram" style="margin:1.7rem 0">
-<img alt="A photograph of the Mars Climate Orbiter on a test stand in a clean room, before launch. The spacecraft is a tall box crowded with wiring, gold and silver foil insulation, and red-capped fittings, with a large silver dish antenna on one side and a folded panel at the top. Three technicians in white full-body clean-room suits, hoods, and face masks work on it, two standing at its base and one leaning over the top." src="mars-climate-orbiter.jpg" style="max-height:300px;width:auto;max-width:100%;height:auto;display:block;margin:0 auto;border:1px solid var(--rule)"/>
-<figcaption style="font-family:var(--sans);font-size:.95rem;color:var(--muted);margin-top:.55rem;line-height:1.55">
-Look for the fault in this picture and you will not find it, because it was never in the hardware. Every
-part of the spacecraft did what it was told. What was wrong was a number crossing between two pieces of
-software, and no photograph can show a unit nobody wrote down.
-<br/><br/>
-Mars Climate Orbiter during acoustic testing, May 1998. NASA, public domain, via
-<a href="https://commons.wikimedia.org/wiki/File:Mars_Climate_Orbiter_during_tests.jpg" target="_blank" rel="noopener">Wikimedia Commons</a>.
-</figcaption>
-</figure>
-
-<p>The investigation found no broken equipment and no failed component. Ground software built by
-Lockheed Martin reported the push from each small thruster firing in pound-force seconds, the unit used
-in the United States. The navigation software at NASA's Jet Propulsion Laboratory read those numbers as
-newton-seconds, the metric unit. One pound-force is about 4.45 newtons, so every reading was wrong by
-that factor, consistently, for nine months.</p>
-
-<p>Both programs worked exactly as written. What nobody had specified was the interface between them:
-which unit crosses the boundary between one team's software and another team's software. That is a
-requirement, and it is the kind of requirement that feels too obvious to write down.</p>
-
-<p><strong>The phase it escaped: analysis. The component: data.</strong> The question nobody answered
-was the one from section 2.3: what other systems does it have to talk to, and what exactly crosses the
-boundary? A single line in an interface specification, agreed in a meeting years earlier, would have cost
-nothing. Instead the error survived design, coding, testing, launch, and
-nine months of flight, and was found by the planet.</p>
-
-<div class="mcq"><b>Check yourself</b>Two teams, each competent, each testing its own software
-successfully. Name the specific document that should have existed between them, and say who in an
-organization is responsible for noticing that it does not.
-<details style="margin-top:.6rem"><summary style="cursor:pointer;font-family:var(--sans);font-size:.85rem;font-weight:600">Show the answer</summary><p>The missing document is an interface specification: one line saying which unit crosses the boundary between the two programs. Each team tested its own software against its own specification, and each passed, because each was internally consistent. Noticing that nothing governs the boundary is the job of whoever owns the whole system, which is the systems integrator from section 2.3, working from requirements a business analyst wrote down. The same gap also meant there was no integration testing, the test that runs the two together across the boundary and checks whether what one sends is what the other expects. That test would have caught the units in an afternoon, because a value in pounds-force fed to software expecting newtons is off by a factor of about 4.5, which is not subtle. The cheap phase was requirements: one line in the interface specification saying which unit crossed the boundary. It was never written, so nobody tested for it, and a spacecraft went into the atmosphere of Mars.</p></details></div>
-
-<h3 id="s4-2">4.2 Mini-case 2 &middot; 2024: the update that went everywhere at once</h3>
-
-<p>Early on 19 July 2024, computer screens at airports around the world turned solid blue at almost the
-same moment. That blue screen is what Windows shows when it crashes so badly it cannot keep running, and
-people call it the "blue screen of death." Gate agents reached for pens. CrowdStrike sells security software that runs deep inside Windows, which is what
-lets it stop attacks and also what makes it dangerous when it is wrong. That morning the company released a
-routine content update to that software, a small file that tells it which new threats to look for, and it went to customers worldwide at essentially the same
-moment.</p>
-
-<figure class="diagram" style="margin:1.7rem 0">
-<img alt="A baggage claim hall at LaGuardia Airport in New York. In the foreground, a tall digital advertising screen mounted on a pillar shows the Windows crash screen: a solid blue background, a sad face drawn as a colon and bracket, a QR code, and a message saying the computer ran into a problem and needs to restart. Farther back, several more screens above the empty baggage carousels show the same blue error." src="crowdstrike-airport-2024.jpg" style="max-height:300px;width:auto;max-width:100%;height:auto;display:block;margin:0 auto;border:1px solid var(--rule)"/>
-<figcaption style="font-family:var(--sans);font-size:.95rem;color:var(--muted);margin-top:.55rem;line-height:1.55">
-Every one of these screens received the same update within the same few minutes, which is the whole case
-in one picture. A pilot would have put a small share of machines like these in a first wave, and the fault
-would have been found there.
-<br/><br/>
-Baggage claim at LaGuardia Airport, New York, 19 July 2024. Photograph by Smishra1,
-<a href="https://commons.wikimedia.org/wiki/File:CrowdStrike_BSOD_at_LGA.jpg" target="_blank" rel="noopener">Wikimedia Commons</a>,
-<a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>.
-</figcaption>
-</figure>
-
-<p>The update carried a fault that crashed Windows machines on startup, and again on the next startup, so
-they could not be repaired remotely. Microsoft later estimated about 8.5 million devices were affected.
-Airlines grounded flights and went back to handwritten boarding passes, hospitals postponed procedures, and
-broadcasters went off air. Because the machines would not start up, much of the recovery had to be done by a
-person physically visiting each one.</p>
-
-<p>The software had been through testing. What it had not been through was a rollout. Updates of this kind
-went to everyone at once, so there was no group of customers who would hit the fault first and no interval
-in which anyone could notice and stop it. Among the changes the company committed to afterwards were
-releasing these updates in stages and letting customers choose when to take them.</p>
-
-<p><strong>The phase it escaped: deployment. The component: software, released without a rollout.</strong>
-Every customer was, in effect, in the first wave. Look back at the deployment phase in section 3.1. The
-alternative to direct cutover is a pilot, a small first group, and releasing in stages is exactly the
-remedy CrowdStrike adopted afterwards. Notice also when this happened. The update was routine maintenance,
-the phase that never ends. A system changes far more often after launch than before it, and every change is
-a small deployment of its own, with the same choice to make.</p>
-
-<div class="mcq"><b>Check yourself</b>Security software is argued to be a special case, because a delayed
-update leaves customers exposed to a threat that is already circulating. Make the strongest version of
-that argument, then say what it would take to hold both things at once: fast protection and a staged
-release.
-<details style="margin-top:.6rem"><summary style="cursor:pointer;font-family:var(--sans);font-size:.85rem;font-weight:600">Show the answer</summary><p>The argument for speed is real: an update that arrives a day late leaves every machine exposed for a day. It does not survive the numbers. The update was correct on almost every machine and wrong on a class of them, and a staged rollout to one percent would have found that class in minutes with the other 99 percent still running. The delay was worth hours; the outage cost airlines, hospitals, and banks days. So the special case does not exempt security software from rollout strategy. It changes the size of the first wave, not whether there is one.</p></details></div>
-
 <div class="tryit" id="phasecheck">
   <div class="tryit-head">Quick quiz &middot; Which phase did it escape?</div>
-  <p class="tryit-intro">Six things that went wrong on real projects, including three from this chapter.
+  <p class="tryit-intro">Six things that went wrong on real projects.
   For each one, name the phase where the mistake was made, not the phase where it was noticed. Those are
   almost never the same, and the gap between them is what this chapter is about.</p>
   <div id="phaserows"></div>
@@ -1361,7 +1285,7 @@ release.
   var P=['Planning','Analysis','Design','Implementation','Deployment','Maintenance'];
   var R=[
    {t:'Two teams each write software that works. Nobody ever wrote down which unit of measurement crosses the boundary between them.',a:'Analysis',
-    why:'An interface between two parties is a requirement, and requirements belong to analysis. Both teams tested their own code successfully, which is why testing could not save the Mars Climate Orbiter.'},
+    why:'An interface between two parties is a requirement, and requirements belong to analysis. Both teams tested their own code successfully, which is why testing could not save NASA\'s Mars Climate Orbiter in 1999.'},
    {t:'A tested software update is released to every customer in the world at the same moment, with no group receiving it first.',a:'Deployment',
     why:'Nothing was wrong with the software. What failed was the procedure for installing it, which is deployment. CrowdStrike shipped a tested update to every customer on earth in the same moment, with no first wave to catch it.'},
    {t:'A system goes live across an entire city on one Monday, with no pilot and no way to return to the old method.',a:'Deployment',
@@ -1395,23 +1319,13 @@ release.
 })();
 </script>
 
-<h3 id="s4-3">4.3 What the mini-cases have in common</h3>
-
-<p>Look at what was working in each case. Two spacecraft teams whose software both passed its own tests. A security update that had been
-tested and was correct on almost every machine that received it. In neither case was the failure a matter of somebody writing bad instructions.</p>
-
-<p>What each of them lacked was a check that belonged to an earlier phase and would have been cheap
-there: an interface specification, a staged release. That is the cost pattern from section 1.2, shown twice. The mistake does not become expensive because it is serious. It
-becomes expensive because it survives.</p>
-
-<p>Now read the main case with one idea in front of you. Healthcare.gov is not one of these two failures. It is both of them at once, plus a rollout with nothing to fall back to, at national scale, on a date set by law.</p>
-<h2 id="healthcaregov"><span class="num">5</span>Main case &middot; Healthcare.gov: the first day</h2>
+<h2 id="healthcaregov"><span class="num">4</span>Main case &middot; Healthcare.gov: the first day</h2>
 
 <p>Sections 1 to 3 gave you the questions every system project has to answer and the phases every
-project passes through. The mini-cases showed what happens when one question gets skipped. This case shows
-what happens when most of them do, on a system the whole country was watching.</p>
+project passes through. This case shows
+what happens when most of them get skipped, on a system the whole country was watching.</p>
 
-<h3 id="s5-1">5.1 What Healthcare.gov is, and what happened to it</h3>
+<h3 id="s5-1">4.1 What Healthcare.gov is, and what happened to it</h3>
 
 <p>Healthcare.gov is the federal government's website for buying health insurance, and it exists because
 of a law. In March 2010, Congress passed the Affordable Care Act (ACA). The law set up health insurance
@@ -1454,7 +1368,7 @@ before the day most people remember.</p>
   <li><span class="when">Mar 2014</span>First enrollment period closes with 5.4 million plan selections through the federal marketplace.</li>
 </ul>
 
-<h3 id="s5-2">5.2 Planning: a deadline that came from a law</h3>
+<h3 id="s5-2">4.2 Planning: a deadline that came from a law</h3>
 
 <p>Start where the SDLC starts, with planning and the feasibility questions from section 1.3. Was this
 system technically feasible? Yes. It was demanding, but its parts were ordinary: show people a catalog,
@@ -1472,13 +1386,13 @@ website, so it hired that skill from contractors instead of having it in-house. 
 to do. It is also the decision that everything after this follows from, because, as section 2.7 put it,
 you can buy software and hire builders, but you cannot buy somebody to own the whole.</p>
 
-<h3 id="s5-3">5.3 Analysis and design: what Healthcare.gov had to do</h3>
+<h3 id="s5-3">4.3 Analysis and design: what Healthcare.gov had to do</h3>
 
 <p>Now apply the four analysis questions from section 2.</p>
 
 <p><strong>Who would use it?</strong> Millions of people buying health insurance, many of them for the
 first time in their lives. Most had never shopped for insurance this way, so nobody could describe what
-they would need from the site. That is exactly the situation section 2.1 warned about, and section 6.2
+they would need from the site. That is exactly the situation section 2.1 warned about, and section 5.2
 comes back to what it meant for them.</p>
 
 <p><strong>What did it need to keep track of?</strong> Each visitor's household, income, and choice of
@@ -1512,7 +1426,7 @@ breach you will meet in Chapter 8. Tap or click the diagram to open it full size
 </figcaption>
 </figure>
 
-<p><strong>How would they know it worked?</strong> Hold that question. Section 5.5 shows that nobody
+<p><strong>How would they know it worked?</strong> Hold that question. Section 4.5 shows that nobody
 ever wrote down the most important number.</p>
 
 <p>Then the design question from section 2.7: build or buy? CMS hired builders. By 2013 it had awarded
@@ -1583,7 +1497,7 @@ their own piece working, and nobody was responsible for checking the whole. Keep
 read about launch day. The lesson is not that careless people built a bad website. It is that careful
 people built pieces that did not add up.</p>
 
-<h3 id="s5-4">5.4 Launch day: October 1, 2013</h3>
+<h3 id="s5-4">4.4 Launch day: October 1, 2013</h3>
 
 <p>Reports at the time put first-day visitors at about four million. The site failed within about two
 hours. Officials said about 250,000 people tried to use it at the same moment, around five times what it
@@ -1617,7 +1531,7 @@ month. By the end of October, only 26,794 people had chosen a plan through Healt
   <div class="stat"><b>33</b><span>companies, nobody in charge of the whole</span></div>
 </div>
 
-<h3 id="s5-5">5.5 The failure: what went wrong</h3>
+<h3 id="s5-5">4.5 The failure: what went wrong</h3>
 
 <p>It would be easy to file this away as a website that could not handle the traffic. That reading is
 wrong, and it would cost you money if you carried it into a job. Too much traffic was a symptom. Underneath
@@ -1671,13 +1585,13 @@ over budget, the government pays the extra, not the company. And the work did ru
 found, the requirements kept changing. The six key contracts grew from an estimated $464 million to $824
 million. One of them grew from $58 million to $207 million.</p>
 
-<p>Notice what is missing from that list: bad code. The software did have real defects, and section 5.7
+<p>Notice what is missing from that list: bad code. The software did have real defects, and section 4.7
 shows some of them. But they were what an unfinished, untested system looks like, not the reason it was
 unfinished and untested. The failure lives in a requirement nobody wrote, a job nobody held, a launch with
 no pilot, and checkpoints that could not say no. Those are decisions made by managers, not engineers. That
 is why this case belongs in a business school course.</p>
 
-<h3 id="s5-6">5.6 The recovery: how it got back up and running</h3>
+<h3 id="s5-6">4.6 The recovery: how it got back up and running</h3>
 
 <p>So yes, Healthcare.gov failed, badly and in public. But it did not stay broken. Within about two months
 it was working, and how that happened is just as useful as the failure, because it shows the problem could
@@ -1724,13 +1638,13 @@ organization pays for later in exchange for moving now. It was the right trade, 
   differently.</p>
 </div>
 
-<h3 id="s5-7">5.7 The five components at Healthcare.gov</h3>
+<h3 id="s5-7">4.7 The five components at Healthcare.gov</h3>
 
 <p>Every chapter maps its case onto the same five components, because a system is only as strong as its
 weakest one. Healthcare.gov is unusual, because every component shows damage. The useful question is which
 damage was a cause and which was a symptom.</p>
 
-<p>The software had real problems. The contractor's September warning, from section 5.5, also said that the
+<p>The software had real problems. The contractor's September warning, from section 4.5, also said that the
 data hub the site depended on was sometimes unavailable. After launch, the enrollment files the site sent to insurers were
 <a href="https://www.nextgov.com/digital-government/2013/12/about-10-percent-obamacare-enrollment-files-have-errors/75122/" target="_blank" rel="noopener">often wrong</a>,
 with enrollments duplicated, missing, or carrying the wrong details. All of that is true, and all of it
@@ -1751,7 +1665,7 @@ software. An unfinished, untested system with nobody responsible for the whole i
 and a squeezed schedule produce. The hardware shortfall and the bad enrollment files came from the same
 decisions.</p>
 
-<h3 id="s5-8">5.8 What happened next, which is not a tidy ending</h3>
+<h3 id="s5-8">4.8 What happened next, which is not a tidy ending</h3>
 
 <p>The failure had institutional consequences, and they are worth following, because most textbooks stop at
 the recovery.</p>
@@ -1786,7 +1700,7 @@ else is a real question, and this book will not hand you the answer. What is not
 underneath it, which is older than both agencies: somebody has to own the whole, and that somebody has to be
 allowed to say no.</p>
 
-<h3 id="s5-9">5.9 Since 2013: government technology and AI today</h3>
+<h3 id="s5-9">4.9 Since 2013: government technology and AI today</h3>
 
 <p>The main case is from 2013, and you are entitled to ask whether any of it still applies. There are two
 answers, and they point in different directions.</p>
@@ -1800,7 +1714,7 @@ in this case was expensive to prevent in 2013 and is close to free to prevent no
   building and running a separate release. Today it can take an afternoon, which removes the last
   respectable excuse for switching everyone on at once.</li>
   <li><strong>Releases go out in stages.</strong> The tooling to give an update to one percent of customers
-  and then expand is standard, which is why the company in section 4.2 had it available and why its own
+  and then expand is standard, which is why CrowdStrike, in section 3.2, had it available and why its own
   remedy afterwards was to start using it.</li>
   <li><strong>Capacity is rented by the minute.</strong> Cloud providers rent out computing power by the
   minute, so a load test at full volume no longer requires buying the hardware to test with, which is how Chapter 1's Spotify example ran.</li>
@@ -1809,7 +1723,7 @@ in this case was expensive to prevent in 2013 and is close to free to prevent no
 </ul>
 
 <p><strong>Government is also moving quickly on AI.</strong> Some of what changed after Healthcare.gov is
-in section 5.8: designers and engineers hired directly into government, and shared tools like Login.gov.
+in section 4.8: designers and engineers hired directly into government, and shared tools like Login.gov.
 The newest change is AI. In April 2025, the White House Office of Management and Budget told federal
 agencies to speed up their use of AI. It also told them to name a Chief AI Officer and set up an AI
 governance board to oversee it (<a href="https://www.jonesday.com/en/insights/2025/05/omb-directs-agencies-to-accelerate-ai-adoption-and-devise-governance-strategy" target="_blank" rel="noopener">summary</a>).
@@ -1831,7 +1745,7 @@ answer every question in section 2. Who will use it? What must it keep track of?
 to? And how will anyone know its answers are right? Section 3.4 explained why AI makes those questions more
 important, not less.</p>
 
-<h3 id="s5-10">5.10 What a business technology manager takes from this chapter</h3>
+<h3 id="s5-10">4.10 What a business technology manager takes from this chapter</h3>
 
 <p>Strip the case down to what you can reuse anywhere. Four decisions came up in it, and you will be in the
 room for every one of them.</p>
@@ -1857,14 +1771,14 @@ about who can stop a project and on what evidence. If the answer is nobody, the 
 date regardless of what the tests say, because that is what a deadline does to an organization with no
 brake.</p>
 
-<h2 id="other"><span class="num">6</span>The downside: who gets asked</h2>
+<h2 id="other"><span class="num">5</span>The downside: who gets asked</h2>
 
 <p>Everything in this chapter assumes somebody asks the right people what the system must do. In
 practice, the people who will use a system every day are often the last ones asked, and sometimes they
 are never asked at all. That is the downside of systems analysis as most organizations practice it. The
 method is sound. The guest list is the problem.</p>
 
-<h3 id="s6-1">6.1 The people at the screen</h3>
+<h3 id="s6-1">5.1 The people at the screen</h3>
 
 <p>Think about who is in the room when requirements get written. The organization buying the system sends
 the people who approved the budget, the people who will report on the results, and the IT staff who will
@@ -1886,14 +1800,14 @@ workarounds of its own, and every one is a place where the record and the real w
 people who do not trust the screen, and they enter what it will accept rather than what happened. The
 reports built on that data still look precise. They are measuring the workaround.</p>
 
-<h3 id="s6-2">6.2 Healthcare.gov: nobody to ask</h3>
+<h3 id="s6-2">5.2 Healthcare.gov: nobody to ask</h3>
 
 <p>Healthcare.gov had a harder version of the same problem. Section 2.1 pointed out that every elicitation
 method collects requirements from somebody who already exists and can be asked. The people refreshing the
 site on October 1 were people without health insurance, many trying to buy it for the first time in their
 lives, some with conditions that had made them uninsurable until that morning. There was no experienced
 user to interview and no existing process to observe. A pilot was the only honest way to learn what these
-people needed, and section 5.5 described what happened to the pilot.</p>
+people needed, and section 4.5 described what happened to the pilot.</p>
 
 <p>Every week the site did not work was a week they stayed uninsured, and the deadline that pressured the
 project pressured them too. None of them had a seat in any status meeting. The contractors were paid for
@@ -1904,7 +1818,7 @@ permission to tell the truth about what was broken. Real usage data matters here
 can get to asking millions of people at once what they need. The difference between the three years and
 the six weeks was not talent. It was structure, honesty, and the political cover to have both.</p>
 
-<h3 id="s6-3">6.3 Designing for the people who are not in the room</h3>
+<h3 id="s6-3">5.3 Designing for the people who are not in the room</h3>
 
 <p>There is a name for taking this problem seriously. <strong>Value sensitive design</strong> is an
 approach, developed since the 1990s by Batya Friedman and colleagues at the University of Washington, that
@@ -1921,7 +1835,7 @@ talks to the buyer misses both groups. One that also talks to users still misses
 Interviews and observation still do the work. The difference is that the list of people to interview and
 observe is written down on purpose, before the first meeting, instead of being whoever showed up. For a
 business technology manager, that list is a deliverable, and it is cheap. It costs a few hours at the start
-of a project. Leaving it out is how a project ends up with the workarounds in section 6.1.</p>
+of a project. Leaving it out is how a project ends up with the workarounds in section 5.1.</p>
 
 <p>So when this course says a system failed, keep asking the second question: failed for whom? And before
 that, ask the question this section is about: who was asked? On any project you join, find out whether
@@ -1939,7 +1853,7 @@ first workarounds will be.</p>
 </ul>
 </div>
 
-<h2 id="vocab"><span class="num">7</span>Vocabulary</h2>
+<h2 id="vocab"><span class="num">6</span>Vocabulary</h2>
 
 <dl class="vocab">
 <div><dt>User story</dt><dd>A requirement written as: as a kind of person, I want to do something, so that I get some result. The third clause is the one people drop.</dd></div>
@@ -1948,7 +1862,7 @@ first workarounds will be.</p>
 <div><dt>Change request</dt><dd>A new or altered requirement arriving after the baseline is agreed, priced in time and money, and approved or refused by someone accountable.</dd></div>
 <div><dt>Business analyst</dt><dd>The person who gathers requirements and specifies what a system must do, working between the people who need it and the people who will build it.</dd></div>
 <div><dt>Requirements elicitation</dt><dd>The work of finding out what a system must do, through interviews, observation, document analysis, workshops, and prototypes. Each method has a different blind spot.</dd></div>
-<div><dt>Integration testing</dt><dd>Checking that two or more parts work correctly together, including systems owned by other organizations. The check that would have caught the Mars Climate Orbiter.</dd></div>
+<div><dt>Integration testing</dt><dd>Checking that two or more parts work correctly together, including systems owned by other organizations. The check that would have caught NASA's Mars Climate Orbiter mix-up of pounds and newtons in 1999.</dd></div>
 <div><dt>Iron triangle</dt><dd>Scope, schedule, and quality. Fix any two of them and the third moves on its own.</dd></div>
 
   <div><dt>Systems analysis</dt><dd>Determining what a system must do and for whom, before construction begins; its output is the requirements.</dd></div>
@@ -1977,8 +1891,8 @@ first workarounds will be.</p>
   claim, sparring partner mode, before you present. Red: submitting or reading out an AI-written answer.
   The Wednesday discussion tests your reasoning, and everyone in the room can tell the difference.</p></div>
 </div>
-<h2 id="discussion"><span class="num">8</span>Discussion questions</h2>
-<p>These are the questions for the case that we will discuss in class. None of them get handed in. On Wednesday you run the discussion and I steer it, which means the
+<h2 id="discussion"><span class="num">7</span>Discussion questions</h2>
+<p>These are the questions for the case that we will discuss in class. None of them get handed in. In class you run the discussion and I steer it, which means the
 class is only as good as what you walk in with. Read the chapter, pick the question you have the
 strongest opinion about, and be ready to say it first.</p>
 
@@ -2006,21 +1920,21 @@ strongest opinion about, and be ready to say it first.</p>
   <span class="tag tag-hard">Ethics</span></li>
 </ol>
 
-<h2 id="lab"><span class="num">9</span>From lecture to lab</h2>
+<h2 id="lab"><span class="num">8</span>From lecture to lab</h2>
 
 <div class="callout callout-bridge">
   <strong>Week 5 &middot; Lab 5</strong>
-  <p>This week has one session. <strong>Monday</strong> is Exam 1, so <strong>Wednesday</strong> covers the
-  whole chapter: the concepts, the Mars Climate Orbiter mini-case, and Healthcare.gov, with two of the
-  discussion questions in groups. Read the whole chapter before you come, including the CrowdStrike mini-case
-  and section 6, which we will not have time for in class and which are on Exam 2.</p>
+  <p>This week has one session. <strong>Monday</strong> covers the whole chapter: the concepts and
+  Healthcare.gov, with two of the discussion questions in groups. <strong>Wednesday</strong> is Exam 1. Read
+  the whole chapter before Monday, including section 5, which we will not have time for in class and which
+  is on the exam.</p>
   <p>This week's lab is <a href="lab5-excel-analysis.html"><strong>Lab 5: Data Analysis</strong></a>, dashboards as honest status instruments, the picture Healthcare.gov's leadership never had.</p>
 
   <a class="lablink" href="lab5-excel-analysis.html">Go to Lab 5 &#8594;</a>
 </div>
 
 <details class="srcbox">
-<summary><h2 id="sources"><span class="num">10</span>Sources and further reading</h2></summary>
+<summary><h2 id="sources"><span class="num">9</span>Sources and further reading</h2></summary>
 <ul class="sources">
 <li>Office of Inspector General, U.S. Department of Health and Human Services, <a href="https://oig.hhs.gov/oei/reports/oei-06-14-00350.asp" target="_blank" rel="noopener"><em>HealthCare.gov: Case Study of CMS Management of the Federal Marketplace</em></a> (OEI-06-14-00350, issued 22 February 2016). Supports the 60 contracts across 33 companies, the absent lead systems integrator, the misunderstanding over CGI's role, the past-performance database and contract-type findings, the delayed governance reviews, and the contract growth from $464 million to $824 million. The case study runs from passage of the ACA in 2010 through the second open enrollment period, and is the single best document on this case.</li>
 <li>Government Accountability Office, <a href="https://www.gao.gov/products/gao-14-694" target="_blank" rel="noopener"><em>Healthcare.gov: Ineffective Planning and Oversight Practices Underscore the Need for Improved Contract Management</em></a>, GAO-14-694 (published 30 July 2014). Supports the task orders issued while key requirements were still unknown, including the number and composition of states and the number of potential enrollees, and the roughly $840 million spent as of March 2014. GAO's own contract figures differ slightly from the OIG's because the two counted different sets of contracts over different periods; where this chapter gives a contract number it is the OIG's.</li>
@@ -2030,14 +1944,14 @@ strongest opinion about, and be ready to say it first.</p>
 <li>Steven Brill, "Code Red," <em>Time</em>, 10 March 2014, and other accounts of the rescue by Jeffrey Zients and the technology team assembled in late October 2013, for the rescue. The figures from the administration's 1 December 2013 progress report (more than 400 fixes, 50,000 concurrent users, more than 800,000 a day, response under one second, 95 percent uptime against 43 percent in early November) are as reported by <a href="https://www.cbsnews.com/newyork/news/obama-administration-highlights-health-care-website-fixes" target="_blank" rel="noopener">CBS News and the AP</a> and <a href="https://www.nbcnews.com/id/wbna53708494" target="_blank" rel="noopener">NBC News</a>; the report itself has not been located. QSSI as systems integrator: <a href="https://www.thinkadvisor.com/2013/12/01/cms-healthcare-gov-looks-better/" target="_blank" rel="noopener">ThinkAdvisor, 1 December 2013</a>, reporting a CMS press call.</li>
 <li>HHS enrollment reports. The first report (November 2013), as covered by <a href="https://www.npr.org/sections/thetwo-way/2013/11/13/245046494/more-than-106-000-people-chose-an-obamacare-plan-in-first-month" target="_blank" rel="noopener">NPR</a>, for the 26,794 plan selections through the federal marketplace in October. The ASPE <a href="https://aspe.hhs.gov/sites/default/files/migrated_legacy_files//138231/ib_2014jan_enrollment.pdf" target="_blank" rel="noopener">January 2014 enrollment report</a> for the rise of about 1,059,000 in December, to about 1.2 million by 28 December. The 5.4 million plan selections at the end of March 2014 are from HHS's May 2014 enrollment report.</li>
 <li>For section 3.4: GitHub, <a href="https://github.blog/ai-and-ml/github-copilot/spec-driven-development-with-ai-get-started-with-a-new-open-source-toolkit/" target="_blank" rel="noopener">"Spec-driven development with AI: Get started with a new open source toolkit"</a> (2 September 2025), for Spec Kit and spec-driven development; and Google Cloud, <a href="https://cloud.google.com/blog/products/ai-machine-learning/announcing-the-2025-dora-report" target="_blank" rel="noopener">"Announcing the 2025 DORA Report"</a> (23 September 2025), for the finding that AI amplifies a team's existing strengths and weaknesses.</li>
-<li>For section 5.9: Office of Management and Budget memorandum M-25-21, "Accelerating Federal Use of AI through Innovation, Governance, and Public Trust" (3 April 2025), as summarized by <a href="https://www.jonesday.com/en/insights/2025/05/omb-directs-agencies-to-accelerate-ai-adoption-and-devise-governance-strategy" target="_blank" rel="noopener">Jones Day</a>, for the Chief AI Officer and governance board requirements; and GSA's <a href="https://www.gsa.gov/node/165217" target="_blank" rel="noopener">AI strategy page</a> for USAi. Government AI policy changes quickly; recheck before each term.</li>
+<li>For section 4.9: Office of Management and Budget memorandum M-25-21, "Accelerating Federal Use of AI through Innovation, Governance, and Public Trust" (3 April 2025), as summarized by <a href="https://www.jonesday.com/en/insights/2025/05/omb-directs-agencies-to-accelerate-ai-adoption-and-devise-governance-strategy" target="_blank" rel="noopener">Jones Day</a>, for the Chief AI Officer and governance board requirements; and GSA's <a href="https://www.gsa.gov/node/165217" target="_blank" rel="noopener">AI strategy page</a> for USAi. Government AI policy changes quickly; recheck before each term.</li>
 <li>UK Government Digital Service (2011), the United States Digital Service and 18F (both 2014), for the institutional response to Healthcare.gov. For what happened after: the executive order of January 2025 renaming the Digital Service as the United States DOGE Service and creating a temporary organization inside it with a stated dissolution date of 4 July 2026; the elimination of 18F on 1 March 2025; the IRS notice to partner states in the first week of November 2025 that Direct File would not be available for the 2026 filing season, with no future date set; and reporting from late November 2025 in which the head of the Office of Personnel Management described the temporary organization as no longer existing as a centralized entity while a spokesperson said it did and named an acting administrator. The roughly 90 staff figure is from an April 2026 interview with one of the Digital Service's directors. <strong>This passage is the most perishable thing in the chapter.</strong> It is recent, contested, and reported through news organizations rather than primary documents, and the 4 July 2026 date has now passed. Recheck it before each term.</li>
 <li><a href="https://agilemanifesto.org/" target="_blank" rel="noopener">The Agile Manifesto</a> (2001). Seventeen authors, four values, twelve principles. It takes two minutes to read, and it is worth reading in the original rather than in summary.</li>
 <li>NASA Johnson Space Center, <a href="https://ntrs.nasa.gov/citations/20100036670" target="_blank" rel="noopener"><em>Error Cost Escalation Through the Project Life Cycle</em></a> (2004, NASA Technical Reports Server 20100036670). Supports the measured cost of fixing a requirements error found in later phases: 3 to 8 times at design, 21 to 78 at integration and test, and 29 to more than 1,500 in operations. The "ten times per phase" figure in section 1.2 is a widely repeated industry estimate, and this study is why the chapter calls it an estimate.</li>
 <li>NASA, <a href="https://llis.nasa.gov/llis_lib/pdf/1009464main1_0641-mr.pdf" target="_blank" rel="noopener"><em>Mars Climate Orbiter Mishap Investigation Board Phase I Report</em></a>, 10 November 1999. Supports the pound-force seconds against newton-seconds mismatch between ground software and navigation software, and the board's finding that the root cause was the failure of the process to catch the error rather than the error itself.</li>
 
 <li>CrowdStrike, <a href="https://www.crowdstrike.com/falcon-content-update-remediation-and-guidance-hub/" target="_blank" rel="noopener">Remediation and Guidance Hub: Channel File 291 Incident</a>, including the published Root Cause Analysis and its executive summary (6 August 2024). Supports the content update of 19 July 2024, the field-count mismatch that produced the crash, and the two commitments this chapter relies on: staged deployment of this class of update and customer control over when to take it. Microsoft's estimate of roughly 8.5 million affected devices is Microsoft's, published separately in <a href="https://blogs.microsoft.com/blog/2024/07/20/helping-our-customers-through-the-crowdstrike-outage/" target="_blank" rel="noopener">"Helping our customers through the CrowdStrike outage"</a> (20 July 2024), and is an estimate rather than a count. The sector-by-sector disruption is from contemporary reporting.</li>
-<li>Images. Healthcare.gov home page, launch period, October 2013: Internet Archive capture, U.S. government work, public domain. Overview of Healthcare.gov and its supporting systems: <a href="https://www.gao.gov/products/gao-14-730" target="_blank" rel="noopener">GAO-14-730</a>, figure 2 (September 2014), U.S. government work, public domain, via <a href="https://commons.wikimedia.org/wiki/File:Figure_2-_Overview_of_Healthcare.gov_and_its_Supporting_Systems_(15103253720).jpg" target="_blank" rel="noopener">Wikimedia Commons</a>. Mars Climate Orbiter during acoustic testing, May 1998: NASA, public domain, <a href="https://commons.wikimedia.org/wiki/File:Mars_Climate_Orbiter_during_tests.jpg" target="_blank" rel="noopener">Wikimedia Commons</a>. Baggage claim at LaGuardia Airport, 19 July 2024: photograph by Smishra1, <a href="https://commons.wikimedia.org/wiki/File:CrowdStrike_BSOD_at_LGA.jpg" target="_blank" rel="noopener">Wikimedia Commons</a>, CC BY-SA 4.0.</li>
+<li>Images. Healthcare.gov home page, launch period, October 2013: Internet Archive capture, U.S. government work, public domain. Overview of Healthcare.gov and its supporting systems: <a href="https://www.gao.gov/products/gao-14-730" target="_blank" rel="noopener">GAO-14-730</a>, figure 2 (September 2014), U.S. government work, public domain, via <a href="https://commons.wikimedia.org/wiki/File:Figure_2-_Overview_of_Healthcare.gov_and_its_Supporting_Systems_(15103253720).jpg" target="_blank" rel="noopener">Wikimedia Commons</a>. Baggage claim at LaGuardia Airport, 19 July 2024: photograph by Smishra1, <a href="https://commons.wikimedia.org/wiki/File:CrowdStrike_BSOD_at_LGA.jpg" target="_blank" rel="noopener">Wikimedia Commons</a>, CC BY-SA 4.0.</li>
 <li><strong>Verification note.</strong> Last checked October 2026. Added on this pass: the NASA cost-escalation study, now linked, which replaced an unqualified "ten times per phase" claim with the measured range; and a direct link to Microsoft's 8.5 million estimate. Sections 1 to 3 were restructured; the new course registration examples are hypothetical and make no factual claims. Still unlinked: the claim in section 3.2 that maintenance is commonly estimated at more than half of lifetime cost, which is a widely repeated industry estimate rather than a single finding.
 <br><br>Main case, October 2026. Two errors corrected. The recovery figures previously read 25,000 concurrent users, then 35,000 by 1 December; the 1 December progress report, as reported, gave 50,000. The December enrollment figure previously read "roughly 975,000 in December alone"; 975,407 is in fact the number of people found eligible in October who had not yet chosen a plan, and the December increase on the federal marketplace was about 1,059,000. The anchor paragraph now says the half-billion figure is a contract estimate rather than a cost at launch.
 <br><br>Earlier check, September 2026. Confirmed against the primary documents linked above: the OIG figures (60 contracts across 33 companies, $464 million to $824 million, $58 million to $207 million), the GAO finding that task orders were issued with expected enrollment unknown, the Mars Climate Orbiter unit mismatch, and CrowdStrike's own account of the 19 July 2024 update and the remedies it adopted.
