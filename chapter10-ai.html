@@ -2721,6 +2721,49 @@ because AI companies disclose little about their energy use. Two questions to br
 was your guess, and can a cost be small for the world and still be large for one town?<sup class="cite"><a href="#src-65" aria-label="Source 65">65</a></sup></p>
 </div>
 
+<div class="tryit" id="footquiz">
+  <div class="tryit-head">Quick quiz &middot; How big is AI's footprint?</div>
+  <p class="tryit-intro">Use the tool above first. Then decide whether each statement is true or false.</p>
+  <div id="footquizrows"></div>
+  <p class="tryit-note">The number is small, uncertain, and growing, and all three matter. Anyone who gives you only one of them is leaving something out. Figures are the tool's, as of 28 December 2026.</p>
+</div>
+<script>
+(function(){
+  var host=document.getElementById('footquizrows');
+  if(!host)return;
+  var F=["True","False"];
+  var R=[
+   {"t":"AI causes about 5 percent of the greenhouse gas people emit each year.","a":"False","why":"The tool's best estimate for 2026 is about 0.2 percent, or 100 million metric tons."},
+   {"t":"Flying emits more than AI does.","a":"True","why":"About 10 times more. Cars, trucks, and buses emit about 60 times more, and burning coal about 157 times more."},
+   {"t":"AI emits about as much as all the world's diesel trains.","a":"True","why":"About 100 million tons for AI and 95 million for diesel trains. A comparison like this makes a big number easier to judge."},
+   {"t":"AI companies reported the 100 million tons themselves.","a":"False","why":"It is an estimate. The tool starts with the electricity AI data centers use, works out the carbon, and adds the chips and buildings. Its range runs from 60 to 150 million tons, because the companies disclose little."},
+   {"t":"The estimate leaves out data centers used for things like email and streaming.","a":"True","why":"It counts only training and running AI. Always ask what a number includes before you compare it with another one."},
+   {"t":"AI's share is small, so its electricity use must be holding steady.","a":"False","why":"Small and steady are different claims. The International Energy Agency expects electricity use at AI-focused data centers to triple between 2025 and 2030."},
+   {"t":"A cost can be small for the world and still be large for one town.","a":"True","why":"In 2024, Google's data centers used about a third of the water in The Dalles, Oregon. Google says the supply is not at high risk. A world average hides the places where the buildings go."},
+   {"t":"AI is certain to save more emissions than it causes.","a":"False","why":"The tool says it could, by finding wasted energy. Some of those uses are working now, and others are still being tested. AI can also make oil and gas cheaper to produce, which could cancel the savings."}
+  ];
+  R.forEach(function(r){
+    var row=document.createElement('div'); row.className='wrow';
+    row.innerHTML='<div class="wq">'+r.t+'</div><div class="wbtns">'
+      +F.map(function(f){return '<button type="button" data-f="'+f+'">'+f+'</button>';}).join('')
+      +'</div><div class="wout" role="status" aria-live="polite" hidden></div>';
+    host.appendChild(row);
+    var bs=row.querySelectorAll('button'), out=row.querySelector('.wout');
+    bs.forEach(function(b){
+      b.addEventListener('click',function(){
+        if(!out.hidden)return;
+        var ok=b.getAttribute('data-f')===r.a;
+        bs.forEach(function(x){x.disabled=true;});
+        b.className='you '+(ok?'right':'wrong');
+        if(!ok) bs.forEach(function(x){ if(x.getAttribute('data-f')===r.a) x.className='you right'; });
+        out.hidden=false; out.className='wout '+(ok?'yes':'no');
+        out.innerHTML='<b>'+r.a+'.</b> '+r.why;
+      });
+    });
+  });
+})();
+</script>
+
 <h3 id="s10-5">9.5 Dependence on a few providers</h3>
 
 <p>Section 5.4 said most businesses rent their models from a handful of companies. That is efficient, and it
