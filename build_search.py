@@ -22,7 +22,7 @@ PAGES = (
        if '-hidden' not in f]
     + ['genai-bootcamp.html', 'excel-bootcamp.html', 'sql-bootcamp.html', 'python-bootcamp.html', 'tableau-bootcamp.html', 'glossary.html', 'syllabus.html', 'schedule.html', 'preface.html', 'resume.html']
 )
-SKIP_CLASSES = {'srcbox', 'printbox', 'toc', 'pn', 'skiplink', 'tocbtn'}
+SKIP_CLASSES = {'srcbox', 'printbox', 'toc', 'pn', 'skiplink', 'tocbtn', 'readmark'}
 
 
 def slug(text):
