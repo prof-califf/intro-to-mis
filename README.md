@@ -1,4 +1,4 @@
-# MIS 320 · Introduction to Information Systems
+# MIS 320 · Principles of Management Information Systems
 
 A free, case-based digital textbook for MIS 320 at Western Washington University,
 College of Business and Economics.
